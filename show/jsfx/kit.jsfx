@@ -1,0 +1,330 @@
+desc:Thak Kit - impara i colpi della batteria
+//tags: analysis drums trigger classifier Thak
+//author: Thak Library
+//
+// Per un solo microfono (o il mix) della batteria intera. L'audio passa così com'è.
+//
+// Si allena: con "Impara" su uno strumento ogni colpo diventa un esempio di quello strumento
+// (fino a 24 per strumento, i più vecchi lasciano il posto ai nuovi). Poi, con "Impara" su
+// "Niente", ogni colpo prende lo strumento degli esempi più simili (3 vicini più vicini).
+//
+// Colpo: come Thak Colpo (inviluppo veloce sopra il lento di "Salto" dB e sopra la soglia), sulla
+// banda piena oppure in una delle bande da 500 Hz in su, con un inviluppo lento più corto (50 ms):
+// così il charleston si sente anche sulla coda della cassa o del rullante. Le bande basse non fanno
+// scattare da sole (la cassa che scende di nota farebbe due colpi).
+// Impronta del colpo: energia nuova (quella dei 20 ms prima tolta) in 8 bande (60 Hz - 12 kHz) nei
+// 20 ms dopo l'attacco, rispetto alla banda più forte (non conta quanto è forte, conta com'è fatto),
+// più quanto si spegne tra i primi e i secondi 10 ms. Latenza fissa: 20 ms dopo l'attacco.
+// Un colpo alla volta: cassa e piatto insieme valgono come lo strumento allenato più simile.
+//
+// Scrive nella memoria condivisa "ThakShow" negli stessi posti di Thak Colpo (contatore, forza,
+// livello per strumento) e manda la stessa nota sul canale 10. Gli esempi restano nel progetto.
+
+slider1:0<0,6,1{Niente,Rullante,Cassa,Charleston,Tom,Piatti,Percussioni}>-Impara
+slider2:7<3,24,0.5>-Salto per il colpo (dB)
+slider3:-45<-70,-6,1>-Soglia minima (dB)
+slider4:70<15,400,1>-Tempo di blocco (ms)
+slider5:1<0,1,1{No,Sì}>-Nota MIDI in uscita
+slider6:0<-24,24,0.5>-Guadagno di analisi (dB)
+slider7:15<2,40,0.5>-Distanza massima (dB)
+slider8:0<0,2,1{Niente,Lo strumento che impara,Tutto}>-Dimentica
+slider9:0<0,24,1>-Esempi rullante
+slider10:0<0,24,1>-Esempi cassa
+slider11:0<0,24,1>-Esempi charleston
+slider12:0<0,24,1>-Esempi tom
+slider13:0<0,24,1>-Esempi piatti
+slider14:0<0,24,1>-Esempi percussioni
+slider15:0<0,6,1{Niente,Rullante,Cassa,Charleston,Tom,Piatti,Percussioni}>-Ultimo colpo
+slider16:0<0,100,0.1>-Distanza dell'ultimo (dB)
+
+in_pin:sinistra
+in_pin:destra
+out_pin:sinistra
+out_pin:destra
+
+options:gmem=ThakShow
+import thak_ui.jsfx-inc
+
+@init
+tu_dw = 640; tu_dh = 340;   // misura della console, per adattarla alla finestra
+tu_gn = 7;   // passi del tutorial (vedi guida())
+NC = 6;             // strumenti allenabili, con l'indice di Thak Colpo (0 rullante, 1 cassa, ...)
+NB = 8;             // bande dell'impronta
+NF = 9;             // valori dell'impronta: 8 bande e lo spegnimento
+MAXEX = 24;
+NOTE = 64;
+NOTE[0] = 38; NOTE[1] = 36; NOTE[2] = 42; NOTE[3] = 45; NOTE[4] = 49; NOTE[5] = 39;
+FC = 80;            // centri delle bande
+FC[0] = 60; FC[1] = 120; FC[2] = 250; FC[3] = 500; FC[4] = 1000; FC[5] = 2500; FC[6] = 6000; FC[7] = 12000;
+BQ = 100;           // stato dei filtri: 2 biquad per banda, 10 valori ciascuno
+EN = 300;           // energia per banda durante l'ascolto
+FEAT = 320;         // impronta dell'ultimo colpo
+CNT = 340;          // esempi per strumento
+NXT = 360;          // prossimo posto da riempire
+LVL = 380;          // livello per strumento (per "Segui il suono"), si spegne da solo
+KD = 400; KC = 410; // 3 vicini: distanza e strumento
+VOTE = 420;
+BF = 440; BS = 450; // inviluppi veloce e lento per banda
+MS = 460;           // energia media per banda nei 20 ms prima (fuori dall'ascolto)
+BASE = 470;         // la stessa all'attacco, da togliere all'impronta
+EX = 1000;          // esempi: (c * MAXEX + i) * NF
+
+// biquad passa banda RBJ (guadagno 0 dB al centro), stato in mem[o..o+9]
+function bp_set(o, f, q) local(w, cs, a, a0) (
+  f = min(f, srate * 0.45);
+  w = 2 * $pi * f / srate; cs = cos(w); a = sin(w) / (2 * q); a0 = 1 + a;
+  o[0] = a / a0; o[1] = 0; o[2] = -a / a0; o[3] = -2 * cs / a0; o[4] = (1 - a) / a0;
+  o[5] = o[6] = o[7] = o[8] = 0;
+);
+function biq(o, x) local(y) (
+  y = o[0] * x + o[1] * o[5] + o[2] * o[6] - o[3] * o[7] - o[4] * o[8];
+  o[6] = o[5]; o[5] = x; o[8] = o[7]; o[7] = y;
+  y;
+);
+function filters() local(b) (
+  b = 0;
+  loop(NB, bp_set(BQ + b * 20, FC[b], 1.2); bp_set(BQ + b * 20 + 10, FC[b], 1.2); b += 1);
+);
+
+function forget(c) (
+  CNT[c] = 0; NXT[c] = 0;
+);
+function show_counts() local(c) (
+  c = 0;
+  loop(NC, slider(9 + c) = CNT[c]; c += 1);
+  sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
+  sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
+);
+
+// distanza RMS in dB tra l'impronta e l'esempio e
+function dist(e) local(s, k, d) (
+  s = 0; k = 0;
+  loop(NF, d = FEAT[k] - e[k]; s += d * d; k += 1);
+  sqrt(s / NF);
+);
+
+// strumento dei 3 vicini più vicini (voto pesato), -1 senza esempi; lastd = distanza del più vicino
+function classify() local(c, i, d, j, best, w) (
+  KD[0] = KD[1] = KD[2] = 1000000; KC[0] = KC[1] = KC[2] = -1;
+  c = 0;
+  loop(NC,
+    i = 0;
+    loop(CNT[c],
+      d = dist(EX + (c * MAXEX + i) * NF);
+      d < KD[2] ? (
+        j = 2;
+        while (j > 0 && d < KD[j - 1]) ( KD[j] = KD[j - 1]; KC[j] = KC[j - 1]; j -= 1; );
+        KD[j] = d; KC[j] = c;
+      );
+      i += 1;
+    );
+    c += 1;
+  );
+  lastd = KD[0];
+  KC[0] < 0 ? -1 : (
+    memset(VOTE, 0, NC);
+    j = 0;
+    loop(3, KC[j] >= 0 ? (VOTE[KC[j]] += 1 / (1 + KD[j])); j += 1);
+    best = KC[0]; w = VOTE[best]; c = 0;
+    loop(NC, VOTE[c] > w ? (w = VOTE[c]; best = c); c += 1);
+    best;
+  );
+);
+
+function hit(c, vel) local(g) (
+  // in EEL i nomi non distinguono maiuscole: niente "base", che è BASE
+  g = 100 + c * 4;
+  gmem[g + 1] = vel;
+  gmem[g] += 1;
+  LVL[c] = vel / 127;
+  slider5 >= 0.5 ? (midisend(min(spl_i, samplesblock - 1), 0x99, NOTE[c], vel); noteoff[c] = 1; noteon = 1);
+  slider15 = c + 1; sliderchange(slider15);
+  nhit += 1; lastc = c; lastvel = vel;
+);
+
+af = exp(-1 / (0.0005 * srate));
+rf = exp(-1 / (0.010 * srate));
+sf = exp(-1 / (0.120 * srate));
+sb = exp(-1 / (0.050 * srate));    // lento delle bande
+mf = exp(-1 / (0.020 * srate));    // energia prima dell'attacco
+WIN = floor(0.020 * srate);
+HALF = floor(WIN / 2);
+PEAKWIN = floor(0.004 * srate);
+noteoff = 500;
+filters();
+fast = slow = 0; hold = 0; listen = 0;
+nhit = 0; lastc = -1; lastvel = 0; lastd = 0; scartati = 0;
+
+// ricalcolo dopo un cambio dei cursori (da @slider e dalla finestra)
+function aggiorna() (
+  ratio = 10 ^ (slider2 / 20);
+  floor_lin = 10 ^ (slider3 / 20);
+  gain = 10 ^ (slider6 / 20);
+  holdlen = floor(slider4 / 1000 * srate);
+  learn = (slider1 | 0) - 1;
+  slider8 >= 0.5 ? (
+    slider8 >= 1.5 ? (c = 0; loop(NC, forget(c); c += 1)) : learn >= 0 ? forget(learn);
+    slider8 = 0; sliderchange(slider8);
+    show_counts();
+  );
+);
+
+
+// ---------------------------------------------------------------- tutorial (il libro nella testata)
+function guida() (
+  tu_g >= 0 ? (
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak kit", "Un solo microfono (o il mix) per tutta la batteria: Thak Kit impara a riconoscere gli strumenti dagli esempi che gli suoni.") :
+  tu_g == 1 ? tu_passo(16, 46, tu_W - 32, 30, "stato", "Che cosa sta facendo: da allenare, in ascolto per uno strumento, o pronto a riconoscere.") :
+  tu_g == 2 ? tu_passo(16, 84, 340, 124, "allenare", "Tocca uno strumento e suonalo qualche volta, piano e forte: ogni colpo diventa un esempio (fino a 24). Un altro tocco per smettere. Le spie si accendono a ogni colpo riconosciuto.") :
+  tu_g == 3 ? tu_passo(372, 84, tu_W - 388, 124, "impronta", "L'energia dell'ultimo colpo nelle bande di frequenza: è quello che il kit confronta con gli esempi.") :
+  tu_g == 4 ? tu_passo(16, 220, 388, 88, "quando è un colpo", "SALTO, SOGLIA e BLOCCO come in Thak Colpo. DISTANZA MAX: un colpo più lontano di così da ogni esempio viene scartato. GUADAGNO vale solo per l'analisi.") :
+  tu_g == 5 ? tu_passo(408, 228, tu_W - 420, 104, "nota e dimentica", "NOTA MIDI manda una nota a ogni colpo riconosciuto. DIMENTICA cancella gli esempi dello strumento che stai allenando, o di tutti.") :
+  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  );
+);
+@serialize
+file_mem(0, CNT, NC);
+file_mem(0, NXT, NC);
+file_mem(0, EX, NC * MAXEX * NF);
+// in lettura: i contatori nel rack si aggiornano al prossimo blocco
+file_avail(0) >= 0 ? (need_counts = 1);
+
+@slider
+aggiorna();
+
+@block
+// note spente del blocco prima, livelli che si spengono (circa 150 ms)
+noteon ? (c = 0; loop(NC, noteoff[c] ? (midisend(0, 0x89, NOTE[c], 0); noteoff[c] = 0); c += 1); noteon = 0);
+dec = exp(-samplesblock / (0.15 * srate));
+c = 0;
+loop(NC, LVL[c] *= dec; gmem[100 + c * 4 + 2] = LVL[c]; c += 1);
+need_counts ? (need_counts = 0; show_counts());
+spl_i = 0;
+
+@sample
+x = (spl0 + spl1) * 0.5 * gain;
+b = 0; scatta = 0;
+loop(NB,
+  y = biq(BQ + b * 20 + 10, biq(BQ + b * 20, x));
+  listen > 0 ? (EN[b] += y * y) : (MS[b] = mf * MS[b] + (1 - mf) * y * y);
+  r = abs(y);
+  BF[b] = r > BF[b] ? af * BF[b] + (1 - af) * r : rf * BF[b] + (1 - rf) * r;
+  BS[b] = sb * BS[b] + (1 - sb) * BF[b];
+  b >= 3 && BF[b] > floor_lin && BF[b] > BS[b] * ratio ? (scatta = 1);
+  b += 1;
+);
+listen > 0 ? (listen > HALF ? (e1 += x * x) : (e2 += x * x));
+r = abs(x);
+fast = r > fast ? af * fast + (1 - af) * r : rf * fast + (1 - rf) * r;
+slow = sf * slow + (1 - sf) * fast;
+hold > 0 ? (hold -= 1);
+
+listen > 0 ? (
+  listen > WIN - PEAKWIN ? (peak = max(peak, fast));
+  listen -= 1;
+  listen == 0 ? (
+    // fine dell'ascolto: impronta rispetto alla banda più forte
+    m = -200; b = 0;
+    loop(NB, FEAT[b] = 10 * log10(max(0, EN[b] / WIN - BASE[b]) + 0.000000000001); m = max(m, FEAT[b]); b += 1);
+    b = 0;
+    loop(NB, FEAT[b] = max(-60, FEAT[b] - m); b += 1);
+    FEAT[NB] = max(-30, min(30, 10 * log10((e2 + 0.000000000001) / (e1 + 0.000000000001)))) * 0.5;
+    pdb = 20 * log10(max(peak, 0.0000001));
+    vel = max(1, min(127, floor(1 + 126 * (pdb - slider3) / (0 - slider3) + 0.5)));
+    learn >= 0 ? (
+      // esempio per lo strumento che impara (il più vecchio lascia il posto)
+      memcpy(EX + (learn * MAXEX + NXT[learn]) * NF, FEAT, NF);
+      NXT[learn] = (NXT[learn] + 1) % MAXEX;
+      CNT[learn] = min(MAXEX, CNT[learn] + 1);
+      show_counts();
+      lastd = 0;
+      hit(learn, vel);
+    ) : (
+      c = classify();
+      slider16 = min(100, lastd); sliderchange(slider16);
+      c >= 0 && lastd <= slider7 ? hit(c, vel) : (scartati += 1; slider15 = 0; sliderchange(slider15));
+    );
+  );
+) : hold == 0 && (scatta || (fast > floor_lin && fast > slow * ratio)) ? (
+  memcpy(BASE, MS, NB);
+  hold = holdlen;
+  listen = WIN;
+  memset(EN, 0, NB);
+  e1 = e2 = 0;
+  peak = fast;
+);
+spl_i += 1;
+
+@gfx 640 340
+g_nomi = "Rullante|Cassa|Charleston|Tom|Piatti|Percussioni";
+g_learn = (slider1 | 0) - 1;
+tu_inizio("THAK KIT", "kit allenato");
+tu_guida_inizio();
+guida();
+g_tot = 0; g_c = 0; loop(NC, g_tot += CNT[g_c]; g_c += 1);
+
+// stato
+g_learn >= 0 ? (
+  sprintf(#g_t, "Impara %s: suonalo qualche volta, piano e forte. Ogni colpo è un esempio.", tu_voce(g_nomi, g_learn));
+  g_col = TU_SIGNALHI;
+) : g_tot == 0 ? (
+  strcpy(#g_t, "Da allenare: tocca uno strumento e suonalo.");
+  g_col = TU_WARN;
+) : (
+  strcpy(#g_t, "Pronto: ogni colpo prende lo strumento degli esempi più simili.");
+  g_col = TU_ASH;
+);
+tu_scrivi(16, 46, tu_W - 32, 30, #g_t, 3, g_col, 0);
+
+// pad: un clic per allenare lo strumento (un altro per smettere)
+g_c = 0;
+loop(NC,
+  g_px = 16 + (g_c % 3) * 116; g_py = 84 + floor(g_c / 3) * 66;
+  g_on = g_learn == g_c;
+  g_st = tu_stato(20 + g_c, g_px, g_py, 108, 58);
+  tu_dentro(g_px, g_py, 108, 58) ? tu_sopra_qualcosa = 1;
+  tu_targa(g_px, g_py, 108, 58, 6, g_on ? TU_BLOOD : TU_PLATE, g_on ? TU_SIGNALHI : g_st ? TU_SIGNAL : TU_LINEHI, g_st);
+  LVL[g_c] > 0.02 ? (tu_rgb(TU_SIGNALHI, min(0.8, LVL[g_c])); tu_taglio(g_px, g_py, 108, 58, 6));
+  tu_scrivi(g_px + 10, g_py + 6 + (g_st == 2), 92, 22, tu_voce(g_nomi, g_c), 6, TU_BONE, 0);
+  CNT[g_c] ? sprintf(#g_t, "%d esempi", CNT[g_c]) : strcpy(#g_t, g_on ? "suonalo ora" : "nessun esempio");
+  tu_scrivi(g_px + 10, g_py + 28 + (g_st == 2), 92, 18, #g_t, 4, CNT[g_c] || g_on ? TU_ASH : TU_DUST, 0);
+  tu_c(TU_LINE); tu_rett(g_px + 10, g_py + 48, 88, 3);
+  tu_c(g_on ? TU_SIGNALHI : TU_BRASS); tu_rett(g_px + 10, g_py + 48, 88 * CNT[g_c] / MAXEX, 3);
+  tu_clic && tu_dentro(g_px, g_py, 108, 58) ? (tu_attivo = 20 + g_c; tu_metti(1, g_on ? 0 : g_c + 1));
+  g_c += 1;
+);
+
+// impronta dell'ultimo colpo: energia nuova in 8 bande e lo spegnimento
+g_x = 372; g_y = 84; g_w = tu_W - 388; g_h = 124;
+tu_pannello(g_x, g_y, g_w, g_h);
+tu_scrivi(g_x + 10, g_y + 4, g_w - 20, 16, "IMPRONTA DELL'ULTIMO COLPO", 2, TU_DUST, 0);
+g_bw = (g_w - 20) / NF;
+g_b = 0;
+loop(NF,
+  g_hv = g_b < NB ? (60 + FEAT[g_b]) / 60 : 0.5 + FEAT[g_b] / 30;
+  g_hv = nhit + scartati ? max(0, min(1, g_hv)) : 0;
+  tu_c(TU_LINE); tu_rett(g_x + 10 + g_b * g_bw + 2, g_y + 24, g_bw - 4, 70);
+  tu_c(g_b < NB ? TU_SIGNAL : TU_BRASS); tu_rett(g_x + 10 + g_b * g_bw + 2, g_y + 24 + 70 * (1 - g_hv), g_bw - 4, 70 * g_hv);
+  tu_scrivi(g_x + 10 + g_b * g_bw, g_y + 98, g_bw, 14, tu_voce("60|120|250|500|1K|2,5K|6K|12K|CODA", g_b), 2, TU_DUST, 1);
+  g_b += 1;
+);
+nhit + scartati == 0 ? strcpy(#g_t, "Nessun colpo ancora.") :
+  slider15 >= 1 ? sprintf(#g_t, "Ultimo: %s · forza %d · distanza %.1f dB", tu_voce(g_nomi, lastc), lastvel, lastd)
+  : sprintf(#g_t, "Ultimo colpo scartato: distanza %.1f dB, oltre il massimo", lastd);
+tu_scrivi(g_x, g_y + g_h + 4, g_w, 18, #g_t, 4, slider15 >= 1 || nhit + scartati == 0 ? TU_ASH : TU_FAULT, 0);
+
+// regolazioni
+tu_manopola(2, 2, 3, 24, 0.5, 7, 56, 263, "SALTO", "%.1f dB", 0);
+tu_manopola(3, 3, -70, -6, 1, -45, 132, 263, "SOGLIA", "%d dB", 0);
+tu_manopola(4, 4, 15, 400, 1, 70, 208, 263, "BLOCCO", "%d ms", 0);
+tu_manopola(7, 7, 2, 40, 0.5, 15, 284, 263, "DISTANZA MAX", "%.1f dB", 0);
+tu_manopola(6, 6, -24, 24, 0.5, 0, 360, 263, "GUADAGNO", "%.1f dB", 0);
+tu_interruttore(5, 5, 412, 232, tu_W - 428, "NOTA MIDI");
+g_learn >= 0 ? (
+  sprintf(#g_t, "DIMENTICA %s", tu_maiuscolo(tu_voce(g_nomi, g_learn)));
+  tu_pericolo(30, 412, 266, tu_W - 428, 26, #g_t) ? tu_metti(8, 1);
+) : tu_pulsante(30, 412, 266, tu_W - 428, 26, "DIMENTICA LO STRUMENTO", 3);
+tu_pericolo(31, 412, 300, tu_W - 428, 26, "DIMENTICA TUTTO") ? tu_metti(8, 2);
+tu_cambio ? aggiorna();
+tu_guida_disegna();
+tu_fine();

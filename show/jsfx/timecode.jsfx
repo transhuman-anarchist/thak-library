@@ -1,0 +1,259 @@
+desc:Thak Timecode - LTC, MTC e colpi come note MIDI verso console e macchine
+//tags: timecode LTC MTC SMPTE MIDI utility Thak
+//author: Thak Library
+//
+// Una sola per progetto, nella traccia "Timecode" della cartella THAK SHOW. Segue la posizione di
+// REAPER, campione per campione:
+//   LTC   audio sul canale 1 della traccia (mandarlo a un'uscita della scheda audio con un'uscita
+//         hardware della traccia; la traccia non va al master). Solo in riproduzione.
+//   MTC   quarti di fotogramma (F1) in riproduzione; messaggio di fotogramma intero (SysEx) alla
+//         partenza, a ogni salto e da fermo quando si sposta il cursore. Esce dall'uscita MIDI
+//         hardware della traccia.
+//   Note  i colpi di Thak Colpo (memoria condivisa "ThakShow") come note MIDI sul canale scelto
+//         (rullante 38, cassa 36, charleston 42, tom 45, piatti 49, percussioni 39, voce 61,
+//         altro 60), lunghe 50 ms. Escono con l'MTC.
+// La partenza si somma alla posizione del progetto (0 s = partenza). 29.97 drop frame salta i
+// fotogrammi 0 e 1 di ogni minuto tranne i decimi.
+
+slider1:1<0,4,1{24,25,29.97 drop frame,29.97 non drop,30}>-Fotogrammi al secondo
+slider2:1<0,1,1{No,Sì}>-LTC (audio)
+slider3:-12<-40,0,0.5>-Livello LTC (dB)
+slider4:1<0,1,1{No,Sì}>-MTC (MIDI)
+slider5:0<0,23,1>-Partenza: ore
+slider6:0<0,59,1>-Partenza: minuti
+slider7:0<0,59,1>-Partenza: secondi
+slider8:0<0,29,1>-Partenza: fotogrammi
+slider9:0<0,1,1{No,Sì}>-Colpi come note MIDI
+slider10:10<1,16,1>-Canale delle note
+
+in_pin:none
+out_pin:LTC
+out_pin:LTC (copia)
+
+options:gmem=ThakShow
+import thak_ui.jsfx-inc
+
+@init
+tu_dw = 600; tu_dh = 300;   // misura della console, per adattarla alla finestra
+tu_gn = 5;   // passi del tutorial (vedi guida())
+BITS = 0;            // 80 bit del fotogramma LTC
+HALF = 100;          // 160 mezzi bit: livello dell'onda (bifase)
+NOTE = 300;
+NOTE[0] = 38; NOTE[1] = 36; NOTE[2] = 42; NOTE[3] = 45; NOTE[4] = 49; NOTE[5] = 39; NOTE[6] = 61; NOTE[7] = 60;
+LASTC = 320;
+OFFN = 340;          // campioni al rilascio della nota, per strumento (0 = nessuna nota)
+NOTEON = 360;        // canale della nota in corso
+SYX = 400;           // messaggio di fotogramma intero
+i = 0; loop(8, LASTC[i] = gmem[100 + i * 4]; OFFN[i] = 0; i += 1);
+curfc = -1000000;
+lp = 0;
+nextq = 0;
+mtc_run = 0;
+last_full = -1000000;
+was_play = 0;
+// etichetta mostrata
+lh = lm = ls = lf = 0;
+
+function rates() (
+  mode = slider1 | 0;
+  nb = mode == 0 ? 24 : mode == 1 ? 25 : 30;          // fotogrammi nominali al secondo
+  rate = mode == 0 ? 24 : mode == 1 ? 25 : mode == 4 ? 30 : 30000 / 1001;
+  dfm = mode == 2;
+  rr = mode == 0 ? 0 : mode == 1 ? 1 : mode == 2 ? 2 : 3;   // codice MTC
+  dayf = dfm ? 2589408 : nb * 86400;                  // fotogrammi in 24 ore
+);
+
+// Fotogrammi contati dalla mezzanotte per un'etichetta.
+function count(h, m, s, f) local(tm) (
+  dfm ? (
+    tm = h * 60 + m;
+    (tm * 60 + s) * 30 + f - 2 * (tm - floor(tm / 10));
+  ) : ((h * 60 + m) * 60 + s) * nb + f;
+);
+
+// Etichetta (L_h, L_m, L_s, L_f) di un numero di fotogrammi.
+function label(fc) local(d, r, n) (
+  fc = fc - floor(fc / dayf) * dayf;
+  dfm ? (
+    d = floor(fc / 17982); r = fc - d * 17982;
+    fc += 18 * d + (r < 2 ? 0 : 2 * floor((r - 2) / 1798));
+  );
+  n = floor(fc / nb);
+  L_f = fc - n * nb;
+  L_s = n % 60;
+  L_m = floor(n / 60) % 60;
+  L_h = floor(n / 3600) % 24;
+);
+
+function put(start, n, v) local(k) (
+  k = 0; loop(n, BITS[start + k] = (v >> k) & 1; k += 1);
+);
+
+// Fotogramma LTC: bit, bit di polarità (numero di uni pari) e livelli dei 160 mezzi bit.
+function build(fc) local(k, ones, lv) (
+  label(fc);
+  memset(BITS, 0, 80);
+  put(0, 4, L_f % 10);  put(8, 2, floor(L_f / 10));
+  BITS[10] = dfm;
+  put(16, 4, L_s % 10); put(24, 3, floor(L_s / 10));
+  put(32, 4, L_m % 10); put(40, 3, floor(L_m / 10));
+  put(48, 4, L_h % 10); put(56, 2, floor(L_h / 10));
+  k = 66; loop(12, BITS[k] = 1; k += 1);   // parola di sincronia 0011 1111 1111 1101
+  BITS[79] = 1;
+  ones = 0; k = 0; loop(80, ones += BITS[k]; k += 1);
+  ones & 1 ? BITS[nb == 25 ? 59 : 27] = 1;
+  lv = 0; k = 0;
+  loop(80,
+    lv = !lv; HALF[2 * k] = lv;
+    BITS[k] ? lv = !lv;
+    HALF[2 * k + 1] = lv;
+    k += 1;
+  );
+);
+
+function full_frame(at, fc) (
+  label(fc);
+  SYX[0] = 0xF0; SYX[1] = 0x7F; SYX[2] = 0x7F; SYX[3] = 0x01; SYX[4] = 0x01;
+  SYX[5] = (rr << 5) | L_h; SYX[6] = L_m; SYX[7] = L_s; SYX[8] = L_f; SYX[9] = 0xF7;
+  midisend_buf(at, SYX, 10);
+);
+
+// Quarto di fotogramma numero aq (contato dalla mezzanotte, in quarti).
+function quarter(at, aq) local(piece, d) (
+  piece = aq & 7;
+  label(floor((aq - piece) / 4));
+  d = piece == 0 ? L_f & 15 : piece == 1 ? (L_f >> 4) & 1 : piece == 2 ? L_s & 15 : piece == 3 ? (L_s >> 4) & 3
+    : piece == 4 ? L_m & 15 : piece == 5 ? (L_m >> 4) & 3 : piece == 6 ? L_h & 15 : ((L_h >> 4) & 1) | (rr << 1);
+  midisend(at, 0xF1, (piece << 4) | d);
+);
+
+rates();
+
+// ricalcolo dopo un cambio dei cursori (da @slider e dalla finestra)
+function aggiorna() (
+  rates();
+  OFF = count(slider5 | 0, slider6 | 0, slider7 | 0, slider8 | 0);
+  amp = 10 ^ (slider3 / 20);
+  curfc = -1000000;
+  last_full = -1000000;
+  mtc_run = 0;
+);
+
+
+// ---------------------------------------------------------------- tutorial (il libro nella testata)
+function guida() (
+  tu_g >= 0 ? (
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak timecode", "Uno per progetto, sulla traccia Timecode: manda la posizione di REAPER come LTC (audio) e MTC (MIDI), e i colpi come note, verso console luci e altre macchine.") :
+  tu_g == 1 ? tu_passo(16, 50, tu_W - 32, 88, "il timecode", "Quello che esce adesso, con le spie di LTC, MTC e note, i fotogrammi al secondo e lo stato del trasporto.") :
+  tu_g == 2 ? tu_passo(12, 142, tu_W - 24, 86, "che cosa esce", "FOTOGRAMMI AL SECONDO come la macchina che riceve. LTC esce in audio dal canale 1 (con il suo LIVELLO), MTC dall'uscita MIDI della traccia; COLPI COME NOTE manda i colpi di Thak Colpo.") :
+  tu_g == 3 ? tu_passo(12, 218, tu_W - 24, tu_H - 226, "partenza e note", "Il tempo da cui parte il timecode (ore, minuti, secondi, fotogrammi) e il canale MIDI delle note dei colpi.") :
+  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  );
+);
+@slider
+aggiorna();
+
+@block
+playing = play_state & 1;
+t0 = play_position;
+coef = 0.2 ^ (48000 / srate);
+si = 0;
+
+// MTC
+slider4 >= 0.5 ? (
+  playing ? (
+    qa = floor(t0 * rate * 4);
+    // partenza o salto (loop, clic sulla timeline): fotogramma intero, poi i quarti dal prossimo
+    !mtc_run || abs(qa - nextq) > 2 ? (
+      full_frame(0, floor(t0 * rate) + OFF);
+      nextq = qa + 1;
+      mtc_run = 1;
+    );
+    // quarti che cadono in questo blocco (while classico: si ripete finché l'ultima espressione è vera)
+    tend = t0 + samplesblock / srate;
+    while (
+      nextq / (rate * 4) < tend ? (
+        o = max(0, min(samplesblock - 1, floor((nextq / (rate * 4) - t0) * srate)));
+        quarter(o, nextq + 4 * OFF);
+        nextq += 1;
+        1;
+      ) : 0;
+    );
+  ) : (
+    mtc_run = 0;
+    fc = floor(t0 * rate + 0.000001) + OFF;
+    fc != last_full ? (full_frame(0, fc); last_full = fc);
+  );
+  playing ? last_full = -1000000;
+) : mtc_run = 0;
+
+// colpi come note
+ch = max(1, min(16, slider10 | 0)) - 1;
+s = 0;
+loop(8,
+  c = gmem[100 + s * 4];
+  c != LASTC[s] ? (
+    LASTC[s] = c;
+    slider9 >= 0.5 ? (
+      OFFN[s] > 0 ? midisend(0, 0x80 | NOTEON[s], NOTE[s], 0);
+      midisend(0, 0x90 | ch, NOTE[s], max(1, min(127, gmem[100 + s * 4 + 1] | 0)));
+      NOTEON[s] = ch;
+      OFFN[s] = floor(0.05 * srate);
+    );
+  ) : OFFN[s] > 0 ? (
+    OFFN[s] -= samplesblock;
+    OFFN[s] <= 0 ? (midisend(0, 0x80 | NOTEON[s], NOTE[s], 0); OFFN[s] = 0);
+  );
+  s += 1;
+);
+
+// etichetta per la finestra
+label(floor(t0 * rate + 0.000001) + OFF);
+lh = L_h; lm = L_m; ls = L_s; lf = L_f;
+
+@sample
+playing && slider2 >= 0.5 ? (
+  fpos = (t0 + si / srate) * rate;
+  fi = floor(fpos);
+  fc = fi + OFF;
+  fc != curfc ? (build(fc); curfc = fc);
+  hb = min(159, floor((fpos - fi) * 160));
+  target = HALF[hb] ? amp : -amp;
+) : target = 0;
+si += 1;
+// fronti di ~25 us, come vuole la norma
+lp = target + (lp - target) * coef;
+spl0 = lp;
+spl1 = lp;
+
+@gfx 600 300
+g_fps = "24|25|29,97 drop frame|29,97 non drop|30";
+tu_inizio("THAK TIMECODE", "LTC, MTC e colpi come note");
+tu_guida_inizio();
+guida();
+g_play = play_state & 1;
+tu_pannello(16, 50, tu_W - 32, 88);
+sprintf(#g_t, "%02d:%02d:%02d%s%02d", lh, lm, ls, dfm ? ";" : ":", lf);
+tu_scrivi(16, 50, tu_W - 32, 88, #g_t, 5, g_play ? TU_BONE : TU_ASH, 1);
+tu_led(36, 72, slider2 >= 0.5 && g_play, TU_SIGNALHI); tu_scrivi(48, 64, 50, 16, "LTC", 2, slider2 >= 0.5 ? TU_ASH : TU_LINEHI, 0);
+tu_led(36, 94, slider4 >= 0.5, TU_SIGNALHI); tu_scrivi(48, 86, 50, 16, "MTC", 2, slider4 >= 0.5 ? TU_ASH : TU_LINEHI, 0);
+tu_led(36, 116, slider9 >= 0.5, TU_SIGNALHI); tu_scrivi(48, 108, 50, 16, "NOTE", 2, slider9 >= 0.5 ? TU_ASH : TU_LINEHI, 0);
+sprintf(#g_t, "%s FPS", tu_maiuscolo(tu_voce(g_fps, mode)));
+tu_scrivi(16, 56, tu_W - 46, 16, #g_t, 2, TU_DUST, 2);
+tu_scrivi(16, 116, tu_W - 46, 16, g_play ? "IN RIPRODUZIONE" : "FERMO", 2, g_play ? TU_SIGNALHI : TU_DUST, 2);
+
+tu_scelta(1, 1, g_fps, 16, 150, 160, "FOTOGRAMMI AL SECONDO");
+tu_interruttore(2, 2, 192, 165, 84, "LTC");
+tu_manopola(3, 3, -40, 0, 0.5, -12, 322, 185, "LIVELLO LTC", "%.1f dB", 0);
+tu_interruttore(4, 4, 368, 165, 84, "MTC");
+tu_interruttore(9, 9, 462, 165, tu_W - 478, "COLPI COME NOTE");
+
+tu_sezione(16, 222, tu_W - 32, "PARTENZA E NOTE");
+tu_numero(5, 5, 0, 23, 1, 0, 16, 240, 60, "ORE", "%02d");
+tu_numero(6, 6, 0, 59, 1, 0, 84, 240, 60, "MINUTI", "%02d");
+tu_numero(7, 7, 0, 59, 1, 0, 152, 240, 60, "SECONDI", "%02d");
+tu_numero(8, 8, 0, 29, 1, 0, 220, 240, 80, "FOTOGRAMMI", "%02d");
+tu_numero(10, 10, 1, 16, 1, 10, 330, 240, 100, "CANALE NOTE", "%d");
+tu_cambio ? aggiorna();
+tu_guida_disegna();
+tu_fine();

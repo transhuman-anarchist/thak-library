@@ -1,0 +1,128 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Thak Library",
+  "version": "0.1.0",
+  "identifier": "app.thak.library",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build && npm run skin",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Thak Library",
+        "width": 1280,
+        "height": 800,
+        "label": "main",
+        "visible": false,
+        "minWidth": 960,
+        "minHeight": 600,
+        "dragDropEnabled": false
+      },
+      {
+        "label": "sidecar",
+        "title": "Thak Library · Sidecar",
+        "width": 320,
+        "height": 800,
+        "visible": false,
+        "decorations": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
+        "resizable": false,
+        "focus": false,
+        "shadow": false
+      },
+      {
+        "label": "mini",
+        "title": "Thak Library · Mini",
+        "width": 560,
+        "height": 430,
+        "visible": false,
+        "decorations": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
+        "resizable": false,
+        "focus": false,
+        "shadow": false
+      },
+      {
+        "label": "anello",
+        "title": "Thak Library · Anello",
+        "width": 360,
+        "height": 420,
+        "transparent": true,
+        "visible": false,
+        "decorations": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
+        "resizable": false,
+        "focus": false,
+        "shadow": false
+      },
+      {
+        "label": "live",
+        "title": "Thak Library · Live",
+        "width": 1280,
+        "height": 800,
+        "visible": false,
+        "decorations": false,
+        "resizable": true,
+        "focus": false,
+        "shadow": false
+      },
+      {
+        "label": "palco",
+        "title": "Thak Library · Palco",
+        "width": 1280,
+        "height": 720,
+        "visible": false,
+        "decorations": false,
+        "resizable": true,
+        "focus": false,
+        "shadow": false,
+        "backgroundColor": "#000000"
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPDATA/copertine/**",
+          "$APPDATA/show/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "shortDescription": "Libreria di plugin accanto a REAPER",
+    "copyright": "© 2026 Thak · MIT",
+    "resources": {
+      "resources/voce/modello-it.tar.gz": "resources/voce/modello-it.tar.gz",
+      "resources/voce/parole.txt": "resources/voce/parole.txt",
+      "resources/voce/whisper.bin": "resources/voce/whisper.bin",
+      "resources/voce/vad.bin": "resources/voce/vad.bin",
+      "../skin/dist/": "skin/dist/",
+      "../skin/scripts/": "skin/scripts/"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "compression": "zlib",
+        "languages": ["Italian"],
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

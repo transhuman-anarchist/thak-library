@@ -1,0 +1,86 @@
+desc:Thak Note - colpi dalle note MIDI di batteria
+//tags: MIDI drums trigger Thak
+//author: Thak Library
+//
+// Ogni nota di batteria che arriva diventa un colpo per le luci: le note scritte dall'analisi
+// della base, un file MIDI di batteria trascinato nella traccia, una batteria elettronica.
+// Note come nella batteria General MIDI e come le manda Thak Colpo:
+//   35 36 cassa · 37 38 40 rullante · 42 44 46 charleston · 41 43 45 47 48 50 tom ·
+//   49 51 52 53 55 57 59 piatti · 61 voce · 60 altro · tutte le altre percussioni.
+// La forza del colpo è la velocity della nota. Scrive nella memoria condivisa "ThakShow" negli
+// stessi posti di Thak Colpo.
+
+slider1:1<0,1,1{No,Sì}>-Lascia passare le note
+slider2:0<0,16,1{Tutti,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}>-Canale
+
+options:gmem=ThakShow
+import thak_ui.jsfx-inc
+
+@init
+tu_dw = 520; tu_dh = 250;   // misura della console, per adattarla alla finestra
+tu_gn = 5;   // passi del tutorial (vedi guida())
+MAP = 0;            // nota -> strumento di Thak Colpo (0 rullante ... 7 altro)
+memset(MAP, 5, 128);
+MAP[35] = MAP[36] = 1;
+MAP[37] = MAP[38] = MAP[40] = 0;
+MAP[42] = MAP[44] = MAP[46] = 2;
+MAP[41] = MAP[43] = MAP[45] = MAP[47] = MAP[48] = MAP[50] = 3;
+MAP[49] = MAP[51] = MAP[52] = MAP[53] = MAP[55] = MAP[57] = MAP[59] = 4;
+MAP[61] = 6; MAP[60] = 7;
+LVL = 200;          // livello per strumento, si spegne da solo
+CONTA = 220;        // colpi per strumento, per la grafica
+nhit = 0; lastn = -1; lastv = 0;
+
+
+// ---------------------------------------------------------------- tutorial (il libro nella testata)
+function guida() (
+  tu_g >= 0 ? (
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak note", "Le note MIDI di batteria (una batteria elettronica, un file MIDI sulla traccia) diventano colpi per lo show, come quelli di Thak Colpo.") :
+  tu_g == 1 ? tu_passo(16, 52, tu_W - 32, 116, "gli strumenti", "Si accendono a ogni nota e contano i colpi. Le note seguono il General MIDI: 36 cassa, 38 rullante, 42 charleston...") :
+  tu_g == 2 ? tu_passo(16, 174, tu_W - 32, 26, "l'ultima nota", "Numero, strumento e forza dell'ultima nota ricevuta: per controllare che la batteria mandi le note giuste.") :
+  tu_g == 3 ? tu_passo(16, 210, tu_W - 32, 32, "passaggio e canale", "LASCIA PASSARE LE NOTE: le note proseguono verso gli strumenti della traccia. CANALE: ascolta tutti i canali o uno solo.") :
+  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  );
+);
+@block
+dec = exp(-samplesblock / (0.15 * srate));
+s = 0;
+loop(8, LVL[s] *= dec; gmem[100 + s * 4 + 2] = LVL[s]; s += 1);
+while (midirecv(ofs, m1, m2, m3)) (
+  st = m1 & 0xF0;
+  ch = (m1 & 0x0F) + 1;
+  st == 0x90 && m3 > 0 && (slider2 < 0.5 || ch == (slider2 | 0)) ? (
+    s = MAP[m2 & 127];
+    gmem[100 + s * 4 + 1] = m3;
+    gmem[100 + s * 4] += 1;
+    LVL[s] = m3 / 127;
+    CONTA[s] += 1;
+    nhit += 1; lastn = m2; lastv = m3;
+  );
+  slider1 >= 0.5 ? midisend(ofs, m1, m2, m3);
+);
+
+@gfx 520 250
+g_nomi = "Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro";
+tu_inizio("THAK NOTE", "note di batteria come colpi");
+tu_guida_inizio();
+guida();
+g_tw = (tu_W - 32 - 24) / 4;
+g_s = 0;
+loop(8,
+  g_px = 16 + (g_s % 4) * (g_tw + 8); g_py = 52 + floor(g_s / 4) * 62;
+  tu_targa(g_px, g_py, g_tw, 54, 6, TU_PLATE, LVL[g_s] > 0.05 ? TU_SIGNAL : TU_LINEHI, 0);
+  LVL[g_s] > 0.02 ? (tu_rgb(TU_SIGNALHI, min(0.8, LVL[g_s])); tu_taglio(g_px, g_py, g_tw, 54, 6));
+  tu_scrivi(g_px + 10, g_py + 6, g_tw - 20, 22, tu_voce(g_nomi, g_s), 6, TU_BONE, 0);
+  sprintf(#g_t, "%d colpi", CONTA[g_s]);
+  tu_scrivi(g_px + 10, g_py + 28, g_tw - 20, 18, #g_t, 4, CONTA[g_s] ? TU_ASH : TU_DUST, 0);
+  g_s += 1;
+);
+lastn < 0 ? strcpy(#g_t, "Nessuna nota ricevuta. Note General MIDI: 36 cassa, 38 rullante, 42 charleston…")
+  : sprintf(#g_t, "Ultima nota %d (%s), forza %d · %d note in tutto", lastn, tu_voce(g_nomi, MAP[lastn & 127]), lastv, nhit);
+tu_scrivi(16, 178, tu_W - 32, 18, #g_t, 4, TU_ASH, 0);
+tu_interruttore(1, 1, 16, 212, 230, "LASCIA PASSARE LE NOTE");
+tu_scrivi(262, 212, 60, 26, "CANALE", 2, TU_ASH, 0);
+tu_scelta(2, 2, "Tutti|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", 316, 213, 100, "");
+tu_guida_disegna();
+tu_fine();

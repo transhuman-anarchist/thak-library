@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permessi della finestra piena, delle forme e della casella FX",
+  "windows": [
+    "main",
+    "sidecar",
+    "mini",
+    "anello",
+    "live",
+    "palco",
+    "casella"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:default"
+  ]
+}

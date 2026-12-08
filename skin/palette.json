@@ -1,0 +1,150 @@
+{
+  "_nota": "Palette della skin Thak per REAPER. Stessi token di THAK-LIBRARY_design.md §2, più le rampe usate per ricolorare le immagini del tema di default 7.",
+  "token": {
+    "void": "#080506",
+    "hull": "#110A0B",
+    "plate": "#1B0F11",
+    "line": "#301719",
+    "lineHi": "#5E2026",
+    "bone": "#F0E6DC",
+    "ash": "#AB958C",
+    "dust": "#735B55",
+    "signal": "#E3122D",
+    "signalHi": "#FF4152",
+    "nebula": "#C9A45C",
+    "warn": "#E9C046",
+    "fault": "#FF8A1F"
+  },
+  "_rampa_ferro": "Grigi del tema di default (per luminanza 0..1) -> ferro brunito, caldo e scuro.",
+  "rampaFerro": [
+    [
+      0.0,
+      "#050304"
+    ],
+    [
+      0.18,
+      "#0D0809"
+    ],
+    [
+      0.3,
+      "#150D0E"
+    ],
+    [
+      0.42,
+      "#20151A"
+    ],
+    [
+      0.55,
+      "#33262A"
+    ],
+    [
+      0.68,
+      "#584845"
+    ],
+    [
+      0.8,
+      "#8C7A72"
+    ],
+    [
+      0.9,
+      "#BFAEA4"
+    ],
+    [
+      1.0,
+      "#F0E6DC"
+    ]
+  ],
+  "_tinte": "Colori saturi del tema di default, per tinta (gradi HSV), spostati in metalli. Si conserva il significato (lettura verde, scrittura rossa, tocco giallo, latch viola, anteprima blu).",
+  "tinte": [
+    {
+      "da": 345,
+      "a": 15,
+      "colore": "#E3122D",
+      "nome": "cremisi"
+    },
+    {
+      "da": 15,
+      "a": 40,
+      "colore": "#FF6A1F",
+      "nome": "fuoco"
+    },
+    {
+      "da": 40,
+      "a": 70,
+      "colore": "#D9AE52",
+      "nome": "ottone"
+    },
+    {
+      "da": 70,
+      "a": 175,
+      "colore": "#CDBBAA",
+      "nome": "osso caldo (era verderame)"
+    },
+    {
+      "da": 175,
+      "a": 250,
+      "colore": "#8FA3B0",
+      "nome": "acciaio"
+    },
+    {
+      "da": 250,
+      "a": 345,
+      "colore": "#9D86A8",
+      "nome": "livido spento"
+    }
+  ],
+  "_tracce": "Palette per i colori automatici delle tracce: niente arcobaleno, solo metalli e sangue.",
+  "tracce": {
+    "batteria": "#B3121F",
+    "percussioni": "#8E1A2A",
+    "basso": "#7A3B1C",
+    "chitarre": "#C9A45C",
+    "tastiere": "#9C7A3C",
+    "synth": "#7B3F8C",
+    "voci": "#D8CFC4",
+    "cori": "#A89A90",
+    "fiati": "#C2702A",
+    "archi": "#8A5A44",
+    "fx": "#4F7F86",
+    "bus": "#5E6B78",
+    "riferimenti": "#55504C",
+    "click": "#3C3436"
+  },
+  "cartelle": [
+    "#B3121F",
+    "#C9A45C",
+    "#7A3B1C",
+    "#7B3F8C",
+    "#4F7F86",
+    "#8E1A2A",
+    "#9C7A3C",
+    "#5E6B78"
+  ],
+  "_tinteThak": "Tinte per tutto tranne l'automazione: cremisi per ciò che è acceso, ottone per il giallo (solo), fuoco per l'arancio.",
+  "tinteThak": [
+    {
+      "da": 345,
+      "a": 15,
+      "colore": "#E3122D",
+      "nome": "cremisi"
+    },
+    {
+      "da": 15,
+      "a": 40,
+      "colore": "#FF6A1F",
+      "nome": "fuoco"
+    },
+    {
+      "da": 40,
+      "a": 70,
+      "colore": "#D9AE52",
+      "nome": "ottone"
+    },
+    {
+      "da": 70,
+      "a": 345,
+      "colore": "#E3122D",
+      "nome": "cremisi"
+    }
+  ]
+}

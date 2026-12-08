@@ -1,0 +1,233 @@
+desc:Thak Colpo - riconosce i colpi della batteria
+//tags: analysis drums trigger Thak
+//author: Thak Library
+//
+// Va sulla traccia del rullante (o di cassa, charleston, tom, piatti). L'audio passa così com'è.
+//
+// Algoritmo: inviluppo veloce (attacco 0,5 ms, rilascio 10 ms) e inviluppo lento (120 ms) del
+// segnale filtrato nella banda dello strumento. È un colpo quando il veloce supera il lento di
+// "Salto" dB e la soglia minima, fuori dal tempo di blocco (come i trigger per batteria: niente
+// doppi colpi sulla coda). La forza è il picco nei 4 ms dopo l'attacco, da 1 a 127.
+// Latenza fissa: 4 ms dopo l'attacco.
+//
+// Selettività: il colpo vale solo se, a fine finestra, il picco nella banda è almeno quella parte del
+// picco a banda piena (scarta i rientri: la cassa nel microfono del rullante ha l'energia sotto la
+// banda; il controllo all'attacco si farebbe ingannare dal suo clic).
+//
+// Scrive nella memoria condivisa "ThakShow" (contatore, forza e livello dello strumento), letta
+// da Thak Luce e Thak Uscita, e manda una nota sul canale 10 (rullante 38, cassa 36,
+// charleston 42, tom 45, piatti 49, percussioni 39, voce 61, altro 60).
+
+slider1:0<0,7,1{Rullante,Cassa,Charleston,Tom,Piatti,Percussioni,Voce,Altro}>-Strumento
+slider2:9<3,24,0.5>-Salto per il colpo (dB)
+slider3:-42<-70,-6,1>-Soglia minima (dB)
+slider4:70<15,400,1>-Tempo di blocco (ms)
+slider5:0<0,1,1{Automatico per lo strumento,Manuale}>-Filtro
+slider6:150<20,20000,1>-Banda da (Hz, manuale)
+slider7:8000<20,20000,1>-Banda a (Hz, manuale)
+slider8:1<0,1,1{No,Sì}>-Nota MIDI in uscita
+slider9:0<-24,24,0.5>-Guadagno di analisi (dB)
+slider10:35<0,95,1>-Selettività (%)
+
+in_pin:sinistra
+in_pin:destra
+out_pin:sinistra
+out_pin:destra
+
+options:gmem=ThakShow
+import thak_ui.jsfx-inc
+
+@init
+tu_dw = 600; tu_dh = 350;   // misura della console, per adattarla alla finestra
+tu_gn = 7;   // passi del tutorial (vedi guida())
+NOTE = 64;          // note per strumento
+NOTE[0] = 38; NOTE[1] = 36; NOTE[2] = 42; NOTE[3] = 45; NOTE[4] = 49; NOTE[5] = 39; NOTE[6] = 61; NOTE[7] = 60;
+BLO = 72; BHI = 88; // bande automatiche (in EEL i nomi non distinguono maiuscole: niente LO/lo)
+BLO[0] = 150;  BHI[0] = 7000;
+BLO[1] = 30;   BHI[1] = 150;
+BLO[2] = 6000; BHI[2] = 16000;
+BLO[3] = 70;   BHI[3] = 500;
+BLO[4] = 4000; BHI[4] = 16000;
+BLO[5] = 300;  BHI[5] = 9000;
+BLO[6] = 120;  BHI[6] = 4000;
+BLO[7] = 20;   BHI[7] = 20000;
+HIST = 1024; HN = 240; hpos = 0;   // storia per la grafica: livello e colpi
+HITS = 2048;
+memset(HIST, -90, HN); memset(HITS, 0, HN);
+
+fast = slow = ffast = 0;
+hold = 0; peakleft = 0; peak = 0;
+lastvel = 0; nhit = 0;
+noteoff = -1;
+
+// biquad RBJ: passa alto e passa basso, Butterworth (Q 0,707)
+function hp_set(f) local(w, cs, a, a0) (
+  w = 2 * $pi * f / srate; cs = cos(w); a = sin(w) / (2 * 0.7071);
+  a0 = 1 + a;
+  this.b0 = (1 + cs) / 2 / a0; this.b1 = -(1 + cs) / a0; this.b2 = this.b0;
+  this.a1 = -2 * cs / a0; this.a2 = (1 - a) / a0;
+);
+function lp_set(f) local(w, cs, a, a0) (
+  w = 2 * $pi * f / srate; cs = cos(w); a = sin(w) / (2 * 0.7071);
+  a0 = 1 + a;
+  this.b0 = (1 - cs) / 2 / a0; this.b1 = (1 - cs) / a0; this.b2 = this.b0;
+  this.a1 = -2 * cs / a0; this.a2 = (1 - a) / a0;
+);
+function bq(x) local(y) (
+  y = this.b0 * x + this.b1 * this.x1 + this.b2 * this.x2 - this.a1 * this.y1 - this.a2 * this.y2;
+  this.x2 = this.x1; this.x1 = x; this.y2 = this.y1; this.y1 = y;
+  y;
+);
+
+function bands() local(lo, hi) (
+  src = max(0, min(7, slider1 | 0));
+  base = 100 + src * 4;
+  slider5 >= 0.5 ? (lo = slider6; hi = slider7) : (lo = BLO[src]; hi = BHI[src]);
+  hi = min(hi, srate * 0.45); lo = max(10, min(lo, hi * 0.9));
+  h1.hp_set(lo); h2.hp_set(lo);
+  l1.lp_set(hi); l2.lp_set(hi);
+);
+
+// da dB a y nella grafica: 0 dB in alto, -72 dB in basso
+function y_of(db) ( 4 + (gh - 8) * min(1, max(0, -db / 72)) );
+
+af = exp(-1 / (0.0005 * srate));   // attacco veloce
+rf = exp(-1 / (0.010 * srate));    // rilascio veloce
+sf = exp(-1 / (0.120 * srate));    // lento
+PEAKWIN = floor(0.004 * srate);
+bands();
+
+// ricalcolo dopo un cambio dei cursori (da @slider e dalla finestra)
+function aggiorna() (
+  bands();
+  ratio = 10 ^ (slider2 / 20);
+  floor_lin = 10 ^ (slider3 / 20);
+  gain = 10 ^ (slider9 / 20);
+  holdlen = floor(slider4 / 1000 * srate);
+  select = slider10 / 100;
+);
+
+// y nella storia della finestra: 0 dB in alto, -72 dB in basso
+function g_ydb(db) ( g_y + 7 + g_ph * min(1, max(0, -db / 72)); );
+
+
+// ---------------------------------------------------------------- tutorial (il libro nella testata)
+function guida() (
+  tu_g >= 0 ? (
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak colpo", "Riconosce i colpi di uno strumento dalla sua traccia e li manda allo show. Una traccia, un Thak Colpo: l'audio passa così com'è.") :
+  tu_g == 1 ? tu_passo(16, 50, tu_W - 32, 124, "gli ultimi secondi", "In grigio il livello nella banda dello strumento, in rosso i colpi riconosciuti (più alti, più forti). La linea d'ottone è la SOGLIA. In alto i colpi contati e la forza dell'ultimo.") :
+  tu_g == 2 ? tu_passo(16, 186, 160, 45, "strumento", "Quale strumento ascolta questa traccia: sceglie la banda di frequenze e la nota MIDI dei colpi.") :
+  tu_g == 3 ? tu_passo(212, 178, 306, 88, "quando è un colpo", "SALTO: di quanto deve salire il suono di colpo. SOGLIA: sotto, niente colpi. BLOCCO: il tempo minimo tra due colpi (niente doppi sulla coda). SELETTIVITÀ: scarta i rientri degli altri strumenti nel microfono.") :
+  tu_g == 4 ? tu_passo(12, 262, 426, 86, "filtro e guadagno", "Automatico: la banda adatta allo strumento. Manuale: la scegli tu con BANDA DA e BANDA A. GUADAGNO alza o abbassa il segnale solo per l'analisi.") :
+  tu_g == 5 ? tu_passo(450, 290, tu_W - 466, 30, "nota midi", "A ogni colpo esce anche una nota MIDI sul canale 10 (rullante 38, cassa 36...), per un campione o per registrare i colpi.") :
+  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  );
+);
+@slider
+aggiorna();
+
+@block
+// livello del blocco precedente, 0..1 per "Segui il suono": da soglia minima a 0 dB
+lvl = 20 * log10(max(blockmax, 0.0000001));
+gmem[base + 2] = max(0, min(1, (lvl - slider3) / (0 - slider3)));
+hstep += samplesblock;
+hstep >= srate * 0.02 ? (
+  hstep = 0;
+  hpos = (hpos + 1) % HN;
+  HIST[hpos] = lvl; HITS[hpos] = 0;
+) : (HIST[hpos] = max(HIST[hpos], lvl));
+spl_i = 0;
+blockmax = 0;
+noteoff >= 0 ? (midisend(0, 0x89, noteoff, 0); noteoff = -1);
+base = 100 + src * 4;
+
+@sample
+x = (spl0 + spl1) * 0.5 * gain;
+y = l2.bq(l1.bq(h2.bq(h1.bq(x))));
+r = abs(y);
+fast = r > fast ? af * fast + (1 - af) * r : rf * fast + (1 - rf) * r;
+fr = abs(x);
+ffast = fr > ffast ? af * ffast + (1 - af) * fr : rf * ffast + (1 - rf) * fr;
+slow = sf * slow + (1 - sf) * fast;
+blockmax = max(blockmax, fast);
+
+hold > 0 ? (hold -= 1);
+peakleft > 0 ? (
+  peak = max(peak, fast);
+  fpeak = max(fpeak, ffast);
+  peakleft -= 1;
+  peakleft == 0 && peak < fpeak * select ? (
+    // a fine finestra l'energia sta fuori dalla banda: un rientro (o il clic della cassa), non un colpo
+    hold = 0;
+  ) : peakleft == 0 ? (
+    // fine della finestra del picco: il colpo esce con la sua forza
+    pdb = 20 * log10(max(peak, 0.0000001));
+    lastvel = max(1, min(127, floor(1 + 126 * (pdb - slider3) / (0 - slider3) + 0.5)));
+    gmem[base + 1] = lastvel;
+    gmem[base] += 1;
+    nhit += 1;
+    HITS[hpos] = lastvel;
+    slider8 >= 0.5 ? (midisend(spl_i, 0x99, NOTE[src], lastvel); noteoff = NOTE[src]);
+  );
+) : hold == 0 && fast > floor_lin && fast > slow * ratio ? (
+  hold = holdlen;
+  peakleft = PEAKWIN;
+  peak = fast;
+  fpeak = ffast;
+);
+spl_i += 1;
+
+@gfx 600 350
+g_nomi = "Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro";
+tu_inizio("THAK COLPO", tu_voce(g_nomi, slider1 | 0));
+tu_guida_inizio();
+guida();
+nhit != g_visti ? (g_visti = nhit; g_lampo = 1) : (g_lampo *= 0.8);
+
+// storia: livello nella banda (ultimi ~5 s), colpi con la loro forza, soglia minima
+g_x = 16; g_y = 50; g_w = tu_W - 32; g_h = 124; g_ph = g_h - 14;
+tu_pannello(g_x, g_y, g_w, g_h);
+g_cw = (g_w - 12) / HN;
+g_i = 0;
+loop(HN,
+  g_k = (hpos + 1 + g_i) % HN;
+  g_cx = g_x + 6 + g_i * g_cw;
+  g_yv = g_ydb(HIST[g_k]);
+  tu_c(0x3A1C1F); tu_rett(g_cx, g_yv, g_cw + 0.4, g_y + 7 + g_ph - g_yv);
+  tu_c(TU_DUST); tu_riga(g_cx, g_yv, g_cw + 0.4);
+  HITS[g_k] > 0 ? (
+    tu_c(TU_SIGNAL); tu_rett(g_cx, g_y + 7 + g_ph * (1 - HITS[g_k] / 127), max(1.5, g_cw), g_ph * HITS[g_k] / 127);
+  );
+  g_i += 1;
+);
+tu_c(TU_BRASS); tu_riga(g_x + 6, g_ydb(slider3), g_w - 12);
+sprintf(#g_t, "SOGLIA %d DB", slider3);
+tu_scrivi(g_x + 6, g_ydb(slider3) - 15, g_w - 14, 14, #g_t, 2, TU_BRASS, 2);
+sprintf(#g_t, "COLPI %d", nhit);
+tu_scrivi(g_x + 30, g_y + 6, 120, 16, #g_t, 2, TU_ASH, 0);
+sprintf(#g_t, "FORZA %d", lastvel);
+tu_scrivi(g_x + 110, g_y + 6, 120, 16, #g_t, 2, TU_ASH, 0);
+tu_led(g_x + 16, g_y + 14, g_lampo > 0.25, TU_SIGNALHI);
+
+// controlli
+tu_scelta(1, 1, g_nomi, 16, 186, 160, "STRUMENTO");
+tu_manopola(2, 2, 3, 24, 0.5, 9, 250, 221, "SALTO", "%.1f dB", 0);
+tu_manopola(3, 3, -70, -6, 1, -42, 325, 221, "SOGLIA", "%d dB", 0);
+tu_manopola(4, 4, 15, 400, 1, 70, 400, 221, "BLOCCO", "%d ms", 0);
+tu_manopola(10, 10, 0, 95, 1, 35, 475, 221, "SELETTIVITÀ", "%d %%", 0);
+tu_scelta(5, 5, "Automatico per lo strumento|Manuale", 16, 268, 160, "FILTRO");
+slider5 >= 0.5 ? (
+  tu_manopola(6, 6, 20, 20000, 1, 150, 250, 303, "BANDA DA", "%d Hz", 1);
+  tu_manopola(7, 7, 20, 20000, 1, 8000, 325, 303, "BANDA A", "%d Hz", 1);
+) : (
+  tu_pannello(212, 270, 152, 66);
+  tu_scrivi(212, 278, 152, 16, "BANDA AUTOMATICA", 2, TU_DUST, 1);
+  g_src = max(0, min(7, slider1 | 0));
+  sprintf(#g_t, "%d – %d Hz", BLO[g_src], BHI[g_src]);
+  tu_scrivi(212, 298, 152, 24, #g_t, 3, TU_ASH, 1);
+);
+tu_manopola(9, 9, -24, 24, 0.5, 0, 400, 303, "GUADAGNO", "%.1f dB", 0);
+tu_interruttore(8, 8, 450, 290, tu_W - 466, "NOTA MIDI");
+tu_cambio ? aggiorna();
+tu_guida_disegna();
+tu_fine();

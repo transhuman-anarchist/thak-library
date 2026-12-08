@@ -1,0 +1,16 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.tmp
+.vscode/
+.claude/*
+!.claude/skills/
+src-tauri/resources/voce/
+# installer da condividere e installer degli strumenti (tools/prepara.ps1 -Scarica): troppo grandi per git
+installer/
+strumenti/
+__pycache__/
+skin/tools/prove/prova.wav
+skin/tools/prove/peaks/
+tools/results/

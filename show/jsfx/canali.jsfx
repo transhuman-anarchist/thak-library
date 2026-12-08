@@ -1,0 +1,88 @@
+desc:Thak Canali - canali DMX liberi (teste mobili, fumo, effetti)
+//tags: lighting DMX Thak
+//author: Thak Library
+//
+// Fino a 16 canali DMX consecutivi con valori liberi, da automatizzare in REAPER: pan e tilt di
+// una testa mobile, gobo, macchina del fumo, qualunque cosa abbia un canale. Il master di
+// Thak Uscita non li tocca (abbassare un pan sposterebbe il faro); il buio totale sì, se scelto.
+
+slider1:1<1,4,1>-Universo
+slider2:1<1,512,1>-Primo canale DMX
+slider3:8<1,16,1>-Quanti canali
+slider4:0<0,1,1{No,Sì}>-Il buio totale li porta a zero
+slider5:0<0,255,1>-Canale 1
+slider6:0<0,255,1>-Canale 2
+slider7:0<0,255,1>-Canale 3
+slider8:0<0,255,1>-Canale 4
+slider9:0<0,255,1>-Canale 5
+slider10:0<0,255,1>-Canale 6
+slider11:0<0,255,1>-Canale 7
+slider12:0<0,255,1>-Canale 8
+slider13:0<0,255,1>-Canale 9
+slider14:0<0,255,1>-Canale 10
+slider15:0<0,255,1>-Canale 11
+slider16:0<0,255,1>-Canale 12
+slider17:0<0,255,1>-Canale 13
+slider18:0<0,255,1>-Canale 14
+slider19:0<0,255,1>-Canale 15
+slider20:0<0,255,1>-Canale 16
+
+in_pin:none
+out_pin:none
+
+options:gmem=ThakShow
+import thak_ui.jsfx-inc
+
+@init
+tu_dw = 680; tu_dh = 320;   // misura della console, per adattarla alla finestra
+tu_gn = 4;   // passi del tutorial (vedi guida())
+prev_start = -1; prev_w = 0;
+
+
+// ---------------------------------------------------------------- tutorial (il libro nella testata)
+function guida() (
+  tu_g >= 0 ? (
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak canali", "Canali DMX liberi: fumo, effetti, quello che non è un faro. Ogni canale è un fader, e si automatizza come ogni parametro di REAPER.") :
+  tu_g == 1 ? tu_passo(12, 46, 516, 54, "dove sono", "UNIVERSO e PRIMO CANALE dicono da dove partono, QUANTI quanti sono (fino a 16). Con IL BUIO TOTALE LI SPEGNE acceso, il buio porta a zero anche loro.") :
+  tu_g == 2 ? tu_passo(12, 100, tu_W - 24, tu_H - 108, "i fader", "Un fader per canale, da 0 a 255: sopra il valore, sotto il numero del canale DMX.") :
+  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  );
+);
+@block
+wdt = max(1, min(16, slider3 | 0));
+start = 1000 + ((slider1 | 0) - 1) * 512 + (slider2 | 0) - 1;
+(start != prev_start || wdt != prev_w) && prev_start >= 0 ? (
+  k = 0; loop(prev_w, gmem[prev_start + k] = 0; k += 1);
+);
+prev_start = start; prev_w = wdt;
+dark = slider4 >= 0.5 && gmem[12] == 1 && gmem[11] >= 0.5;
+k = 0;
+loop(wdt,
+  (slider2 | 0) + k <= 512 ? (gmem[start + k] = dark ? 0 : floor(slider(5 + k) + 0.5));
+  k += 1;
+);
+
+@gfx 680 320
+tu_inizio("THAK CANALI", "canali DMX liberi");
+tu_guida_inizio();
+guida();
+g_n = max(1, min(16, slider3 | 0));
+tu_numero(1, 1, 1, 4, 1, 1, 16, 50, 70, "UNIVERSO", "%d");
+tu_numero(2, 2, 1, 512, 1, 1, 94, 50, 86, "PRIMO CANALE", "%d");
+tu_numero(3, 3, 1, 16, 1, 8, 188, 50, 70, "QUANTI", "%d");
+tu_interruttore(4, 4, 274, 65, 250, "IL BUIO TOTALE LI SPEGNE");
+g_k = 0;
+loop(16,
+  g_px = 16 + g_k * 41;
+  g_k < g_n ? (
+    sprintf(#g_t, "%d", slider(5 + g_k));
+    tu_scrivi(g_px - 4, 104, 44, 16, #g_t, 3, TU_BONE, 1);
+    sprintf(#g_u, "%d", (slider2 | 0) + g_k);
+    tu_fader(40 + g_k, 5 + g_k, 0, 255, 1, 0, g_px, 122, 36, 160, #g_u);
+  ) : (
+    tu_c(TU_LINE); tu_telaio(g_px + 15, 128, 6, 148, 0);
+  );
+  g_k += 1;
+);
+tu_guida_disegna();
+tu_fine();

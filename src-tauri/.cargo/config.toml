@@ -1,0 +1,23 @@
+# La cartella di compilazione sta fuori dal profilo utente: un percorso del profilo con un
+# apostrofo non passa da tauri-winres a RC.EXE.
+# Nome corto (19/11/2026): whisper.cpp genera percorsi profondissimi e link.exe non supera i 260 caratteri.
+[build]
+target-dir = "C:/Users/Public/tlb"
+
+# Strumenti per compilare whisper.cpp con Vulkan (riconoscimento vocale sul PC, src/voce.rs).
+# Installati da tools/prepara.ps1 (winget): CMake e Ninja vanno nel PATH (Ninja lo cerca anche il sottoprogetto
+# degli shader), LLVM e il Vulkan SDK nelle cartelle qui sotto.
+# Ninja e non MSBuild: il FileTracker di MSBuild non regge i percorsi lunghi.
+[env]
+CMAKE_GENERATOR = "Ninja"
+VULKAN_SDK = "C:/VulkanSDK/1.4.363.0"
+LIBCLANG_PATH = "C:/Program Files/LLVM/bin"
+# runtime statico anche per whisper.cpp (vedi crt-static sotto): il suo CMakeLists dichiara una
+# versione vecchia di CMake, che senza la policy CMP0091 ignorerebbe CMAKE_MSVC_RUNTIME_LIBRARY
+CMAKE_POLICY_DEFAULT_CMP0091 = "NEW"
+CMAKE_MSVC_RUNTIME_LIBRARY = "MultiThreaded"
+
+# Runtime C/C++ di Microsoft dentro l'eseguibile (19/11/2026): whisper.cpp è C++ e chiederebbe
+# MSVCP140.dll, che un PC senza "Visual C++ Redistributable" non ha. Così l'installer basta da solo.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

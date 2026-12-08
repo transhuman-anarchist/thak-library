@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="it" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thak Library · la libreria di plugin per REAPER</title>
+<meta name="description" content="App gratuita e open source per Windows: trova i plugin di REAPER per immagine, caricali con un tasto, richiama le catene dal vivo, dal MIDI o dal telefono. Funziona offline.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#080506">
+<meta property="og:title" content="Thak Library · la libreria di plugin per REAPER">
+<meta property="og:description" content="Trova i plugin per immagine, caricali con un tasto, richiama le catene dal vivo. Gratis, open source, offline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thaklibrary.netlify.app/">
+<meta property="og:image" content="https://thaklibrary.netlify.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://thaklibrary.netlify.app/">
+<link rel="icon" href="img/icon.ico" sizes="any">
+<link rel="icon" href="img/128x128.png" type="image/png">
+<link rel="apple-touch-icon" href="img/pwa-apple-180.png">
+<link rel="preload" href="fonts/grenze-gotisch-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">Vai al contenuto</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mono" viewBox="-32 -32 64 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="square">
+      <circle r="20" stroke-width="1.5"/>
+      <g stroke-width="1.2" stroke-linejoin="miter">
+        <path d="M-3 -21 L0 -30 L3 -21"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(45)"/>
+        <path d="M-3 -21 L0 -30 L3 -21" transform="rotate(90)"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(135)"/>
+        <path d="M-3 -21 L0 -30 L3 -21" transform="rotate(180)"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(225)"/>
+        <path d="M-3 -21 L0 -30 L3 -21" transform="rotate(270)"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(315)"/>
+      </g>
+      <path d="M-11 -10 H11 M0 -10 V12" stroke-width="3"/>
+      <path d="M-6 -3 V11 H9" stroke="#080506" stroke-width="7"/>
+      <path d="M-6 -3 V11 H9" stroke-width="3"/>
+    </g>
+  </symbol>
+  <symbol id="win" viewBox="0 0 16 16"><path fill="currentColor" d="M1 2.6 6.6 1.8v5.5H1zM7.4 1.7 15 .6v6.7H7.4zM1 8.1h5.6v5.5L1 12.9zM7.4 8.1H15v6.9l-7.6-1.1z"/></symbol>
+  <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0z"/></symbol>
+  <symbol id="heart" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M8 13.5S2 10 2 6a3 3 0 0 1 6-1.2A3 3 0 0 1 14 6c0 4-6 7.5-6 7.5z"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Thak Library">
+      <svg class="brand-mono" aria-hidden="true"><use href="#mono"/></svg>
+      <span class="brand-name">Thak Library</span>
+    </a>
+    <nav class="nav-links" aria-label="Sezioni" data-en-aria="Sections">
+      <a href="#carica" data-en="Features">Funzioni</a>
+      <a href="#live" data-en="Live">Dal vivo</a>
+      <a href="#show">Thak Show</a>
+      <a href="#sostieni" data-en="Support">Sostieni</a>
+    </nav>
+    <div class="nav-act">
+      <button class="lang" type="button" id="lang" aria-label="Switch to English" data-en-aria="Passa all'italiano"><span data-en="IT">EN</span></button>
+      <a class="plate plate-forge plate-sm js-download" href="#scarica" data-en="Download">Scarica</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 1 · HERO -->
+<section class="hero" id="top" data-enter>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker" data-en="Free and open source app for REAPER on Windows">App gratuita e open source per REAPER su Windows</p>
+      <h1 data-en="Your plugins, by sight.<br>Loaded with one key.">I tuoi plugin, a colpo d'occhio.<br>Caricati con un tasto.</h1>
+      <p class="lead" data-en="Thak Library sits next to REAPER, indexes every VST, VST3, CLAP and JSFX you have, uses each plugin's own window as its cover, and drops it on the selected track the moment you press its key.">Thak Library sta accanto a REAPER: indicizza ogni VST, VST3, CLAP e JSFX installato, usa la finestra del plugin come copertina e lo mette sulla traccia selezionata appena premi il suo tasto.</p>
+      <div class="hero-cta">
+        <a class="plate plate-forge plate-lg js-download" href="#scarica">
+          <svg class="ico" aria-hidden="true"><use href="#win"/></svg>
+          <span data-en="Download for Windows">Scarica per Windows</span>
+        </a>
+        <a class="plate plate-iron plate-lg" href="#" data-href="source" rel="noopener">
+          <svg class="ico" aria-hidden="true"><use href="#gh"/></svg>
+          <span data-en="Source code">Codice sorgente</span>
+        </a>
+      </div>
+      <ul class="facts">
+        <li><span class="led on"></span><span data-en="Free, MIT licence">Gratis, licenza MIT</span></li>
+        <li><span class="led on"></span><span data-en="Works offline, no account">Offline, senza account</span></li>
+        <li><span class="led on"></span><span data-en="Every action undoes with Ctrl+Z">Ogni azione si annulla con Ctrl+Z</span></li>
+      </ul>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="app-frame">
+        <div class="app-bar"><span class="app-dot"></span><span class="app-title">Thak Library</span><span class="app-ctrl">— ▢ ✕</span></div>
+        <div class="app-body">
+          <aside class="app-side">
+            <div class="app-brand"><svg><use href="#mono"/></svg><b>Thak</b></div>
+            <p class="side-h">Libreria</p>
+            <p class="side-i on">Preferiti <i>12</i></p>
+            <p class="side-i">Tutti i plugin <i>486</i></p>
+            <p class="side-i">Live</p>
+            <p class="side-i">Salute <i class="warn">3</i></p>
+            <p class="side-h">Toni</p>
+            <p class="side-i">Basso <i>4</i></p>
+            <p class="side-i">Chitarra <i>9</i></p>
+            <p class="side-i">Voce <i>6</i></p>
+            <div class="side-status"><span class="beat"></span>REAPER · COLLEGATO</div>
+          </aside>
+          <div class="app-main">
+            <div class="app-tools">
+              <div class="app-search">cerca… <kbd>Ctrl K</kbd></div>
+              <div class="app-seg"><span class="sel">Griglia</span><span>Scaffali</span><span>Mappatura</span></div>
+            </div>
+            <div class="cards">
+              <div class="card c-eq"><div class="cover"><div class="face f-eq"><i></i><i></i><i></i><i></i><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 20 C15 20 18 8 30 10 S55 26 66 18 85 6 100 12"/></svg></div><span class="key">⇧E</span></div><b>Forgia EQ</b><small>Thak Audio · VST3</small></div>
+              <div class="card c-comp loaded"><div class="cover"><div class="face f-comp"><div class="vu"><span></span></div><i></i><i></i></div><span class="key">C</span></div><b>Morsa</b><small>Thak Audio · CLAP</small></div>
+              <div class="card c-rev"><div class="cover"><div class="face f-rev"><i></i><i></i><i></i></div></div><b>Cripta Reverb</b><small>Thak Audio · VST3</small></div>
+              <div class="card c-tone preset"><div class="cover"><div class="face f-amp"><i></i><i></i><i></i><i></i><i></i></div><span class="fx">5 FX</span></div><b>Basso spinto</b><small>Basso · 3 VAR</small></div>
+              <div class="card c-del"><div class="cover"><div class="face f-del"><i></i><i></i></div><span class="key">D</span></div><b>Lama Delay</b><small>Thak Audio · JSFX</small></div>
+              <div class="card c-drv"><div class="cover"><div class="face f-drv"><i></i><i></i><i></i></div></div><b>Fornace</b><small>Thak Audio · VST</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="toast-demo">Morsa → traccia <b>Basso DI</b> · 41 ms</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · CARICARE -->
+<section id="carica" class="sec">
+  <div class="wrap split">
+    <div class="sec-copy">
+      <p class="kicker" data-en="Loading">Caricare</p>
+      <h2 data-en="One key per plugin. <span class=caps>REAPER</span> warns you before a clash.">Un tasto per plugin. Se <span class=caps>REAPER</span> lo usa già, te lo dice.</h2>
+      <p data-en="Drag a card onto the keyboard and that key loads it on the selected track, at the end of the chain. If the shortcut already belongs to a REAPER action, the key lights up amber and names the action. Alt+click loads onto the selected item as take FX. Every load is one undo step.">Trascina una carta sulla tastiera: quel tasto la carica sulla traccia selezionata, in coda alla catena. Se la scorciatoia è già di un'azione di REAPER, il tasto si accende in ambra e ti dice quale. Alt+clic carica sull'item selezionato come take FX. Ogni caricamento è un solo passo di Ctrl+Z.</p>
+      <ul class="ticks">
+        <li data-en="VST2, VST3, CLAP, JSFX, REAPER stock effects and saved presets">VST2, VST3, CLAP, JSFX, effetti di REAPER e preset salvati</li>
+        <li data-en="Covers captured automatically from each plugin's window">Copertine catturate in automatico dalla finestra del plugin</li>
+        <li data-en="Any REAPER action on a key or a MIDI note, with MIDI learn">Qualsiasi azione di REAPER su un tasto o una nota MIDI, con apprendimento</li>
+      </ul>
+    </div>
+    <div class="visual kbd-visual" aria-hidden="true">
+      <div class="kbd">
+        <div class="krow"><span class="k">Q</span><span class="k">W</span><span class="k map">E<small>Forgia</small></span><span class="k">R</span><span class="k">T</span><span class="k">Y</span><span class="k">U</span></div>
+        <div class="krow r2"><span class="k map">A<small>Cripta</small></span><span class="k warnk">S<small>Salva</small></span><span class="k map">D<small>Lama</small></span><span class="k">F</span><span class="k">G</span><span class="k">H</span></div>
+        <div class="krow r3"><span class="k">Z</span><span class="k">X</span><span class="k map hot">C<small>Morsa</small></span><span class="k">V</span><span class="k">B</span><span class="k">N</span></div>
+      </div>
+      <div class="clash"><span class="led amber"></span><span data-en="S is used by REAPER: <b>File: Save project</b>. Assign it anyway?">S è già di REAPER: <b>File: salva progetto</b>. Assegnarlo comunque?</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · QUATTRO FORME -->
+<section id="forme" class="sec sec-dark">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker" data-en="Four shapes">Quattro forme</p>
+      <h2 data-en="From the big window to a ring under the cursor.">Dalla finestra grande a un anello sotto il cursore.</h2>
+    </div>
+    <div class="forms">
+      <article class="form-card">
+        <div class="form-vis fv-full" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <h3 data-en="Full window">Finestra piena</h3>
+        <p data-en="Grid, shelves by category, keyboard map. To explore and tidy up.">Griglia, scaffali per categoria, mappa dei tasti. Per esplorare e mettere ordine.</p>
+      </article>
+      <article class="form-card">
+        <div class="form-vis fv-side" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <h3>Sidecar</h3>
+        <p data-en="A column docked to the screen edge, always on top, open while you mix.">Una colonna agganciata al bordo dello schermo, sempre in primo piano mentre mixi.</p>
+      </article>
+      <article class="form-card">
+        <div class="form-vis fv-mini" aria-hidden="true"><b>riv|</b><span>1 Cripta Reverb</span><span>2 Lama Delay</span><span>3 Morsa</span></div>
+        <h3>Mini</h3>
+        <p data-en="Appears under the cursor: type or press 1–9 for the last nine loads. Then it disappears.">Compare sotto il cursore: scrivi, o premi 1–9 per gli ultimi nove caricati. Poi sparisce.</p>
+      </article>
+      <article class="form-card">
+        <div class="form-vis fv-ring" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g class="ring-sec"><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z"/><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z" transform="rotate(45)"/><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z" transform="rotate(90)"/><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z" transform="rotate(135)"/><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z" transform="rotate(180)"/><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z" transform="rotate(225)"/><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z" transform="rotate(270)"/><path d="M0 -44 A44 44 0 0 1 31 -31 L13 -13 A18 18 0 0 0 0 -18z" transform="rotate(315)"/></g><use href="#mono" x="-11" y="-11" width="22" height="22"/></svg></div>
+        <h3 data-en="Ring">Anello</h3>
+        <p data-en="Hold a key: eight favourites around the cursor. Release on one and it loads.">Tieni premuto un tasto: otto preferiti attorno al cursore. Rilasci su uno e si carica.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · DAL VIVO -->
+<section id="live" class="sec">
+  <div class="wrap split rev">
+    <div class="sec-copy">
+      <p class="kicker" data-en="Tone presets and live mode">Preset di tono e modalità live</p>
+      <h2 data-en="Whole effect chains, recalled from a pedal.">Catene di effetti intere, richiamate da un pedale.</h2>
+      <p data-en="Save the selected track's chain as a tone preset with a name, an instrument and variants (clean, pushed, solo). On stage, a bank of 16 presets answers MIDI notes, CC or Program Change; a full-screen display shows the active tone, readable from three metres. A double hit within 300 ms is ignored.">Salva la catena della traccia selezionata come preset di tono, con nome, strumento e varianti (pulito, spinto, solo). Sul palco un banco di 16 preset risponde a note MIDI, CC o Program Change, e lo schermo intero mostra il tono attivo, leggibile da tre metri. Un doppio colpo entro 300 ms viene ignorato.</p>
+      <ul class="ticks">
+        <li data-en="Saved as standard .RfxChain files: REAPER sees them without Thak">Salvati come normali file .RfxChain: REAPER li vede anche senza Thak</li>
+        <li data-en="Replace or append to the chain, on the track or on the item">Sostituisci o aggiungi alla catena, sulla traccia o sull'item</li>
+      </ul>
+    </div>
+    <div class="visual live-visual" aria-hidden="true">
+      <div class="stage-screen">
+        <span class="prev">Pulito</span>
+        <div class="now"><b>Basso spinto</b><small>BASSO · 3 / 16</small></div>
+        <span class="next">Solo</span>
+        <div class="sweep"></div>
+      </div>
+      <div class="pads">
+        <span class="pad">1</span><span class="pad">2</span><span class="pad on">3</span><span class="pad">4</span>
+        <span class="pad">5</span><span class="pad">6</span><span class="pad">7</span><span class="pad">8</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · TELECOMANDO E VOCE -->
+<section id="voce" class="sec sec-dark">
+  <div class="wrap split">
+    <div class="sec-copy">
+      <p class="kicker" data-en="Remote and voice">Telecomando e voce</p>
+      <h2 data-en="Your phone becomes a remote. You can talk to it.">Il telefono diventa un telecomando. E puoi parlargli.</h2>
+      <p data-en="Scan two QR codes and the phone opens Thak: search, favourites, the live bank. Say “Thak, open Cripta Reverb” and it loads. Speech is recognised on your PC with Whisper on the graphics card, or on the phone itself: nothing goes on the internet. No router on stage? The PC turns on its own hotspot.">Inquadri due QR e il telefono apre Thak: ricerca, preferiti, il banco live. Dici «Thak, apri Cripta Reverb» e si carica. La voce la riconosce il tuo PC con Whisper sulla scheda video, o il telefono stesso: niente va su internet. Sul palco non c'è un router? Il PC accende il suo hotspot.</p>
+      <ul class="ticks">
+        <li data-en="Installs on the phone as an app, with its own trusted certificate">Si installa sul telefono come un'app, con un certificato suo</li>
+        <li data-en="Mute, solo and open tracks by voice">Muto, solo e apertura delle tracce a voce</li>
+      </ul>
+    </div>
+    <div class="visual phone-visual" aria-hidden="true">
+      <div class="phone">
+        <div class="phone-in">
+          <div class="ph-tabs"><span class="sel">Effetti</span><span>Toni</span><span>Live</span></div>
+          <div class="ph-voice"><span class="mic"></span><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          <p class="ph-said">«Thak, apri <b>Cripta Reverb</b>»</p>
+          <div class="ph-list">
+            <span class="on">Cripta Reverb <em>✓</em></span><span>Cripta Plate</span><span>Forgia EQ</span><span>Lama Delay</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · THAK SHOW -->
+<section id="show" class="sec sec-metal">
+  <div class="wrap split rev">
+    <div class="sec-copy">
+      <p class="kicker">Thak Show</p>
+      <h2 data-en="Drum hits drive the lights.">I colpi della batteria muovono le luci.</h2>
+      <p data-en="A live console built into REAPER: an effect on the snare track detects the hits, lights follow them over Art-Net, sACN or Enttec USB Pro, and REAPER's own automation moves intensity and colour. Scenes of images, video and text go to the projector, triggered by markers. LTC/MTC timecode, cues with GO, OSC in and out, a blackout always one click away.">Una console live dentro REAPER: un effetto sulla traccia del rullante riconosce i colpi, le luci li seguono su Art-Net, sACN o Enttec USB Pro, e le automazioni di REAPER muovono intensità e colori. Scene di immagini, video e testo vanno al proiettore, richiamate dai marker. Timecode LTC/MTC, cue con GO, OSC in entrata e in uscita, il buio sempre a un clic.</p>
+      <ul class="ticks">
+        <li data-en="13 fixture profiles, automatic DMX addressing">13 profili di faro, indirizzi DMX automatici</li>
+        <li data-en="Each light reacts to hits, to the beat or to MIDI notes">Ogni faro reagisce ai colpi, al battito o alle note MIDI</li>
+      </ul>
+    </div>
+    <div class="visual console-visual" aria-hidden="true">
+      <div class="console">
+        <span class="screw s1"></span><span class="screw s2"></span><span class="screw s3"></span><span class="screw s4"></span>
+        <div class="cons-head"><b>Thak Colpo</b><span class="led red blink"></span></div>
+        <div class="knobs">
+          <div class="knob-u"><div class="knob" style="--f:38"></div><small data-en="Jump">Salto</small></div>
+          <div class="knob-u"><div class="knob" style="--f:22"></div><small data-en="Threshold">Soglia</small></div>
+          <div class="knob-u"><div class="knob" style="--f:50"></div><small data-en="Focus">Selettività</small></div>
+        </div>
+        <div class="hits"><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i></div>
+        <div class="beams"><span class="beam b1"></span><span class="beam b2"></span><span class="beam b3"></span><span class="beam b4"></span></div>
+        <div class="cons-foot"><span>ART-NET · U1</span><span class="go">GO</span><span class="buio" data-en="BLACKOUT">BUIO</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · REAPER ATTORNO -->
+<section id="skin" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker" data-en="Inside REAPER">Dentro REAPER</p>
+      <h2 data-en="It takes the place of the <span class=caps>FX</span> browser, and dresses <span class=caps>REAPER</span> to match.">Prende il posto del browser <span class=caps>FX</span>, e veste <span class=caps>REAPER</span> come lei.</h2>
+    </div>
+    <div class="trio">
+      <article class="panel">
+        <h3 data-en="FX box">Casella FX</h3>
+        <p data-en="When REAPER opens “Add FX”, Thak appears in the same spot. Hold Shift to get REAPER's own browser. Works with REAPER in English or Italian.">Quando REAPER apre «Aggiungi FX», compare Thak nello stesso punto. Tieni Maiusc per avere quello di REAPER. Funziona con REAPER in inglese o in italiano.</p>
+      </article>
+      <article class="panel">
+        <h3 data-en="Thak skin">Skin Thak</h3>
+        <p data-en="Two themes installed with the app, Thak and Thak Live for the stage, with track colours and spacing set automatically from names and folders.">Due temi installati con l'app, Thak e Thak Live per il palco, con colori e spazi delle tracce automatici in base a nomi e cartelle.</p>
+      </article>
+      <article class="panel">
+        <h3 data-en="Library health">Salute della libreria</h3>
+        <p data-en="Duplicates across formats, space to recover, plugins REAPER can't load, and the ones your projects use but are missing. Drop an .RPP to check it before opening.">Duplicati tra formati, spazio recuperabile, plugin che REAPER non carica, quelli che i tuoi progetti usano ma mancano. Trascina un .RPP per controllarlo prima di aprirlo.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · RISPETTO -->
+<section id="sicuro" class="sec sec-dark">
+  <div class="wrap split">
+    <div class="sec-copy">
+      <p class="kicker" data-en="Safe by design">Sicura per come è fatta</p>
+      <h2 data-en="It never writes <span class=caps>REAPER</span>'s settings or your projects.">Non scrive mai le impostazioni di <span class=caps>REAPER</span> né i tuoi progetti.</h2>
+      <p data-en="Thak talks to REAPER through a small script, with no extensions. It reads reaper.ini and your plugin lists, and writes only in its own folders, after asking. Uninstalling removes everything it added and nothing else.">Thak parla con REAPER attraverso un piccolo script, senza estensioni. Legge reaper.ini e gli elenchi dei plugin, e scrive solo nelle sue cartelle, dopo averlo chiesto. Disinstallandola toglie tutto ciò che aveva aggiunto, e nient'altro.</p>
+    </div>
+    <ul class="spec">
+      <li><b data-en="No network">Nessuna rete</b><span data-en="Works offline. The remote and the lights use only your local network, and are off by default.">Funziona offline. Telecomando e luci usano solo la rete locale, e sono spenti di serie.</span></li>
+      <li><b data-en="No account">Nessun account</b><span data-en="No sign-up, no licence key, no telemetry.">Niente registrazione, niente chiave di licenza, niente telemetria.</span></li>
+      <li><b data-en="No admin rights">Niente amministratore</b><span data-en="Installs for the current user. Weekly backup of your library.">Si installa per l'utente corrente. Backup settimanale della libreria.</span></li>
+      <li><b data-en="Light on stage">Leggera sul palco</b><span data-en="Built with Rust and Tauri, not a bundled browser: little memory used.">Scritta in Rust con Tauri, senza un browser intero dentro: usa poca memoria.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9 · SOSTIENI -->
+<section id="sostieni" class="sec sec-forge">
+  <div class="wrap support">
+    <div class="support-copy">
+      <p class="kicker" data-en="Free, for real">Gratis, davvero</p>
+      <h2 data-en="Free and open source. If it helps you, help it grow.">Gratis e open source. Se ti è utile, aiutala a crescere.</h2>
+      <p data-en="No paid version, no ads, nothing locked. A voluntary contribution of any amount pays for the time behind each update.">Nessuna versione a pagamento, nessuna pubblicità, niente di bloccato. Un contributo volontario, della cifra che vuoi, paga il tempo dietro ogni aggiornamento.</p>
+    </div>
+    <div class="donate-box">
+      <div class="amounts" role="group" aria-label="Importo" data-en-aria="Amount">
+        <button type="button" class="plate plate-iron amt" data-amt="3">3 €</button>
+        <button type="button" class="plate plate-iron amt sel" data-amt="5" aria-pressed="true">5 €</button>
+        <button type="button" class="plate plate-iron amt" data-amt="10">10 €</button>
+        <button type="button" class="plate plate-iron amt" data-amt="" data-en="Your choice">A scelta</button>
+      </div>
+      <a class="plate plate-forge plate-lg kofi-go" href="#" target="_blank" rel="noopener">
+        <svg class="ico" aria-hidden="true"><use href="#heart"/></svg>
+        <span class="kofi-label" data-en="Donate on Ko-fi">Dona su Ko-fi</span>
+      </a>
+      <p class="kofi-note" data-en="You set the final amount on Ko-fi. Card or PayPal, no sign-up.">La cifra la confermi su Ko-fi. Carta o PayPal, senza registrarti.</p>
+      <p class="kofi-soon" data-en="Donations open soon. Meanwhile, a star on GitHub helps too.">Le donazioni apriranno a breve. Intanto, anche una stella su GitHub aiuta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · SCARICA -->
+<section id="scarica" class="sec">
+  <div class="wrap split">
+    <div class="sec-copy">
+      <p class="kicker" data-en="Download">Scarica</p>
+      <h2 data-en="Thak Library for Windows, version 0.1.0.">Thak Library per Windows, versione 0.1.0.</h2>
+      <p data-en="One installer with everything inside: the app, the REAPER script, the Thak skin and the voice models. A guided setup finds REAPER, asks before touching anything and tries a first load.">Un solo installer con tutto dentro: l'app, lo script per REAPER, la skin Thak e i modelli vocali. Una procedura guidata trova REAPER, chiede prima di toccare qualcosa e prova un primo caricamento.</p>
+      <div class="hero-cta">
+        <a class="plate plate-forge plate-lg js-download" href="#scarica">
+          <svg class="ico" aria-hidden="true"><use href="#win"/></svg>
+          <span data-en="Download the installer">Scarica l'installer</span>
+        </a>
+        <a class="plate plate-iron plate-lg" href="#" data-href="source" rel="noopener">
+          <svg class="ico" aria-hidden="true"><use href="#gh"/></svg>
+          <span data-en="Read the code">Leggi il codice</span>
+        </a>
+      </div>
+    </div>
+    <div class="req">
+      <dl>
+        <div><dt data-en="System">Sistema</dt><dd>Windows 10 / 11, 64 bit</dd></div>
+        <div><dt data-en="Host">Host</dt><dd data-en="REAPER (any recent version)">REAPER (versione recente)</dd></div>
+        <div><dt data-en="Size">Peso</dt><dd class="js-size">590 MB</dd></div>
+        <div><dt data-en="Licence">Licenza</dt><dd data-en="MIT, free for any use">MIT, libera per ogni uso</dd></div>
+      </dl>
+      <details class="faq">
+        <summary data-en="Windows says “Windows protected your PC”">Windows dice «Windows ha protetto il PC»</summary>
+        <p data-en="The installer isn't digitally signed yet, so SmartScreen warns on first launch. Click <b>More info → Run anyway</b>. The full source is public: you can read it or build it yourself.">L'installer non ha ancora una firma digitale, quindi SmartScreen avvisa al primo avvio. Clicca <b>Ulteriori informazioni → Esegui comunque</b>. Il codice è pubblico: puoi leggerlo o compilarlo da solo.</p>
+      </details>
+      <details class="faq">
+        <summary data-en="Why is it so big?">Perché pesa tanto?</summary>
+        <p data-en="Almost all of it is the offline speech recognition models. Without them the voice falls back to the phone.">Quasi tutto sono i modelli per riconoscere la voce senza internet. Senza scheda video adatta, la voce la riconosce il telefono.</p>
+      </details>
+      <details class="faq">
+        <summary data-en="How do I uninstall it?">Come si disinstalla?</summary>
+        <p data-en="From Windows Settings → Apps. It removes its REAPER script and startup lines; a checkbox also deletes your library data.">Da Impostazioni di Windows → App. Toglie il suo script e le sue righe d'avvio da REAPER; una casella cancella anche i dati della libreria.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <svg aria-hidden="true"><use href="#mono"/></svg>
+      <span>Thak Library</span>
+    </div>
+    <nav class="foot-links" aria-label="Collegamenti" data-en-aria="Links">
+      <a href="#" data-href="source" rel="noopener" data-en="Source code">Codice sorgente</a>
+      <a href="#" data-href="license" rel="noopener" data-en="MIT licence">Licenza MIT</a>
+      <a href="#" data-href="issues" rel="noopener" data-en="Report a problem">Segnala un problema</a>
+      <a href="#sostieni" data-en="Support">Sostieni</a>
+    </nav>
+    <div class="legal">
+      <p data-en="© 2026 Thak. Software provided “as is”, without warranty of any kind, under the MIT licence.">© 2026 Thak. Software fornito «così com'è», senza garanzie di alcun tipo, con licenza MIT.</p>
+      <p data-en="REAPER is a trademark of Cockos Incorporated. Windows is a trademark of Microsoft Corporation. VST is a trademark of Steinberg Media Technologies GmbH. Thak Library is an independent project, not affiliated with or endorsed by them. The plugins shown on this page are fictional.">REAPER è un marchio di Cockos Incorporated. Windows è un marchio di Microsoft Corporation. VST è un marchio di Steinberg Media Technologies GmbH. Thak Library è un progetto indipendente, non affiliato né approvato da loro. I plugin mostrati in questa pagina sono immaginari.</p>
+      <p data-en="Privacy: this site uses no cookies, no analytics and no trackers. The hosting provider (Netlify) keeps standard technical logs. Donations are handled by Ko-fi under its own privacy policy. Fonts: Grenze Gotisch, Big Shoulders, Texturina, SIL Open Font License.">Privacy: questo sito non usa cookie, statistiche né tracciamenti. Il fornitore dell'hosting (Netlify) conserva i normali registri tecnici. Le donazioni passano da Ko-fi, con la sua informativa. Font: Grenze Gotisch, Big Shoulders, Texturina, licenza SIL Open Font License.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Finestra del contributo: si apre mentre il download parte -->
+<dialog class="modal" id="thanks" aria-labelledby="thanks-h">
+  <div class="modal-in" tabindex="-1" autofocus>
+    <span class="screw s1"></span><span class="screw s2"></span><span class="screw s3"></span><span class="screw s4"></span>
+    <svg class="modal-mono" aria-hidden="true"><use href="#mono"/></svg>
+    <h2 id="thanks-h" data-en="Your download has started.">Il download è partito.</h2>
+    <p data-en="Thak Library is free and will stay free. If you'd like, offer a contribution of any amount: it keeps the updates coming.">Thak Library è gratuita e lo resterà. Se vuoi, offri un contributo della cifra che preferisci: serve a far arrivare gli aggiornamenti.</p>
+    <div class="donate-box in-modal">
+      <div class="amounts" role="group" aria-label="Importo" data-en-aria="Amount">
+        <button type="button" class="plate plate-iron amt" data-amt="3">3 €</button>
+        <button type="button" class="plate plate-iron amt sel" data-amt="5" aria-pressed="true">5 €</button>
+        <button type="button" class="plate plate-iron amt" data-amt="10">10 €</button>
+        <button type="button" class="plate plate-iron amt" data-amt="" data-en="Your choice">A scelta</button>
+      </div>
+      <a class="plate plate-forge plate-lg kofi-go" href="#" target="_blank" rel="noopener">
+        <svg class="ico" aria-hidden="true"><use href="#heart"/></svg>
+        <span class="kofi-label" data-en="Donate on Ko-fi">Dona su Ko-fi</span>
+      </a>
+      <p class="kofi-soon" data-en="Donations open soon. Meanwhile, a star on GitHub helps too.">Le donazioni apriranno a breve. Intanto, anche una stella su GitHub aiuta.</p>
+    </div>
+    <p class="modal-retry"><span data-en="Didn't start?">Non è partito?</span> <a href="#" class="js-direct" data-en="Download directly">Scarica direttamente</a></p>
+    <button type="button" class="plate plate-iron close-modal" data-en="No thanks, close">No grazie, chiudi</button>
+  </div>
+</dialog>
+
+</body>
+</html>

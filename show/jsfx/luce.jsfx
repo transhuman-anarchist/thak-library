@@ -1,0 +1,355 @@
+desc:Thak Luce - un faro DMX che reagisce ai colpi, al tempo o al MIDI
+//tags: lighting DMX Thak
+//author: Thak Library
+//
+// Una traccia per faro. Intensità e colori si automatizzano come ogni parametro di REAPER; la
+// reazione (ai colpi di Thak Colpo, al battito o alla misura del progetto, o alle note MIDI della
+// traccia) si somma sopra. I valori vanno nella memoria condivisa "ThakShow" (universo e
+// indirizzo scelti qui); Thak Uscita li manda all'app, che li trasmette in Art-Net o sACN.
+// Non produce audio; il MIDI della traccia passa così com'è.
+//
+// Rincorsa: i fari con lo stesso gruppo si accendono uno dopo l'altro, un passo per ogni colpo
+// valido (il passo lo fa avanzare il faro in posizione 1).
+//
+// Tipo "Libero" (dalla libreria dei fari dell'app): fino a 16 canali, ognuno con la sua funzione
+// (dimmer, colori, strobo) o fisso al suo valore (macro, otturatore aperto, pan al centro…).
+//
+// Nota: in EEL i nomi non distinguono maiuscole e minuscole.
+
+slider1:1<1,4,1>-Universo
+slider2:1<1,512,1>-Indirizzo DMX
+slider3:1<0,13,1{Dimmer,RGB,RGBW,RGBA,RGBWA,RGBWA+UV,Dimmer+RGB,Dimmer+RGBW,RGB+Dimmer,Dimmer+RGB+Strobo,Dimmer+Strobo+RGB,Dimmer+RGBWA+UV,Dimmer+RGBW+Strobo,Libero (dalla libreria)}>-Tipo (ordine dei canali)
+slider4:100<0,100,0.1>-Intensità (%)
+slider5:255<0,255,1>-Rosso
+slider6:40<0,255,1>-Verde
+slider7:20<0,255,1>-Blu
+slider8:0<0,255,1>-Bianco
+slider9:0<0,255,1>-Ambra
+slider10:0<0,255,1>-UV
+slider11:0<0,255,1>-Canale strobo (valore fisso)
+slider12:1<0,12,1{Nessuno,Rullante,Cassa,Charleston,Tom,Piatti,Percussioni,Voce,Altro,Qualsiasi colpo,Battito del progetto,Inizio della misura,Note MIDI della traccia}>-Reagisce a
+slider13:0<0,7,1{Lampo,Lampo colorato,Buio,Strobo,Passo di colore,Segui il suono,Accendi e spegni,Rincorsa}>-Effetto
+slider14:100<0,100,1>-Quantità (%)
+slider15:250<10,4000,1>-Durata (ms)
+slider16:1<1,16,1>-Ogni quanti colpi
+slider17:1<1,127,1>-Forza minima
+slider18:255<0,255,1>-Colore 2: rosso
+slider19:255<0,255,1>-Colore 2: verde
+slider20:255<0,255,1>-Colore 2: blu
+slider21:1<0,1,1{No,Sì}>-La forza del colpo cambia l'effetto
+slider22:12<1,30,0.5>-Strobo (Hz)
+slider23:1<1,8,1>-Rincorsa: gruppo
+slider24:1<1,16,1>-Rincorsa: posizione di questo faro
+slider25:4<1,16,1>-Rincorsa: fari nel gruppo
+slider26:1<1,16,1>-Libero: quanti canali
+slider27:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 1
+slider28:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 2
+slider29:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 3
+slider30:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 4
+slider31:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 5
+slider32:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 6
+slider33:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 7
+slider34:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 8
+slider35:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 9
+slider36:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 10
+slider37:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 11
+slider38:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 12
+slider39:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 13
+slider40:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 14
+slider41:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 15
+slider42:0<0,8,1{Fisso,Dimmer,Rosso,Verde,Blu,Bianco,Ambra,UV,Strobo}>-Libero: canale 16
+slider43:0<0,255,1>-Libero: valore fisso 1
+slider44:0<0,255,1>-Libero: valore fisso 2
+slider45:0<0,255,1>-Libero: valore fisso 3
+slider46:0<0,255,1>-Libero: valore fisso 4
+slider47:0<0,255,1>-Libero: valore fisso 5
+slider48:0<0,255,1>-Libero: valore fisso 6
+slider49:0<0,255,1>-Libero: valore fisso 7
+slider50:0<0,255,1>-Libero: valore fisso 8
+slider51:0<0,255,1>-Libero: valore fisso 9
+slider52:0<0,255,1>-Libero: valore fisso 10
+slider53:0<0,255,1>-Libero: valore fisso 11
+slider54:0<0,255,1>-Libero: valore fisso 12
+slider55:0<0,255,1>-Libero: valore fisso 13
+slider56:0<0,255,1>-Libero: valore fisso 14
+slider57:0<0,255,1>-Libero: valore fisso 15
+slider58:0<0,255,1>-Libero: valore fisso 16
+
+in_pin:none
+out_pin:none
+
+options:gmem=ThakShow
+import thak_ui.jsfx-inc
+
+@init
+tu_dw = 680; tu_dh = 480;   // misura della console, per adattarla alla finestra
+tu_gn = 7;   // passi del tutorial (vedi guida())
+NSRC = 8;
+LASTC = 64;          // ultimo contatore visto per strumento
+// profili: codici dei canali (1 dimmer, 2 rosso, 3 verde, 4 blu, 5 bianco, 6 ambra, 7 UV, 8 strobo)
+PROF = 128; PLEN = 256;
+function setprof(p, a, b, c, d, e, f, g) local(k) (
+  PROF[p * 8] = a; PROF[p * 8 + 1] = b; PROF[p * 8 + 2] = c; PROF[p * 8 + 3] = d;
+  PROF[p * 8 + 4] = e; PROF[p * 8 + 5] = f; PROF[p * 8 + 6] = g;
+  k = 0; while (k < 7 && PROF[p * 8 + k] > 0) (k += 1);
+  PLEN[p] = k;
+);
+setprof(0, 1, 0, 0, 0, 0, 0, 0);
+setprof(1, 2, 3, 4, 0, 0, 0, 0);
+setprof(2, 2, 3, 4, 5, 0, 0, 0);
+setprof(3, 2, 3, 4, 6, 0, 0, 0);
+setprof(4, 2, 3, 4, 5, 6, 0, 0);
+setprof(5, 2, 3, 4, 5, 6, 7, 0);
+setprof(6, 1, 2, 3, 4, 0, 0, 0);
+setprof(7, 1, 2, 3, 4, 5, 0, 0);
+setprof(8, 2, 3, 4, 1, 0, 0, 0);
+setprof(9, 1, 2, 3, 4, 8, 0, 0);
+setprof(10, 1, 8, 2, 3, 4, 0, 0);
+setprof(11, 1, 2, 3, 4, 5, 6, 7);
+setprof(12, 1, 2, 3, 4, 5, 8, 0);
+VAL = 300;           // valore per codice (1..8)
+OUT = 320;
+
+i = 0; loop(NSRC, LASTC[i] = gmem[100 + i * 4]; i += 1);
+elapsed = 1000000; vscale = 1; count = 0; step = 0; toggled = 0;
+prev_start = -1; prev_w = 0;
+t = 0; last_beat = -1; last_bar = -1; lit = 0; chase_seen = -1;
+
+// un colpo valido (forza v): conta "ogni quanti" e fa partire l'effetto
+function trigger(v) (
+  v >= slider17 ? (
+    count += 1;
+    count >= (slider16 | 0) ? (
+      count = 0;
+      elapsed = 0;
+      vscale = slider21 >= 0.5 ? v / 127 : 1;
+      step = 1 - step;
+      toggled = 1 - toggled;
+      (slider13 | 0) == 7 && (slider24 | 0) == 1 ? (gmem[400 + (slider23 | 0)] += 1);
+    );
+  );
+);
+
+
+// ---------------------------------------------------------------- tutorial (il libro nella testata)
+function guida() (
+  tu_g >= 0 ? (
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak luce", "Un faro DMX per traccia. Intensità e colori si automatizzano come ogni parametro di REAPER; sopra si somma la reazione ai colpi, al tempo o al MIDI.") :
+  tu_g == 1 ? tu_passo(16, 50, 200, 196, "il faro adesso", "Il colore e l'intensità che escono in questo momento (a riposo, se niente lo muove).") :
+  tu_g == 2 ? tu_passo(16, 256, 200, tu_H - 272, "canali dmx", "I valori che escono, canale per canale, con l'universo e gli indirizzi occupati.") :
+  tu_g == 3 ? tu_passo(228, 46, tu_W - 240, 56, "dove e che faro", "UNIVERSO e INDIRIZZO come impostati sul faro vero; TIPO dice quali canali ha (Libero: dalla libreria dei fari dell'app).") :
+  tu_g == 4 ? tu_passo(228, 100, tu_W - 240, 180, "la reazione", "REAGISCE A: un colpo, il battito, la misura o le note MIDI. EFFETTO: lampo, strobo, passo di colore, rincorsa... QUANTITÀ e DURATA dicono quanto e per quanto; OGNI N COLPI e FORZA MIN filtrano i colpi.") :
+  tu_g == 5 ? tu_passo(228, 280, tu_W - 240, tu_H - 292, "colori", "Il colore di base. Con Lampo colorato e Passo di colore compare il secondo colore; con Rincorsa il gruppo e il posto di questo faro.") :
+  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  );
+);
+@block
+dt = samplesblock / srate;
+t += dt;
+sel = slider12 | 0;
+
+// colpi di Thak Colpo
+lvl = 0;
+s = 0;
+loop(NSRC,
+  c = gmem[100 + s * 4];
+  c != LASTC[s] ? (
+    LASTC[s] = c;
+    (sel == 9 || sel == s + 1) ? trigger(gmem[100 + s * 4 + 1]);
+  );
+  (sel == 9 || sel == s + 1) ? (lvl = max(lvl, gmem[100 + s * 4 + 2]));
+  s += 1;
+);
+// battito e misura del progetto (solo in riproduzione)
+play_state & 1 ? (
+  bt = floor(beat_position);
+  bar = floor(beat_position / max(1, ts_num * 4 / max(1, ts_denom)));
+  sel == 10 && bt != last_beat && last_beat >= 0 ? trigger(127);
+  sel == 11 && bar != last_bar && last_bar >= 0 ? trigger(127);
+  last_beat = bt; last_bar = bar;
+) : (
+  last_beat = last_bar = -1;
+);
+// note MIDI della traccia (passano oltre)
+while (midirecv(mo, m1, m2, m3)) (
+  sel == 12 && (m1 & 0xF0) == 0x90 && m3 > 0 ? trigger(m3);
+  midisend(mo, m1, m2, m3);
+);
+sel == 0 ? (elapsed = 1000000; toggled = 0);
+elapsed += dt;
+
+dur = max(0.01, slider15 / 1000);
+p = min(1, elapsed / dur);
+e = (1 - p) * (1 - p) * vscale;   // discesa rapida all'inizio, coda morbida
+q = slider14 / 100;
+
+inten = slider4 / 100;
+rr = slider5; gg = slider6; bb = slider7;
+fx = slider13 | 0;
+mix2 = 0;   // quanto del colore 2
+fx == 0 ? (
+  inten = inten + (1 - inten) * e * q;
+) : fx == 1 ? (
+  mix2 = e * q;
+  inten = max(inten, mix2);
+) : fx == 2 ? (
+  inten = inten * (1 - e * q);
+) : fx == 3 ? (
+  p < 1 ? (
+    (t * slider22 - floor(t * slider22)) < 0.5 ? (inten = max(inten, q * vscale)) : (inten = inten * (1 - q));
+  );
+) : fx == 4 ? (
+  mix2 = step * q;
+) : fx == 5 ? (
+  inten = inten * (1 - q) + q * lvl;
+) : fx == 6 ? (
+  toggled ? (inten = inten * (1 - q));
+) : fx == 7 ? (
+  // rincorsa: acceso solo se è il suo turno nel gruppo
+  cs = gmem[400 + (slider23 | 0)];
+  cs != chase_seen ? (
+    chase_seen = cs;
+    lit = cs > 0 && ((cs - 1) % max(1, slider25 | 0)) == (slider24 | 0) - 1;
+    lit ? (elapsed = 0; p = 0; e = vscale);
+  );
+  inten = inten * (1 - q) + (lit ? e * q : 0);
+);
+rr = rr + (slider18 - rr) * mix2; gg = gg + (slider19 - gg) * mix2; bb = bb + (slider20 - bb) * mix2;
+
+// master e buio totale da Thak Uscita (se c'è)
+gmem[12] == 1 ? (
+  inten *= gmem[10];
+  gmem[11] >= 0.5 ? (inten = 0);
+);
+inten = max(0, min(1, inten));
+
+typ = max(0, min(13, slider3 | 0));
+libero = typ == 13;
+wdt = libero ? max(1, min(16, slider26 | 0)) : PLEN[typ];
+hasdim = 0;
+k = 0; loop(wdt, (libero ? slider(27 + k) | 0 : PROF[typ * 8 + k]) == 1 ? (hasdim = 1); k += 1);
+// senza canale dimmer l'intensità scala i colori
+cscale = hasdim ? 1 : inten;
+VAL[1] = inten * 255;
+VAL[2] = rr * cscale; VAL[3] = gg * cscale; VAL[4] = bb * cscale;
+VAL[5] = slider8 * cscale; VAL[6] = slider9 * cscale; VAL[7] = slider10 * cscale;
+VAL[8] = slider11;
+
+start = 1000 + ((slider1 | 0) - 1) * 512 + (slider2 | 0) - 1;
+// indirizzo o tipo cambiati: i canali di prima tornano a zero
+(start != prev_start || wdt != prev_w) && prev_start >= 0 ? (
+  k = 0; loop(prev_w, gmem[prev_start + k] = 0; k += 1);
+);
+prev_start = start; prev_w = wdt;
+k = 0;
+loop(wdt,
+  code = libero ? slider(27 + k) | 0 : PROF[typ * 8 + k];
+  OUT[k] = floor(max(0, min(255, code == 0 ? slider(43 + k) : VAL[code])) + 0.5);
+  (slider2 | 0) + k <= 512 ? (gmem[start + k] = OUT[k]);
+  k += 1;
+);
+shown_r = rr * inten; shown_g = gg * inten; shown_b = bb * inten;
+typ == 0 ? (shown_r = shown_g = shown_b = 255 * inten);
+
+@gfx 680 480
+g_tipi = "Dimmer|RGB|RGBW|RGBA|RGBWA|RGBWA+UV|Dimmer+RGB|Dimmer+RGBW|RGB+Dimmer|Dimmer+RGB+Strobo|Dimmer+Strobo+RGB|Dimmer+RGBWA+UV|Dimmer+RGBW+Strobo|Libero (dalla libreria)";
+g_fx = slider13 | 0;
+tu_inizio("THAK LUCE", tu_voce(g_tipi, slider3 | 0));
+tu_guida_inizio();
+guida();
+// canali del tipo scelto: quali colori ha
+g_typ = max(0, min(13, slider3 | 0));
+g_wdt = g_typ == 13 ? max(1, min(16, slider26 | 0)) : PLEN[g_typ];
+memset(g_ha = 3000, 0, 10);
+g_k = 0; loop(g_wdt, g_ha[g_typ == 13 ? slider(27 + g_k) | 0 : PROF[g_typ * 8 + g_k]] = 1; g_k += 1);
+// da fermo (nessun blocco audio ancora) l'anteprima è il faro a riposo
+g_vivo = t > 0;
+g_vivo ? (g_sr = shown_r; g_sg = shown_g; g_sb = shown_b; g_in = inten) : (
+  g_in = slider4 / 100;
+  g_typ == 0 ? (g_sr = g_sg = g_sb = 255 * g_in) : (g_sr = slider5 * g_in; g_sg = slider6 * g_in; g_sb = slider7 * g_in);
+);
+
+// anteprima: il faro come lo vede il pubblico
+g_x = 16; g_y = 50;
+tu_pannello(g_x, g_y, 200, 196);
+g_r = 62; g_cx = g_x + 100; g_cy = g_y + 92;
+g_m = max(g_sr, max(g_sg, g_sb)) / 255;
+g_m > 0.01 ? (
+  gfx_set(g_sr / 255, g_sg / 255, g_sb / 255, 0.10); gfx_circle(tu_px(g_cx), tu_px(g_cy), tu_px(g_r + 22), 1, 1);
+  gfx_set(g_sr / 255, g_sg / 255, g_sb / 255, 0.18); gfx_circle(tu_px(g_cx), tu_px(g_cy), tu_px(g_r + 11), 1, 1);
+);
+tu_c(0x050304); gfx_circle(tu_px(g_cx), tu_px(g_cy), tu_px(g_r + 3), 1, 1);
+gfx_set(g_sr / 255, g_sg / 255, g_sb / 255, 1); gfx_circle(tu_px(g_cx), tu_px(g_cy), tu_px(g_r), 1, 1);
+g_m > 0.05 ? (tu_rgb(0xFFFFFF, 0.25 * g_m); gfx_circle(tu_px(g_cx - 18), tu_px(g_cy - 20), tu_px(16), 1, 1));
+tu_c(TU_LINEHI); gfx_circle(tu_px(g_cx), tu_px(g_cy), tu_px(g_r + 3), 0, 1);
+sprintf(#g_t, g_vivo ? "%d %%" : "%d %% · a riposo", g_in * 100);
+tu_scrivi(g_x, g_y + 168, 200, 22, #g_t, 6, TU_BONE, 1);
+
+// valori DMX in uscita
+g_y2 = 256;
+tu_pannello(g_x, g_y2, 200, tu_H - g_y2 - 16);
+sprintf(#g_t, "UNIVERSO %d · CANALI %d–%d", slider1, slider2, slider2 + g_wdt - 1);
+tu_scrivi(g_x + 10, g_y2 + 4, 180, 16, #g_t, 2, TU_DUST, 0);
+g_k = 0;
+loop(g_wdt,
+  g_code = g_typ == 13 ? slider(27 + g_k) | 0 : PROF[g_typ * 8 + g_k];
+  g_yy = g_y2 + 24 + g_k * ((tu_H - g_y2 - 50) / max(8, g_wdt));
+  tu_scrivi(g_x + 10, g_yy, 36, 14, tu_voce("FISSO|DIM|R|G|B|W|A|UV|STROBO", g_code), 2, TU_ASH, 0);
+  g_col = g_code == 2 ? 0xE3122D : g_code == 3 ? 0x3FA34D : g_code == 4 ? 0x3B6FE0 : g_code == 6 ? 0xE39B2D : g_code == 7 ? 0x8A3BE0 : g_code == 1 ? TU_BONE : TU_DUST;
+  tu_c(TU_LINE); tu_rett(g_x + 50, g_yy + 4, 106, 6);
+  g_vivo ? (tu_c(g_col); tu_rett(g_x + 50, g_yy + 4, 106 * OUT[g_k] / 255, 6));
+  g_vivo ? sprintf(#g_t, "%d", OUT[g_k]) : strcpy(#g_t, "–");
+  tu_scrivi(g_x + 160, g_yy, 30, 14, #g_t, 2, TU_BONE, 2);
+  g_k += 1;
+);
+
+// indirizzo
+g_x = 232;
+tu_numero(1, 1, 1, 4, 1, 1, g_x, 50, 70, "UNIVERSO", "%d");
+tu_numero(2, 2, 1, 512, 1, 1, g_x + 78, 50, 80, "INDIRIZZO", "%d");
+tu_scelta(3, 3, g_tipi, g_x + 166, 50, tu_W - g_x - 182, "TIPO");
+// reazione
+tu_scelta(12, 12, "Nessuno|Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro|Qualsiasi colpo|Battito del progetto|Inizio della misura|Note MIDI della traccia", g_x, 104, 214, "REAGISCE A");
+tu_scelta(13, 13, "Lampo|Lampo colorato|Buio|Strobo|Passo di colore|Segui il suono|Accendi e spegni|Rincorsa", g_x + 222, 104, tu_W - g_x - 238, "EFFETTO");
+tu_manopola(4, 4, 0, 100, 0.1, 100, g_x + 32, 197, "INTENSITÀ", "%d %%", 0);
+tu_manopola(14, 14, 0, 100, 1, 100, g_x + 106, 197, "QUANTITÀ", "%d %%", 0);
+tu_manopola(15, 15, 10, 4000, 1, 250, g_x + 180, 197, "DURATA", "%d ms", 1);
+tu_manopola(16, 16, 1, 16, 1, 1, g_x + 254, 197, "OGNI N COLPI", "%d", 0);
+tu_manopola(17, 17, 1, 127, 1, 1, g_x + 328, 197, "FORZA MIN", "%d", 0);
+g_fx == 3 ? tu_manopola(22, 22, 1, 30, 0.5, 12, g_x + 402, 197, "STROBO", "%.1f Hz", 0);
+tu_interruttore(21, 21, g_x, 246, 250, "LA FORZA DEL COLPO CONTA");
+
+// colore
+tu_sezione(g_x, 284, tu_W - g_x - 16, "COLORE");
+g_n = 0;
+g_typ == 0 ? (
+  tu_scrivi(g_x, 300, 300, 40, "Solo dimmer: il faro non ha colori.", 4, TU_DUST, 0);
+) : (
+  tu_manopola(5, 5, 0, 255, 1, 255, g_x + 32, 336, "ROSSO", "%d", 0);
+  tu_manopola(6, 6, 0, 255, 1, 40, g_x + 98, 336, "VERDE", "%d", 0);
+  tu_manopola(7, 7, 0, 255, 1, 20, g_x + 164, 336, "BLU", "%d", 0);
+  g_n = 3;
+  g_ha[5] ? (tu_manopola(8, 8, 0, 255, 1, 0, g_x + 32 + g_n * 66, 336, "BIANCO", "%d", 0); g_n += 1);
+  g_ha[6] ? (tu_manopola(9, 9, 0, 255, 1, 0, g_x + 32 + g_n * 66, 336, "AMBRA", "%d", 0); g_n += 1);
+  g_ha[7] ? (tu_manopola(10, 10, 0, 255, 1, 0, g_x + 32 + g_n * 66, 336, "UV", "%d", 0); g_n += 1);
+  gfx_set(slider5 / 255, slider6 / 255, slider7 / 255, 1); tu_taglio(tu_W - 56, 306, 40, 40, 6);
+  tu_c(TU_LINEHI); tu_telaio(tu_W - 56, 306, 40, 40, 6);
+);
+g_ha[8] ? tu_manopola(11, 11, 0, 255, 1, 0, g_x + 32 + g_n * 66, 336, "CANALE STROBO", "%d", 0);
+// colore 2 (lampo colorato, passo di colore) o rincorsa
+g_fx == 1 || g_fx == 4 ? (
+  tu_sezione(g_x, 384, tu_W - g_x - 16, "COLORE 2: DEL LAMPO O DEL PASSO");
+  tu_manopola(18, 18, 0, 255, 1, 255, g_x + 32, 436, "ROSSO", "%d", 0);
+  tu_manopola(19, 19, 0, 255, 1, 255, g_x + 98, 436, "VERDE", "%d", 0);
+  tu_manopola(20, 20, 0, 255, 1, 255, g_x + 164, 436, "BLU", "%d", 0);
+  gfx_set(slider18 / 255, slider19 / 255, slider20 / 255, 1); tu_taglio(tu_W - 56, 406, 40, 40, 6);
+  tu_c(TU_LINEHI); tu_telaio(tu_W - 56, 406, 40, 40, 6);
+);
+g_fx == 7 ? (
+  tu_sezione(g_x, 384, tu_W - g_x - 16, "RINCORSA");
+  tu_numero(23, 23, 1, 8, 1, 1, g_x, 392, 90, "GRUPPO", "%d");
+  tu_numero(24, 24, 1, 16, 1, 1, g_x + 98, 392, 110, "QUESTO FARO È IL", "%d");
+  tu_numero(25, 25, 1, 16, 1, 4, g_x + 216, 392, 110, "FARI NEL GRUPPO", "%d");
+);
+tu_guida_disegna();
+tu_fine();

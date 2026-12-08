@@ -1,0 +1,135 @@
+desc:Thak Uscita - manda luci, colpi e tempo all'app Thak
+//tags: lighting DMX utility Thak
+//author: Thak Library
+//
+// Una sola per progetto, nella traccia "Uscita" della cartella THAK SHOW, prima di ReaStream
+// (modo invio, identificatore "thak", IP 127.0.0.1). Legge la memoria condivisa "ThakShow" e
+// manda all'app, come eventi MIDI che ReaStream porta via UDP:
+//   colpo         nota sul canale 10 (rullante 38, cassa 36, charleston 42, tom 45, piatti 49,
+//                 percussioni 39, voce 61, altro 60)
+//   valore DMX    stato 0xA0 (universi 1-2) o 0xE0 (universi 3-4); nei 4 bit bassi:
+//                 bit 3 = universo dispari/pari, bit 2-1 = canale bit 8-7, bit 0 = valore bit 7;
+//                 dato 1 = canale bit 6-0, dato 2 = valore bit 6-0 (canale 0..511, valore 0..255)
+//   tempo         CC sul canale 16: 1 stato di riproduzione; 2-5 posizione in ms (28 bit, dal più
+//                 alto; vale all'arrivo del 5); 6-7 BPM x 10 (14 bit); 8-10 battito x 24 (21 bit);
+//                 11 battiti della misura
+// I valori DMX si mandano quando cambiano, più un ripasso continuo di 16 canali a giro.
+
+slider1:100<0,100,0.1>-Master luci (%)
+slider2:0<0,1,1{No,Sì}>-Buio totale
+slider3:40<10,60,1>-Invii al secondo
+
+in_pin:none
+out_pin:none
+
+options:gmem=ThakShow
+import thak_ui.jsfx-inc
+
+@init
+tu_dw = 520; tu_dh = 270;   // misura della console, per adattarla alla finestra
+tu_gn = 5;   // passi del tutorial (vedi guida())
+NCH = 2048;          // 4 universi da 512 (in EEL i nomi non distinguono maiuscole)
+SENT = 4096;         // ultimo valore mandato, -1 = mai
+memset(SENT, -1, NCH);
+LASTC = 64;
+NOTE = 72;
+NOTE[0] = 38; NOTE[1] = 36; NOTE[2] = 42; NOTE[3] = 45; NOTE[4] = 49; NOTE[5] = 39; NOTE[6] = 61; NOTE[7] = 60;
+i = 0; loop(8, LASTC[i] = gmem[100 + i * 4]; i += 1);
+acc = 1000000;
+refresh = 0;
+MAXMSG = 400;        // eventi DMX per giro al massimo (il resto al giro dopo)
+last_play = -1;
+
+function dmx(i, v) local(u, ch, st) (
+  u = (i / 512) | 0; ch = i % 512;
+  st = (u < 2 ? 0xA0 : 0xE0) | ((u & 1) << 3) | (((ch >> 7) & 3) << 1) | ((v >> 7) & 1);
+  midisend(0, st, ch & 127, v & 127);
+);
+function cc(n, v) ( midisend(0, 0xBF, n, v & 127); );
+
+
+// ---------------------------------------------------------------- tutorial (il libro nella testata)
+function guida() (
+  tu_g >= 0 ? (
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak uscita", "Manda all'app Thak Library le luci, i colpi e il tempo di REAPER. L'app li trasmette poi in DMX, OSC e al Palco.") :
+  tu_g == 1 ? tu_passo(20, 52, 356, 96, "luci e invii", "MASTER LUCI scala l'intensità di tutti i fari, BUIO TOTALE li spegne. INVII: quante volte al secondo partono i dati verso l'app.") :
+  tu_g == 2 ? tu_passo(386, 58, tu_W - 398, 72, "trasporto", "Riproduzione, posizione e BPM di REAPER, come li riceve l'app.") :
+  tu_g == 3 ? tu_passo(16, 150, tu_W - 32, tu_H - 166, "colpi in arrivo", "I colpi e i livelli scritti da Thak Colpo, Kit e Note: se qui si muove, partono anche verso l'app.") :
+  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  );
+);
+@block
+gmem[10] = slider1 / 100;
+gmem[11] = slider2;
+gmem[12] = 1;
+
+// colpi: subito
+s = 0;
+loop(8,
+  c = gmem[100 + s * 4];
+  c != LASTC[s] ? (
+    LASTC[s] = c;
+    midisend(0, 0x99, NOTE[s], max(1, min(127, gmem[100 + s * 4 + 1] | 0)));
+  );
+  s += 1;
+);
+
+acc += samplesblock;
+(acc >= srate / slider3) || (play_state != last_play) ? (
+  acc = 0;
+  last_play = play_state;
+  // tempo
+  ms = max(0, min(268435455, floor(play_position * 1000)));
+  cc(1, play_state);
+  cc(2, ms >> 21); cc(3, ms >> 14); cc(4, ms >> 7); cc(5, ms);
+  bpm = max(0, min(16383, floor(tempo * 10 + 0.5)));
+  cc(6, bpm >> 7); cc(7, bpm);
+  bt = max(0, min(2097151, floor(beat_position * 24)));
+  cc(8, bt >> 14); cc(9, bt >> 7); cc(10, bt);
+  cc(11, ts_num);
+  // DMX: i cambiati
+  n = 0; i = 0;
+  loop(NCH,
+    v = max(0, min(255, gmem[1000 + i] | 0));
+    v != SENT[i] && n < MAXMSG ? (
+      dmx(i, v);
+      SENT[i] = v;
+      n += 1;
+    );
+    i += 1;
+  );
+  // ripasso: 16 canali già mandati a giro (l'app che si riavvia ritrova tutto in ~3 s)
+  loop(16,
+    SENT[refresh] >= 0 ? dmx(refresh, SENT[refresh]);
+    refresh = (refresh + 1) % NCH;
+  );
+);
+
+@gfx 520 270
+g_nomi = "Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro";
+tu_inizio("THAK USCITA", "luci, colpi e tempo verso l'app");
+tu_guida_inizio();
+guida();
+tu_manopola(1, 1, 0, 100, 0.1, 100, 60, 100, "MASTER LUCI", "%d %%", 0);
+tu_interruttore(2, 2, 116, 87, 170, "BUIO TOTALE");
+tu_manopola(3, 3, 10, 60, 1, 40, 336, 100, "INVII", "%d al s", 0);
+g_play = play_state & 1;
+tu_led(392, 72, g_play, TU_SIGNALHI);
+tu_scrivi(404, 62, tu_W - 420, 20, g_play ? "IN RIPRODUZIONE" : "FERMO", 2, g_play ? TU_BONE : TU_DUST, 0);
+g_ms = max(0, play_position);
+sprintf(#g_t, "%d:%02d.%d", floor(g_ms / 60), floor(g_ms) % 60, floor(g_ms * 10) % 10);
+tu_scrivi(392, 84, tu_W - 408, 24, #g_t, 6, TU_BONE, 0);
+tempo > 0 ? sprintf(#g_t, "%.1f BPM", tempo) : strcpy(#g_t, "– BPM");
+tu_scrivi(392, 108, tu_W - 408, 18, #g_t, 4, TU_ASH, 0);
+
+tu_pannello(16, 150, tu_W - 32, tu_H - 166);
+tu_scrivi(28, 154, 200, 16, "COLPI E LIVELLI IN ARRIVO", 2, TU_DUST, 0);
+g_s = 0;
+loop(8,
+  g_px = 28 + (g_s % 2) * ((tu_W - 56) / 2 + 8); g_py = 176 + floor(g_s / 2) * 20;
+  tu_scrivi(g_px, g_py, 84, 16, tu_voce(g_nomi, g_s), 4, TU_ASH, 0);
+  tu_misura(g_px + 86, g_py + 4, (tu_W - 56) / 2 - 100, 8, gmem[100 + g_s * 4 + 2], TU_SIGNAL);
+  g_s += 1;
+);
+tu_guida_disegna();
+tu_fine();

@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080506">
+<title>Thak Library · Telecomando</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icone/192.png">
+<link rel="apple-touch-icon" href="/icone/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Thak">
+<style>
+/* Telecomando di THAK LIBRARY (descrizione §6.7), stile "sangue e ferro" come l'app (design §1–5):
+   nero bruciato, cremisi forgiato, acciaio cromato sui titoli gotici. Tutto incluso: nessuna risorsa esterna. */
+@font-face { font-family: "Grenze Gotisch"; font-weight: 800; src: url(/fonts/gotico.woff2) format("woff2"); }
+@font-face { font-family: "New Rocker"; font-weight: 400; src: url(/fonts/nome.woff2) format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-weight: 600 700; src: url(/fonts/title.woff2) format("woff2"); }
+@font-face { font-family: "Texturina"; font-weight: 400; src: url(/fonts/text.woff2) format("woff2"); }
+@font-face { font-family: "Texturina"; font-weight: 500; src: url(/fonts/text-500.woff2) format("woff2"); }
+@font-face { font-family: "Big Shoulders Text"; font-weight: 400 600; src: url(/fonts/data.woff2) format("woff2"); }
+:root {
+  --void: #080506; --hull: #110a0b; --plate: #1b0f11; --line: #301719; --line-hi: #5e2026;
+  --bone: #f0e6dc; --ash: #ab958c; --dust: #9a7f77;
+  --signal: #e3122d; --signal-hi: #ff4152; --nebula: #c9a45c; --warn: #e9c046; --fault: #ff8a1f;
+  --g-forge: linear-gradient(180deg, #ff3b4d 0%, #d0102a 42%, #8c0818 58%, #5a0510 100%);
+  --g-steel: linear-gradient(180deg, #ffffff 0%, #e6dad2 38%, #7a6660 50%, #3a2a28 54%, #d8c9c0 78%, #f6eee8 100%);
+  --g-blade: linear-gradient(90deg, transparent, var(--signal) 18%, var(--signal-hi) 50%, var(--signal) 82%, transparent);
+  --g-rim: linear-gradient(135deg, #7d1a22 0%, #34181a 28%, #241113 50%, #34181a 72%, #6a1820 100%);
+  --g-rim-hi: linear-gradient(135deg, #ff3b4d 0%, #8a1420 30%, #3e1418 50%, #8a1420 70%, #e3122d 100%);
+  --f-title: "Grenze Gotisch", serif;
+  --f-name: "New Rocker", "Grenze Gotisch", serif;
+  --f-text: "Texturina", Georgia, serif;
+  --f-label: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --f-data: "Big Shoulders Text", "Arial Narrow", sans-serif;
+  --cut-8: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  --cut-4: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; overflow-x: hidden; color: var(--bone); font: 400 15px/1.45 var(--f-text); -webkit-font-smoothing: antialiased; }
+html { background: var(--void); }
+body {
+  min-height: 100vh; padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  background: radial-gradient(700px 420px at 85% -10%, rgb(150 12 30 / 0.22), transparent 62%), radial-gradient(520px 380px at -15% 105%, rgb(110 8 20 / 0.18), transparent 60%), var(--void);
+  background-attachment: fixed;
+}
+button, input { font: inherit; color: inherit; }
+::selection { background: var(--signal); color: var(--bone); }
+input { caret-color: var(--signal); }
+.steel { background: var(--g-steel); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.6)); }
+.title { font: 800 22px/1 var(--f-title); letter-spacing: 0.01em; }
+.mono { font: 600 13px/1.3 var(--f-data); letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
+.ash { color: var(--ash); } .dust { color: var(--dust); } .fault { color: var(--fault); } .signal { color: var(--signal-hi); }
+
+/* ------------------------------------------------ intestazione */
+header {
+  position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 8px; row-gap: 3px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: linear-gradient(180deg, rgb(24 11 13 / 0.97), rgb(10 6 7 / 0.94));
+}
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--g-blade); opacity: 0.6; }
+header .title { flex: none; background: var(--g-steel); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.6)); padding-bottom: 2px; }
+header .spacer { display: none; }
+header .title { grid-column: 1; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#micBtn { grid-column: 2; grid-row: 1 / span 2; }
+#menuBtn { grid-column: 3; grid-row: 1 / span 2; }
+#status { grid-column: 1; grid-row: 2; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.dot { width: 7px; height: 7px; display: inline-block; margin-right: 6px; background: var(--fault); }
+.on .dot { background: var(--signal-hi); box-shadow: 0 0 6px var(--signal); }
+#status { color: var(--fault); white-space: nowrap; } #status.on { color: var(--signal-hi); }
+
+/* ------------------------------------------------ controlli: piastre forgiate */
+.edge { background: var(--g-rim); clip-path: var(--cut-4); padding: 1px; }
+.edge:focus-within { background: var(--signal); }
+.edge > * { clip-path: var(--cut-4); }
+.field { width: 100%; height: 44px; padding: 0 12px; background: #0d0708; border: 0; outline: 0; font-size: 16px; }
+.field::placeholder { color: var(--dust); }
+.btn { height: 44px; padding: 0 16px; border: 0; background: linear-gradient(180deg, #21110f, #150a0b); color: var(--bone); font: 700 14px/1 var(--f-label); text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; transition: transform 90ms var(--ease-out); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--g-forge); color: #fff6f0; text-shadow: 0 1px 0 rgb(60 0 8 / 0.7); box-shadow: inset 0 1px 0 rgb(255 210 210 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.4); }
+.edge > .btn { width: 100%; }
+
+main { padding: 14px 16px; }
+.search { margin-bottom: 12px; }
+.chips { scrollbar-width: none; display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+.chip { flex: none; height: 36px; padding: 0 12px; border: 1px solid var(--line); background: transparent; clip-path: var(--cut-4); font: 600 13px var(--f-data); letter-spacing: 0.06em; color: var(--ash); }
+.chip[aria-pressed="true"] { border-color: var(--signal); color: var(--signal-hi); background: rgb(227 18 45 / 0.10); }
+
+/* ------------------------------------------------ carte: telaio rosso scuro, piastra bruciata */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.card { min-width: 0; position: relative; background: var(--g-rim); padding: 1px; clip-path: var(--cut-8); border: 0; text-align: left; cursor: pointer; transition: transform 90ms var(--ease-out); }
+.card:active { transform: scale(0.985); }
+.card-in { background: linear-gradient(170deg, #1d1012 0%, #120a0b 60%, #0e0708 100%); clip-path: var(--cut-8); height: 100%; }
+/* preset di tono: bordo sinistro in ottone (il tipo), mai insieme al cremisi */
+.card.tone .card-in { box-shadow: inset 2px 0 0 var(--nebula); }
+.cover { aspect-ratio: 4 / 3; overflow: hidden; background: #0d0708; position: relative; }
+.cover img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(70 4 12 / 0.38), transparent 38%), radial-gradient(ellipse at center, transparent 55%, rgb(8 5 6 / 0.5) 100%); }
+/* lapide: targa di ferro bruciato, nome gotico cromato */
+.tomb {
+  height: 100%; display: grid; place-content: center; padding: 10px; text-align: center;
+  font: 800 19px/1.05 var(--f-title); letter-spacing: 0.01em; overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at 50% 28%, rgb(120 14 28 / 0.55) 0%, rgb(40 8 12 / 0.4) 45%, transparent 75%), linear-gradient(180deg, #1a0b0d, #0b0607);
+  box-shadow: inset 0 0 0 1px rgb(227 18 45 / 0.14), inset 0 0 30px rgb(0 0 0 / 0.7);
+  color: var(--bone);
+}
+.txt { padding: 8px 10px 10px; }
+.name { font: 400 16px/19px var(--f-name); letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { margin-top: 2px; color: var(--ash); font: 600 12px var(--f-data); letter-spacing: 0.05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { position: absolute; right: 6px; bottom: 6px; z-index: 1; padding: 2px 5px; background: rgb(8 5 6 / 0.86); border: 1px solid var(--line-hi); font: 600 12px var(--f-data); letter-spacing: 0.04em; color: var(--bone); }
+.card.busy { background: var(--g-rim-hi); }
+.card.ok { animation: flash 180ms linear; }
+.card.bad { background: var(--fault); }
+@keyframes flash { 0%, 100% { background: var(--signal); } }
+
+/* ------------------------------------------------ barra in basso */
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: env(safe-area-inset-bottom); background: linear-gradient(180deg, #170b0d, #0a0607); }
+nav::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line-hi) 20%, var(--line-hi) 80%, transparent); }
+nav button { position: relative; min-width: 0; height: 58px; padding: 0 2px; border: 0; background: none; color: var(--ash); font: 700 12px var(--f-label); text-transform: uppercase; letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav button[aria-pressed="true"] { color: var(--bone); background: linear-gradient(180deg, rgb(227 18 45 / 0.22), transparent 80%); }
+nav button[aria-pressed="true"]::before { content: ""; position: absolute; left: 18%; right: 18%; top: 0; height: 2px; background: var(--signal-hi); box-shadow: 0 0 8px var(--signal); }
+
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 6; padding: 11px 13px; background: linear-gradient(180deg, #1b0d0f, #0f0809); border: 1px solid var(--line-hi); font: 600 13px var(--f-data); letter-spacing: 0.04em; color: var(--bone); display: none; }
+.toast.err { color: var(--fault); border-color: var(--fault); }
+.toast.show { display: block; animation: toast-in 220ms var(--ease-out); }
+/* ------------------------------------------------ menu ⋯ */
+#menuBtn { min-width: 40px; justify-content: center; font-size: 18px; letter-spacing: 0; }
+.menu { position: fixed; inset: 0; z-index: 18; }
+.menu-in { position: absolute; right: 12px; top: calc(var(--hdr, 70px) + 4px); min-width: 220px; display: grid; padding: 6px; background: linear-gradient(180deg, #1b0d0f, #0d0708); border: 1px solid var(--line-hi); clip-path: var(--cut-4); animation: toast-in 160ms var(--ease-out); }
+.menu-in button { height: 46px; padding: 0 12px; border: 0; background: none; text-align: left; color: var(--bone); font: 600 15px var(--f-data); letter-spacing: 0.04em; }
+.menu-in button:active { background: rgb(227 18 45 / 0.14); }
+
+/* ------------------------------------------------ live: banco di 16 preset di tono */
+.live-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+.live-head .btn { height: 64px; padding: 0; font-size: 22px; }
+.live-now { display: grid; align-content: center; gap: 2px; min-width: 0; padding: 0 12px; border: 1px solid var(--line-hi); background: linear-gradient(180deg, #170c0e, #0d0708); clip-path: var(--cut-4); text-align: center; }
+.live-now b { font: 400 19px/1.15 var(--f-name); color: var(--bone); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-now span { font-size: 12px; color: var(--ash); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.slot { position: relative; min-width: 0; aspect-ratio: 1; display: grid; align-content: space-between; padding: 8px; border: 1px solid var(--line); background: linear-gradient(170deg, #1d1012, #0e0708); clip-path: var(--cut-4); text-align: left; color: var(--bone); cursor: pointer; transition: transform 90ms var(--ease-out); }
+.slot:active { transform: scale(0.97); }
+.slot .n { font: 600 13px var(--f-data); color: var(--dust); }
+.slot .nm { font: 400 14px/1.15 var(--f-name); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.slot.vuota { opacity: 0.35; cursor: default; }
+.slot.wait { border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+.slot.on { border-color: var(--signal-hi); background: var(--g-forge); }
+.slot.on .n { color: #fff6f0; }
+.slot.err { border-color: var(--fault); }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ------------------------------------------------ controllo vocale: "Thak, apri …" */
+.mic { flex: none; height: 34px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: linear-gradient(180deg, #1e100f, #130a0b); clip-path: var(--cut-4); color: var(--ash); font: 700 12px var(--f-label); text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; }
+.mic svg { width: 14px; height: 14px; }
+.mic[aria-pressed="true"] { border-color: var(--signal); color: #fff6f0; background: var(--g-forge); text-shadow: 0 1px 0 rgb(60 0 8 / 0.7); }
+.mic.wait { border-color: var(--warn); color: var(--warn); }
+.voce { position: sticky; top: var(--hdr, 70px); z-index: 4; display: flex; align-items: center; gap: 9px; padding: 9px 16px; min-height: 38px; background: linear-gradient(90deg, rgb(110 8 20 / 0.35), rgb(17 10 11 / 0.95) 60%); border-bottom: 1px solid var(--line); }
+.voce-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--signal-hi); animation: voce-pulse 1.6s ease-out infinite; }
+.voce.hot .voce-dot { background: var(--warn); animation-duration: 0.6s; }
+.voce-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ash); }
+.voce.hot .voce-text { color: var(--bone); }
+/* attesa prima di mandare la frase: si svuota in PAUSA ms; «vai» la manda subito, «reset» la butta */
+.voce-timer { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--signal-hi); }
+@keyframes voce-pulse { 0% { box-shadow: 0 0 0 0 rgb(227 18 45 / 0.7); } 100% { box-shadow: 0 0 0 10px rgb(227 18 45 / 0); } }
+
+/* ------------------------------------------------ installazione sul telefono */
+.inst { position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  background: radial-gradient(600px 320px at 50% -60px, rgb(150 12 30 / 0.28), transparent 70%), rgb(8 3 4 / 0.97); }
+.inst-in { max-width: 480px; margin: 0 auto; display: grid; gap: 16px; }
+.inst-head { display: flex; align-items: center; gap: 12px; }
+.inst-head .title { background: var(--g-steel); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 26px; padding-bottom: 2px; }
+.inst-head .spacer { flex: 1; }
+.inst-step { position: relative; display: grid; gap: 8px; padding: 14px; background: linear-gradient(180deg, #170c0e, #0d0708); border: 1px solid var(--line-hi); clip-path: var(--cut-8); }
+.inst-step::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--g-blade); opacity: 0.7; }
+.inst-step.ok { border-color: var(--signal); }
+.inst-step h3 { margin: 0; font: 800 19px/1.1 var(--f-title); letter-spacing: 0.01em; color: var(--bone); }
+.inst-step.ok h3 { color: var(--signal-hi); }
+.inst-step p, .inst-step ol { margin: 0; color: var(--ash); }
+.inst-step ol { padding-left: 20px; display: grid; gap: 5px; }
+.inst-step b { color: var(--bone); font-weight: 500; }
+.inst-os { display: flex; gap: 8px; }
+.cmd dl { margin: 0; display: grid; gap: 4px 0; }
+.cmd dt { font: 600 15px var(--f-data); letter-spacing: 0.03em; color: var(--signal-hi); margin-top: 6px; }
+.cmd dd { margin: 0; color: var(--ash); }
+.inst-link { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 18px; background: var(--g-forge); color: #fff6f0; text-shadow: 0 1px 0 rgb(60 0 8 / 0.7); text-decoration: none; font: 700 14px var(--f-label); text-transform: uppercase; letter-spacing: 0.1em; clip-path: var(--cut-4); border: 0; cursor: pointer; box-shadow: inset 0 1px 0 rgb(255 210 210 / 0.35); }
+
+/* ------------------------------------------------ abbinamento, vuoto */
+.pair { max-width: 360px; margin: 16vh auto 0; padding: 0 16px; display: grid; gap: 16px; text-align: center; }
+.pair .title { font-size: 30px; background: var(--g-steel); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 2px; }
+.pair input { text-align: center; font: 600 30px var(--f-data); letter-spacing: 0.3em; height: 60px; }
+.empty { grid-column: 1 / -1; padding: 40px 8px; text-align: center; color: var(--ash); font: 800 20px/1.25 var(--f-title); }
+@media (prefers-reduced-motion: reduce) { .card.ok { animation: none; background: var(--signal); } .voce-dot, .toast.show { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="title">Thak Library</span>
+  <span class="spacer"></span>
+  <button id="micBtn" class="mic" aria-pressed="false" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="9" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg><span id="micLabel">Voce</span></button>
+  <button id="menuBtn" class="mic" aria-label="Menu" aria-haspopup="true" hidden>⋯</button>
+  <span id="status" class="mono"><span class="dot"></span>REAPER · …</span>
+</header>
+<div id="menu" class="menu" hidden><div class="menu-in" role="menu"><button id="cmdBtn" role="menuitem">Comandi vocali</button><button id="instBtn" role="menuitem">Installa l'app sul telefono</button></div></div>
+<div id="cmd" class="inst" hidden>
+  <div class="inst-in">
+    <div class="inst-head"><span class="title">Comandi vocali</span><span class="spacer"></span><button id="cmdClose" class="chip">Chiudi</button></div>
+    <p class="ash">Accendi <b>Voce</b> in alto. Ogni comando comincia con <b>«Thak»</b>; la frase parte quando dici <b>«vai»</b> o quando stai zitto un momento.</p>
+    <section class="inst-step cmd">
+      <h3>Caricare</h3>
+      <dl>
+        <dt>Thak, metti Pro-Q 4</dt><dd>Carica l'effetto o il tono sulla traccia selezionata (anche «carica», «aggiungi»).</dd>
+        <dt>Thak, metti Pro-Q 4 sulla traccia 3</dt><dd>Lo carica su una traccia precisa, per numero o per nome («sulla traccia basso»).</dd>
+      </dl>
+    </section>
+    <section class="inst-step cmd">
+      <h3>Effetti già nel progetto</h3>
+      <dl>
+        <dt>Thak, apri Pro-Q 4</dt><dd>Apre la finestra dell'effetto; se non c'è, lo aggiunge.</dd>
+        <dt>Thak, apri il secondo Pro-Q 4</dt><dd>Con più copie uguali: «primo», «secondo», «terzo», «ultimo».</dd>
+        <dt>Thak, mostra la traccia 2</dt><dd>Apre sul PC la catena effetti della traccia (anche «mostra basso»).</dd>
+      </dl>
+    </section>
+    <section class="inst-step cmd">
+      <h3>Muto e solo</h3>
+      <dl>
+        <dt>Thak, muta la traccia 3</dt><dd>«Smuta» o «togli il muto» per toglierlo. Senza traccia: la selezionata.</dd>
+        <dt>Thak, solo la traccia 3</dt><dd>«Togli il solo» per toglierlo.</dd>
+        <dt>Thak, togli tutti i solo</dt><dd>Anche «togli tutti i muto».</dd>
+      </dl>
+    </section>
+    <section class="inst-step cmd">
+      <h3>Durante la frase</h3>
+      <dl>
+        <dt>vai</dt><dd>Manda subito il comando, senza aspettare la pausa.</dd>
+        <dt>reset</dt><dd>Butta via la frase se la barra mostra che ha capito male (anche «cancella»).</dd>
+      </dl>
+    </section>
+    <p class="mono dust">Un nome difficile da dire? Tieni premuta la carta e dagli un nome vocale facile, per esempio «equalizzatore».</p>
+  </div>
+</div>
+<div id="voceBar" class="voce" hidden><span class="voce-dot"></span><span id="voceText" class="voce-text mono">Di' «Thak, metti…» e il nome del plugin</span><span id="voceTimer" class="voce-timer"></span></div>
+
+<div id="inst" class="inst" hidden>
+  <div class="inst-in">
+    <div class="inst-head"><span class="title">Installa sul telefono</span><span class="spacer"></span><button id="instClose" class="chip">Chiudi</button></div>
+    <div class="inst-os"><button class="chip" data-os="android">Android</button><button class="chip" data-os="ios">iPhone</button></div>
+    <section id="stepCert" class="inst-step">
+      <h3 id="certTitle">1 · Rendi fidato il collegamento</h3>
+      <p id="certOk" hidden>Fatto: il telefono si fida di Thak Library, niente più avvisi.</p>
+      <div id="certHow">
+        <p>Una volta sola. Così il browser non mostra più l'avviso, ricorda il permesso del microfono e installa l'app come un'app vera.</p>
+        <p style="margin-top:8px"><a class="inst-link" href="/certificato.crt" download="thak-library-ca.crt">Scarica il certificato</a></p>
+        <ol data-for="android">
+          <li>Apri <b>Impostazioni</b> e cerca <b>«certificato CA»</b> (di solito Sicurezza › Altre impostazioni › Crittografia e credenziali › Installa un certificato).</li>
+          <li>Scegli <b>Certificato CA</b>, conferma l'avviso, poi il file <b>thak-library-ca.crt</b> dai Download.</li>
+          <li>Torna qui e ricarica la pagina.</li>
+        </ol>
+        <ol data-for="ios" hidden>
+          <li>Apri questa pagina in <b>Safari</b> e tocca il pulsante sopra: <b>Consenti</b> lo scaricamento del profilo.</li>
+          <li><b>Impostazioni › Profilo scaricato › Installa</b>.</li>
+          <li><b>Impostazioni › Generali › Info › Impostazioni certificati attendibili</b>: attiva <b>Thak Library - autorita locale</b>.</li>
+          <li>Torna qui e ricarica la pagina.</li>
+        </ol>
+      </div>
+    </section>
+    <section class="inst-step">
+      <h3>2 · Aggiungi l'app alla schermata Home</h3>
+      <p id="instPrompt" hidden><button id="instDo" class="inst-link">Installa Thak</button></p>
+      <ol data-for="android">
+        <li>In Chrome tocca il menu <b>⋮</b> in alto a destra.</li>
+        <li>Scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</li>
+      </ol>
+      <ol data-for="ios" hidden>
+        <li>In Safari tocca <b>Condividi</b> (il quadrato con la freccia).</li>
+        <li>Scegli <b>Aggiungi alla schermata Home</b>.</li>
+        <li>Apri Thak dalla Home e abbina di nuovo con il codice: su iPhone l'app ha una memoria sua.</li>
+      </ol>
+    </section>
+    <p class="mono dust">L'app parla con il PC all'indirizzo <span id="instHost"></span>, nella rete dell'hotspot del PC: aprila quando il telefono è in quella rete.</p>
+  </div>
+</div>
+
+<div id="pair" class="pair" hidden>
+  <div class="title">Abbina questo dispositivo</div>
+  <p class="ash">Scrivi il codice di 6 cifre che vedi nella finestra TELECOMANDO di Thak Library, sul computer.</p>
+  <div class="edge"><input id="code" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+  <div class="edge"><button id="pairBtn" class="btn primary">Abbina</button></div>
+  <p id="pairErr" class="mono fault"></p>
+</div>
+
+<main id="app" hidden>
+  <div id="listView">
+    <div class="edge search"><input id="q" class="field" type="search" placeholder="Cerca" autocomplete="off"></div>
+    <div id="chips" class="chips"></div>
+    <div id="grid" class="grid"></div>
+  </div>
+  <div id="liveView" hidden>
+    <div class="live-head">
+      <button class="btn" data-passo="-1" aria-label="Precedente">◀</button>
+      <div class="live-now"><b id="liveNome">—</b><span id="liveSub" class="mono"></span></div>
+      <button class="btn" data-passo="1" aria-label="Successivo">▶</button>
+    </div>
+    <div id="liveGrid" class="live-grid"></div>
+  </div>
+</main>
+
+<nav id="nav" hidden>
+  <button data-tab="effetti" aria-pressed="true">Effetti</button>
+  <button data-tab="toni">Toni</button>
+  <button data-tab="live">Live</button>
+</nav>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const KEY = "thak-telecomando-token";
+let token = null;
+try { token = localStorage.getItem(KEY); } catch (_) {}
+let lib = null, busy = new Set();
+let tab = "effetti";
+try { const t = localStorage.getItem("thak-scheda"); if (["effetti", "toni", "live"].includes(t)) tab = t; } catch (_) {}
+
+const api = async (path, body) => {
+  const r = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { forget(); throw new Error("dispositivo non abbinato"); }
+  if (!r.ok || j.ok === false) throw new Error(j.error || "errore " + r.status);
+  return j;
+};
+
+function forget() {
+  token = null;
+  try { localStorage.removeItem(KEY); } catch (_) {}
+  showPair();
+}
+
+function showPair() {
+  $("pair").hidden = false; $("app").hidden = true; $("nav").hidden = true;
+  const m = location.hash.match(/code=(\d{6})/);
+  if (m) { $("code").value = m[1]; pair(); }
+}
+
+async function pair() {
+  $("pairErr").textContent = "";
+  try {
+    const nome = (navigator.userAgent.match(/\(([^;)]+)/) || [, "dispositivo"])[1];
+    const r = await api("/api/pair", { code: $("code").value.trim(), nome });
+    token = r.token;
+    try { localStorage.setItem(KEY, token); } catch (_) {}
+    history.replaceState(null, "", "/");
+    start();
+  } catch (e) { $("pairErr").textContent = e.message; }
+}
+$("pairBtn").onclick = pair;
+$("code").addEventListener("keydown", (e) => { if (e.key === "Enter") pair(); });
+
+let toastT = 0;
+function toast(msg, err) {
+  const t = $("toast");
+  t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => (t.className = "toast"), err ? 5000 : 2500);
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+function cardHtml(v) {
+  const img = v.img_id != null && v.has_img ? `<img loading="lazy" alt="" src="/api/img/${v.img_id}?t=${token}">` : `<div class="tomb">${esc(v.nome)}</div>`;
+  const badge = v.badge ? `<span class="badge">${esc(v.badge)}</span>` : "";
+  return `<button class="card${v.tipo === "preset" ? " tone" : ""}" data-tipo="${v.tipo}" data-id="${v.id}"><div class="card-in"><div class="cover">${img}${badge}</div>` +
+    `<div class="txt"><div class="name">${esc(v.nome)}</div><div class="sub mono">${esc(v.sub)}</div></div></div></button>`;
+}
+
+const STRUMENTI = ["basso", "chitarra", "voce", "batteria", "bus", "master", "altro"];
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const cats = (c) => (c ? String(c).split("|").map((x) => x.trim()).filter(Boolean) : []);
+const plugVoce = (p) => ({ tipo: "plugin", id: p.id, nome: p.nome, sub: `${p.marca || "—"} · ${p.formato}`, img_id: p.id, has_img: p.immagine, preferito: p.preferito });
+const toneVoce = (t) => ({ tipo: "preset", id: t.id, nome: t.nome, sub: `${cap(t.strumento)}${t.varianti > 1 ? ` · ${t.varianti} varianti` : ""}`, img_id: t.copertina, has_img: t.copertina != null && t.copertina_img, badge: `${t.fx} FX`, preferito: t.preferito });
+// preferiti prima, poi per nome (la libreria arriva già in ordine di nome)
+const prefPrima = (a) => [...a.filter((x) => x.preferito), ...a.filter((x) => !x.preferito)];
+const hit = (q) => (s) => norm(s).includes(q);
+
+// Effetti e Toni come la casella di Thak in REAPER: ricerca, gruppi (categorie o strumenti), copertine
+function render() {
+  $("listView").hidden = tab === "live";
+  $("liveView").hidden = tab !== "live";
+  if (tab === "live") { renderLive(); pollLive(); return; }
+  if (!lib) return;
+  const q = norm($("q").value);
+  let gruppi, list;
+  if (tab === "toni") {
+    gruppi = STRUMENTI.map((s) => [s, lib.preset.filter((t) => t.strumento === s).length]).filter(([, n]) => n > 0);
+    if (gruppo.toni && !gruppi.some(([g]) => g === gruppo.toni)) gruppo.toni = null;
+    list = prefPrima(lib.preset.filter((t) => (!gruppo.toni || t.strumento === gruppo.toni) && (!q || hit(q)(t.nome + " " + t.strumento)))).map(toneVoce);
+  } else {
+    const n = new Map();
+    for (const p of lib.plugin) for (const c of cats(p.categoria)) n.set(c, (n.get(c) || 0) + 1);
+    gruppi = [...n].sort((a, b) => a[0].localeCompare(b[0], "it"));
+    if (gruppo.effetti && !n.has(gruppo.effetti)) gruppo.effetti = null;
+    list = prefPrima(lib.plugin.filter((p) => (!gruppo.effetti || cats(p.categoria).includes(gruppo.effetti)) && (!q || hit(q)(p.nome + " " + (p.marca || "") + " " + (p.categoria || ""))))).map(plugVoce);
+  }
+  const g = gruppo[tab];
+  $("chips").innerHTML = gruppi.length ? `<button class="chip" data-g="" aria-pressed="${!g}">Tutti</button>` +
+    gruppi.map(([x, k]) => `<button class="chip" data-g="${esc(x)}" aria-pressed="${x === g}">${esc(cap(x))} ${k}</button>`).join("") : "";
+  $("q").placeholder = tab === "toni" ? "Cerca un tono" : "Cerca un effetto";
+  const empty = q || g ? "Nessun risultato." : tab === "toni" ? "Nessun preset di tono: salvali nell'app." : "Nessun effetto nella libreria.";
+  $("grid").innerHTML = list.length ? list.slice(0, 300).map(cardHtml).join("") : `<div class="empty">${empty}</div>`;
+}
+const gruppo = { effetti: null, toni: null };
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { gruppo[tab] = b.dataset.g || null; render(); } });
+
+$("grid").addEventListener("click", async (e) => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  if (lp === "fatto") { lp = null; return; }
+  const key = c.dataset.tipo + c.dataset.id;
+  if (busy.has(key)) return; // tocco ripetuto mentre carica
+  busy.add(key); c.classList.add("busy"); c.classList.remove("ok", "bad");
+  const t0 = performance.now();
+  try {
+    const r = await api("/api/load", { tipo: c.dataset.tipo, id: Number(c.dataset.id) });
+    const d = r.data || {};
+    c.classList.remove("busy"); void c.offsetWidth; c.classList.add("ok");
+    toast(`${c.querySelector(".name").textContent} → ${d.track_created ? "traccia nuova" : "traccia"} ${d.track_name || ""} · ${Math.round(performance.now() - t0)} ms`);
+  } catch (err) {
+    c.classList.remove("busy"); c.classList.add("bad");
+    toast(err.message, true);
+  } finally { busy.delete(key); }
+});
+// pressione lunga (0,6 s) su una carta: nome vocale. Il tocco breve resta il caricamento.
+let lp = null;
+$("grid").addEventListener("pointerdown", (e) => {
+  const c = e.target.closest(".card"); if (!c) return;
+  lp = setTimeout(() => {
+    lp = "fatto";
+    const nome = c.querySelector(".name").textContent;
+    const v = prompt(`Nome vocale per «${nome}» (es. equalizzatore). Vuoto per toglierlo.`, aliasDi(c.dataset.tipo, c.dataset.id));
+    if (v === null) return;
+    setAlias(c.dataset.tipo, c.dataset.id, norm(v));
+    voceAggiorna();
+    toast(norm(v) ? `Di' «Thak, metti ${norm(v)}» per ${nome}` : `Nome vocale tolto da ${nome}`);
+  }, 600);
+});
+["pointerup", "pointercancel", "pointermove"].forEach((t) => $("grid").addEventListener(t, (e) => { if (lp && lp !== "fatto" && (t !== "pointermove" || Math.abs(e.movementY) > 4)) { clearTimeout(lp); lp = null; } }));
+$("grid").addEventListener("contextmenu", (e) => { if (e.target.closest(".card")) e.preventDefault(); });
+$("q").addEventListener("input", render);
+function vaiA(t) {
+  tab = t;
+  document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tab === t)));
+  try { localStorage.setItem("thak-scheda", t); } catch (_) {}
+  render();
+  window.scrollTo(0, 0);
+}
+$("nav").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) vaiA(b.dataset.tab); });
+
+// ================================================================ live: il banco di 16 preset di tono
+// Si prepara nell'app (vista Live); qui si suona: un tocco richiama la posizione, ◀ ▶ scorrono.
+// Stesse regole del MIDI (doppio colpo, posizione già attiva), sulla traccia selezionata.
+let live = null, liveT = 0, liveBusy = false;
+function renderLive() {
+  if (tab !== "live") return;
+  if (!live) { $("liveGrid").innerHTML = `<div class="empty">Lettura del banco…</div>`; return; }
+  const st = live.stato || {}, voci = new Map((live.voci || []).map((v) => [v.pos, v]));
+  const cur = st.in_attesa ?? st.in_corso ?? st.attivo;
+  const v = cur != null && voci.get(cur);
+  $("liveNome").textContent = v ? v.nome + (v.variante ? ` (${v.variante})` : "") : voci.size ? "Tocca una posizione" : "Banco vuoto";
+  $("liveSub").textContent = st.errore ? "ERRORE · " + st.errore : v ? `${cur} · ${cap(v.strumento)}${st.in_corso || st.in_attesa ? " · CARICO…" : ""}` : voci.size ? "" : "Riempilo nell'app, vista Live";
+  let h = "";
+  for (let p = 1; p <= 16; p++) {
+    const x = voci.get(p);
+    const cls = !x ? " vuota" : p === st.attivo && !st.in_attesa && !st.in_corso ? " on" : p === st.in_attesa || p === st.in_corso ? " wait" : "";
+    h += `<button class="slot${cls}" data-pos="${p}"${x ? "" : " disabled"}><span class="n">${p}</span><span class="nm">${x ? esc(x.nome + (x.variante ? " · " + x.variante : "")) : ""}</span></button>`;
+  }
+  $("liveGrid").innerHTML = h;
+}
+async function pollLive() {
+  clearTimeout(liveT);
+  if (tab !== "live" || document.hidden || !token) return;
+  if (!liveBusy) {
+    liveBusy = true;
+    try { live = (await api("/api/live")).data; renderLive(); } catch (e) { $("liveSub").textContent = e.message; }
+    liveBusy = false;
+  }
+  liveT = setTimeout(pollLive, 800);
+}
+async function liveVai(body) {
+  try {
+    const r = await api("/api/live", body);
+    if (!r.data.accettato) toast(r.data.esito.replace(/^ignorato: /, ""), true);
+  } catch (e) { toast(e.message, true); }
+  pollLive();
+}
+$("liveGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-pos]"); if (b && !b.disabled) liveVai({ pos: Number(b.dataset.pos) }); });
+document.querySelector(".live-head").addEventListener("click", (e) => { const b = e.target.closest("[data-passo]"); if (b) liveVai({ passo: Number(b.dataset.passo) }); });
+
+// ================================================================ tracce, solo per la voce
+// La scheda Tracce non c'è più (03/12/2026), ma i comandi vocali muta / solo / mostra / apri
+// leggono ancora il progetto aperto in REAPER.
+let proj = null;
+const nomeTraccia = (t) => t.name || (t.n === 0 ? "MASTER" : "Traccia " + t.n);
+const etichetta = (t) => (t.n === 0 ? "MASTER" : `traccia ${t.n} · ${nomeTraccia(t)}`);
+const shortFx = (n) => String(n || "").replace(/^[A-Z0-9]+i?:\s*/, "").replace(/\s*\([^()]*\)\s*$/, "");
+async function mixTraccia(t, action) {
+  const r = await api("/api/track", { track_guid: t.guid, action });
+  return r.data;
+}
+async function mixTutte(action) { await api("/api/track", { action }); }
+async function mostraCatena(t) {
+  try {
+    await api("/api/chain", { track_guid: t.guid });
+    toast(`Effetti di ${etichetta(t)} aperti sul PC`);
+    return true;
+  } catch (err) { toast(err.message, true); return false; }
+}
+function rileggi() {}
+
+// ================================================================ menu ⋯
+$("menuBtn").onclick = () => ($("menu").hidden = false);
+$("menu").addEventListener("click", (e) => { if (e.target === $("menu")) $("menu").hidden = true; });
+
+async function refreshStatus() {
+  try {
+    const s = await api("/api/status");
+    $("status").className = "mono" + (s.reaper ? " on" : "");
+    $("status").innerHTML = `<span class="dot"></span>REAPER · ${s.reaper ? "COLLEGATO" : "NON COLLEGATO"}`;
+  } catch (_) {
+    $("status").className = "mono";
+    $("status").innerHTML = `<span class="dot"></span>APP NON RAGGIUNGIBILE`;
+  }
+}
+
+var start = async function () {
+  $("pair").hidden = true; $("app").hidden = false; $("nav").hidden = false;
+  vaiA(tab);
+  try { lib = await api("/api/library"); render(); } catch (e) { toast(e.message, true); }
+  refreshStatus();
+};
+setInterval(() => { if (token) refreshStatus(); }, 3000);
+document.addEventListener("visibilitychange", async () => {
+  if (!document.hidden && token) pollLive();
+  if (!document.hidden && token) { try { lib = await api("/api/library"); render(); voceAggiorna(); } catch (_) {} }
+});
+
+// ================================================================ controllo vocale
+// Ascolto continuo nel telefono con Vosk (WASM, senza internet). Una frase vale solo se comincia
+// con "Thak": il resto si confronta con i nomi della libreria e si carica il più vicino.
+// Il browser concede il microfono solo in HTTPS: la versione sicura sta sulla porta + 1.
+const VKEY = "thak-voce";
+const voce = { on: false, model: null, rec: null, ctx: null, stream: null, lock: null, last: { k: "", t: 0 }, coda: [], timer: null, saltaFinale: false };
+// come Vosk italiano trascrive "Thak": la lista si allarga guardando cosa scrive la barra
+const WAKE_PAROLE = new Set(["thak", "tak", "tac", "tack", "tag", "taac", "tach", "dak", "dac", "track", "trac", "thac", "ciak", "tic", "tuc", "tok", "thank", "tank"]);
+// oltre all'elenco, ogni variante di «Thak» con le consonanti raddoppiate o scritte in un altro modo:
+// takk, thakk, tacc, tacch, dakk, tagg, tuck… (03/12/2026: «takk» non veniva preso)
+const WAKE_FORMA = /^(t|th|d|dh)[aou]{1,2}h?(k|c|q|g|ch|ck|kh|cq)+h?$/;
+const WAKE = { has: (x) => WAKE_PAROLE.has(x) || WAKE_FORMA.test(x) };
+// tre verbi (iterazione 13): «metti» aggiunge, «apri» apre la finestra di un effetto già presente,
+// «mostra» apre la catena effetti di una traccia
+const V_METTI = new Set(["carica", "caricami", "carichi", "metti", "mettimi", "mettere", "aggiungi", "aggiungimi", "inserisci", "dammi", "voglio"]);
+const V_APRI = new Set(["apri", "apro", "apre", "apra", "aprimi", "apriva", "aprire", "aprite", "aprile"]);
+const V_MOSTRA = new Set(["mostra", "mostrami", "mostrare", "mostro", "visualizza", "visualizzami", "vedi", "vedere", "fammi", "guarda"]);
+const VERBI = new Set([...V_METTI, ...V_APRI, ...V_MOSTRA]);
+// muto e solo: «muta la traccia 3», «smuta», «togli il muto», «solo la traccia 3», «metti in solo»,
+// «togli il solo», «togli tutti i solo»
+const W_MUTA = new Set(["muta", "muto", "mute", "mutare", "muti", "mutala", "silenzia"]);
+const W_SMUTA = new Set(["smuta", "smuto", "smutare", "smutala", "unmute"]);
+const W_SOLO = new Set(["solo", "assolo", "solista", "soli"]);
+// niente «via»: è un «vai» storpiato e manderebbe la frase a metà
+const W_TOGLI = new Set(["togli", "toglimi", "togliere", "leva", "levami", "levare", "rimuovi", "senza", "spegni", "disattiva"]);
+const W_TUTTE = new Set(["tutto", "tutti", "tutte", "tutta", "ogni"]);
+const TRACCIA = new Set(["traccia", "tracce", "traccie", "canale"]);
+const PREP = new Set(["sulla", "sul", "su", "nella", "nel", "alla", "al", "della", "dello", "del", "dalla", "dal"]);
+const ORD = { primo: 1, prima: 1, secondo: 2, seconda: 2, terzo: 3, terza: 3, quarto: 4, quarta: 4, quinto: 5, quinta: 5, ultimo: -1, ultima: -1 };
+const VUOTE = new Set(["il", "lo", "la", "l", "i", "gli", "le", "un", "uno", "una", "per", "favore", "plugin", "preset", "tono", "di", "del", "della"]);
+const NUM = { zero: "0", uno: "1", una: "1", due: "2", tre: "3", quattro: "4", cinque: "5", sei: "6", sette: "7", otto: "8", nove: "9", dieci: "10", undici: "11", dodici: "12", tredici: "13", quattordici: "14", quindici: "15", sedici: "16", diciassette: "17", diciotto: "18", diciannove: "19", venti: "20", trenta: "30", cento: "100", mille: "1000" };
+// lettere pronunciate: "pro cu quattro" → "pro q 4"
+const LETTERE = { cu: "q", qu: "q", kappa: "k", ics: "x", ipsilon: "y", acca: "h", effe: "f", erre: "r", esse: "s", elle: "l", emme: "m", enne: "n", zeta: "z", vu: "v", vi: "v", doppiavu: "w", bi: "b", ci: "c", gi: "g", pi: "p", ti: "t" };
+const NOMI_LETTERE = { a: "a", b: "bi", c: "ci", d: "di", e: "e", f: "effe", g: "gi", h: "acca", i: "i", j: "i", k: "kappa", l: "elle", m: "emme", n: "enne", o: "o", p: "pi", q: "cu", r: "erre", s: "esse", t: "ti", u: "u", v: "vu", w: "vu", x: "ics", y: "ipsilon", z: "zeta" };
+const UNITA = ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove"];
+const DECINE = ["", "", "venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"];
+function numeroParlato(n) {
+  if (n < 20) return [UNITA[n]];
+  if (n < 100) { const d = DECINE[Math.floor(n / 10)], u = n % 10; return [u === 0 ? d : (u === 1 || u === 8 ? d.slice(0, -1) : d) + UNITA[u]]; }
+  return String(n).split("").map((c) => UNITA[Number(c)]); // 2000 → "due zero zero zero"
+}
+
+// numeri detti a parole fino a 99 ("ventidue"), anche in due pezzi ("venti due")
+const NUMERI = (() => { const m = { una: 1 }; for (let n = 0; n < 100; n++) m[numeroParlato(n)[0]] = n; return m; })();
+function numeroIn(w, i) {
+  const t = w[i];
+  if (t == null) return null;
+  if (/^\d+$/.test(t)) return { n: Number(t), len: 1 };
+  if (!(t in NUMERI)) return null;
+  const n = NUMERI[t], u = NUMERI[w[i + 1]];
+  if (n >= 20 && n % 10 === 0 && u > 0 && u < 10) return { n: n + u, len: 2 };
+  return { n, len: 1 };
+}
+// parole dopo ogni «Thak», senza filtri: servono a riconoscere verbo, traccia e ordinale
+function segmentiGrezzi(testo) {
+  const w = norm(testo).split(" ").filter(Boolean), out = [];
+  w.forEach((x, i) => {
+    if (!WAKE.has(x)) return;
+    const seg = [];
+    for (let j = i + 1; j < w.length && !WAKE.has(w[j]); j++) seg.push(w[j]);
+    out.push(seg);
+  });
+  return out;
+}
+// «metti pro q 4 sulla traccia 3» → { verbo: "metti", nome: ["pro","q","4"], traccia: { n: 3 }, ord: 0 }
+// traccia: { n } per numero, { nome: [...] } per nome, null = la selezionata. ord: 1, 2… o -1 (ultimo)
+function analizza(seg) {
+  const w = seg.filter((x) => x !== "vai");
+  let i = 0;
+  while (i < w.length && VUOTE.has(w[i])) i++;
+  let verbo = "metti";
+  if (V_MOSTRA.has(w[i])) verbo = "mostra";
+  else if (V_APRI.has(w[i])) verbo = "apri";
+  while (i < w.length && (VERBI.has(w[i]) || VUOTE.has(w[i]))) i++; // «fammi vedere», «apri il»
+  let rest = w.slice(i), traccia = null;
+  const k = rest.findIndex((x) => TRACCIA.has(x));
+  const ref = (parole) => {
+    const p = parole.filter((x) => !VUOTE.has(x) && !PREP.has(x));
+    const num = numeroIn(p, 0);
+    if (num && num.len === p.length) return { n: num.n };
+    return p.length ? { nome: p } : null;
+  };
+  if (k >= 0) {
+    traccia = ref(rest.slice(k + 1));
+    rest = rest.slice(0, k);
+    while (rest.length && (PREP.has(rest[rest.length - 1]) || VUOTE.has(rest[rest.length - 1]))) rest.pop();
+  } else if (verbo === "mostra") {
+    traccia = ref(rest); // «mostra basso», «mostra 4»
+    rest = [];
+  }
+  let ord = 0;
+  rest = rest.filter((x) => { if (x in ORD) { ord = ORD[x]; return false; } return true; });
+  const nome = rest.filter((y) => !VUOTE.has(y) && !PREP.has(y) && !VERBI.has(y)).map((y) => NUM[y] || LETTERE[y] || y);
+  return { verbo, nome, traccia, ord };
+}
+
+// «muta la traccia 3» → { action: "mute", traccia: { n: 3 } }; null se la frase non parla di muto o solo.
+// Senza traccia: la selezionata; «togli tutti i solo» → unsolo_all (nessuna traccia).
+function analizzaMix(seg) {
+  const w = seg.filter((x) => x !== "vai");
+  const muto = w.some((x) => W_MUTA.has(x)), smuto = w.some((x) => W_SMUTA.has(x)), solo = w.some((x) => W_SOLO.has(x));
+  if (!muto && !smuto && !solo) return null;
+  const togli = w.some((x) => W_TOGLI.has(x));
+  const k = w.findIndex((x) => TRACCIA.has(x));
+  const tutte = w.some((x) => W_TUTTE.has(x)) && k < 0;
+  // muto e solo nella stessa frase: vale l'ultima parola detta
+  const ultimo = [...w].reverse().find((x) => W_MUTA.has(x) || W_SMUTA.has(x) || W_SOLO.has(x));
+  let action;
+  if (W_SOLO.has(ultimo)) action = togli ? "unsolo" : "solo";
+  else action = W_SMUTA.has(ultimo) || togli ? "unmute" : "mute";
+  if (tutte && (action === "unsolo" || action === "unmute")) return { action: action + "_all", traccia: null };
+  const salta = (x) => VUOTE.has(x) || PREP.has(x) || VERBI.has(x) || W_MUTA.has(x) || W_SMUTA.has(x) || W_SOLO.has(x) || W_TOGLI.has(x) || W_TUTTE.has(x) || x === "in" || x === "e";
+  const p = (k >= 0 ? w.slice(k + 1) : w).filter((x) => !salta(x));
+  let traccia = null;
+  if (p.length) { const num = numeroIn(p, 0); traccia = num && num.len === p.length ? { n: num.n } : { nome: p }; }
+  return { action, traccia };
+}
+
+const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const compact = (t) => norm(t).replace(/ /g, "");
+const suono = (t) => t.replace(/ph/g, "f").replace(/th/g, "t").replace(/ch/g, "c").replace(/[kq]/g, "c").replace(/w/g, "v").replace(/[yj]/g, "i").replace(/x/g, "cs").replace(/h/g, "").replace(/(.)\1+/g, "$1");
+const bigr = (t) => { const m = new Map(); for (let i = 0; i < t.length - 1; i++) { const b = t.slice(i, i + 2); m.set(b, (m.get(b) || 0) + 1); } return m; };
+function dice(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const A = bigr(a), B = bigr(b); let hit = 0;
+  for (const [k, n] of A) hit += Math.min(n, B.get(k) || 0);
+  return (2 * hit) / (a.length - 1 + b.length - 1);
+}
+function scoreOf(q, forms) {
+  let best = 0;
+  const qs = suono(q);
+  for (const f of forms) {
+    const fs = suono(f);
+    let s = Math.max(dice(q, f), dice(qs, fs));
+    if (qs.length >= 3 && fs.includes(qs)) s = Math.max(s, 0.72 + 0.28 * (qs.length / fs.length));
+    if (s > best) best = s;
+  }
+  return best;
+}
+const FORMATI = ["VST3", "CLAP", "VST2", "VST", "AU", "JSFX", "JS"];
+// nomi vocali: un nome facile da dire per una carta ("equalizzatore" per Pro-Q 4), salvato nel telefono
+const AKEY = "thak-nomi-vocali";
+let alias = {};
+try { alias = JSON.parse(localStorage.getItem(AKEY) || "{}") || {}; } catch (_) {}
+const aliasDi = (tipo, id) => alias[tipo + ":" + id] || "";
+function setAlias(tipo, id, nome) {
+  const k = tipo + ":" + id;
+  if (nome) alias[k] = nome; else delete alias[k];
+  try { localStorage.setItem(AKEY, JSON.stringify(alias)); } catch (_) {}
+}
+function cerca(q) {
+  if (!lib || !q) return null;
+  const cands = [
+    ...lib.plugin.map((x) => ({ tipo: "plugin", id: x.id, nome: x.nome, pref: x.preferito, fmt: FORMATI.indexOf(String(x.formato).toUpperCase()), forms: [compact(x.nome), compact(x.nome.replace(/\(.*?\)/g, "")), compact((x.marca || "") + " " + x.nome)] })),
+    ...lib.preset.map((x) => ({ tipo: "preset", id: x.id, nome: x.nome, pref: x.preferito, fmt: -1, forms: [compact(x.nome)] })),
+  ];
+  for (const c of cands) { const a = aliasDi(c.tipo, c.id); if (a) c.forms.push(compact(a.split(/\s+/).map((y) => NUM[y] || y).join(" "))); }
+  let best = null;
+  for (const c of cands) {
+    c.s = scoreOf(q, c.forms);
+    if (!best || c.s > best.s + 0.001 || (Math.abs(c.s - best.s) <= 0.001 && ((c.pref && !best.pref) || (c.pref === best.pref && c.fmt >= 0 && (best.fmt < 0 || c.fmt < best.fmt))))) best = c;
+  }
+  if (!best || best.s < 0.6) return null;
+  // lo stesso plugin in più formati non fa concorrenza; un altro nome sì
+  const key = compact(best.nome);
+  const second = cands.reduce((m, c) => (compact(c.nome) !== key && c.s > m ? c.s : m), 0);
+  best.sicuro = best.s >= 0.92 || best.s - second >= 0.12;
+  best.altro = second;
+  return best;
+}
+
+// un segmento dopo "Thak": si prova ogni spezzone di parole consecutive (in coda può esserci rumore
+// o la frase dopo; in testa una marca storpiata, "famfilter pro c 2") e si tiene il migliore, a
+// parità il più lungo e il più vicino all'inizio
+function cercaSegmento(w) {
+  let best = null;
+  for (let len = w.length; len >= 1; len--) {
+    for (let i = 0; i + len <= w.length; i++) {
+      const q = w.slice(i, i + len).join("");
+      if (q.length < 3 && len < w.length) continue; // "2", "c" da soli non sono un nome
+      const h = cerca(q);
+      if (h && (!best || h.s > best.s + 0.03)) best = { ...h, parole: len };
+    }
+  }
+  return best;
+}
+
+// "tac apri fab filter pro cu quattro" → ["fab","filter","pro","q","4"], un elenco per ogni "Thak"
+// della frase (Vosk a volte incolla due comandi); nessun "Thak" → elenco vuoto
+function segmenti(testo) {
+  const w = norm(testo).split(" ").filter(Boolean);
+  const out = [];
+  w.forEach((x, i) => {
+    if (!WAKE.has(x)) return;
+    let seg = [];
+    for (let j = i + 1; j < w.length && !WAKE.has(w[j]); j++) seg.push(w[j]);
+    while (seg.length && (VERBI.has(seg[0]) || VUOTE.has(seg[0]))) seg.shift();
+    seg = seg.filter((y) => !VUOTE.has(y) && !VERBI.has(y)).map((y) => NUM[y] || LETTERE[y] || y);
+    out.push(seg);
+  });
+  return out;
+}
+
+// ---------------------------------------------------------------- grammatica dei comandi
+// Il modello conosce 200.000 parole: lasciarlo libero vuol dire "fischi per fiaschi". Gli si danno
+// solo le frasi possibili (sveglia, verbi, i nomi della libreria letti all'italiana) più "[unk]",
+// che assorbe tutto il resto: così sceglie tra i tuoi plugin o "niente".
+const SVEGLIE = ["tac", "tak"];
+const VERBI_G = ["apri", "carica", "apro", "metti"];
+// parole dei comandi sulle tracce (si aggiungono solo quelle che il modello conosce)
+const TRACCE_G = ["mostra", "mostrami", "visualizza", "vedi", "fammi", "vedere", "traccia", "sulla", "della", "sul", "del", "secondo", "seconda", "terzo", "terza", "primo", "prima", "ultimo", "ultima",
+  "muta", "smuta", "muto", "solo", "togli", "tutti", "in"];
+// parole di un nome, con il caso originale: "Pro-Q 4" → Pro, Q, 4; "VintageVerb" → Vintage, Verb
+function paroleDelNome(t) {
+  return String(t || "")
+    .replace(/\(.*?\)|\[.*?\]/g, " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2").replace(/(\d)([A-Za-z])/g, "$1 $2")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .split(/[^A-Za-z0-9]+/).filter(Boolean);
+}
+const italiano = (w) => w.replace(/ph/g, "f").replace(/th/g, "t").replace(/ck/g, "c").replace(/k/g, "c").replace(/w/g, "v").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
+const compitata = (w) => { const l = w.split("").map((c) => NOMI_LETTERE[c] || (/\d/.test(c) ? UNITA[Number(c)] : null)); return l.every(Boolean) ? l : null; };
+// una parola del nome → modi di pronunciarla (ognuno un elenco di parole note al modello); [] se nessuno
+function parlata(orig) {
+  const V = voce.parole, w = orig.toLowerCase(), alt = [];
+  if (/^\d+$/.test(w)) return [numeroParlato(Number(w))];
+  if (w.length === 1) return [[NOMI_LETTERE[w] || w]];
+  if (V.has(w)) alt.push([w]);
+  else if (V.has(italiano(w))) alt.push([italiano(w)]); // "kontakt" → "contact", se il modello la conosce
+  // sigla scritta in maiuscolo (OTT, DSP, EQ): anche lettera per lettera
+  if (orig.length <= 4 && orig === orig.toUpperCase() && /[A-Z]/.test(orig)) { const c = compitata(w); if (c) alt.push(c); }
+  return alt;
+}
+// frasi per un nome: ogni combinazione di pronunce (al massimo 4); le parole ignote si saltano se
+// ne resta abbastanza da riconoscere il nome
+function frasi(nome) {
+  const pz = paroleDelNome(nome).map(parlata);
+  const note = pz.filter((x) => x.length);
+  if (!note.length) return [];
+  const tutte = note.length === pz.length;
+  const corta = note.length === 1 && note[0][0].join("").length < 5;
+  if (!tutte && corta) return [];
+  let combo = [[]];
+  for (const alt of note) combo = combo.flatMap((c) => alt.map((x) => [...c, ...x])).slice(0, 4);
+  return combo.map((c) => c.join(" "));
+}
+function grammatica() {
+  const fr = new Set(), senza = [], mappa = new Map();
+  const segna = (f, c) => { fr.add(f); if (!mappa.has(f)) mappa.set(f, []); mappa.get(f).push(c); };
+  for (const x of (lib && lib.plugin) || []) {
+    const c = { tipo: "plugin", id: x.id, nome: x.nome, pref: x.preferito, fmt: FORMATI.indexOf(String(x.formato).toUpperCase()) };
+    const f = new Set([...frasi(x.nome), ...frasi((x.marca || "") + " " + x.nome), ...frasi(aliasDi("plugin", x.id))]);
+    f.forEach((y) => segna(y, c));
+    if (!f.size) senza.push(x.nome);
+  }
+  for (const x of (lib && lib.preset) || []) {
+    const c = { tipo: "preset", id: x.id, nome: x.nome, pref: x.preferito, fmt: -1 };
+    const f = new Set([...frasi(x.nome), ...frasi(aliasDi("preset", x.id))]);
+    f.forEach((y) => segna(y, c));
+    if (!f.size) senza.push(x.nome);
+  }
+  voce.mappa = mappa;
+  const inizi = new Set();
+  for (const f of fr) { const w = f.split(" "); for (let k = 1; k < w.length; k++) inizi.add(w.slice(0, k).join(" ")); }
+  voce.inizi = inizi;
+  const g = new Set([...SVEGLIE, ...VERBI_G, ...COMANDI_G, "[unk]"]);
+  const V = voce.parole || new Set();
+  for (const x of TRACCE_G) if (V.has(x)) g.add(x);
+  for (let n = 1; n <= 40; n++) {
+    const p = numeroParlato(n).join(" ");
+    if (!p.split(" ").every((x) => V.has(x))) continue;
+    g.add(p);
+    for (const pre of ["sulla traccia", "della traccia"]) if (V.has("traccia")) g.add(`${pre} ${p}`);
+    for (const w of SVEGLIE) for (const v of ["mostra", "muta", "smuta", "solo"]) if (V.has(v) && V.has("traccia")) g.add(`${w} ${v} traccia ${p}`);
+  }
+  for (const f of fr) { g.add(f); for (const w of SVEGLIE) for (const v of VERBI_G.slice(0, 2)) g.add(`${w} ${v} ${f}`); }
+  return { lista: [...g], frasi: fr.size, senza };
+}
+
+// ---------------------------------------------------------------- frase in corso
+// Il comando non parte a metà frase: le parole dopo «Thak» si accumulano e partono quando dici
+// «vai» o quando stai zitto per PAUSA ms (oltre alla pausa con cui Vosk chiude la frase, ~0,5–1 s).
+// «Reset» (o «cancella») butta via la frase in corso quando la barra mostra che ha capito male.
+const PAUSA = 1000; // 1 s (richiesta dell'utente, 20/11; prima 2 s)
+// dopo il solo «Thak» (o «Thak, metti») si aspetta il nome molto di più: ci si può fermare a pensare
+const PAUSA_SVEGLIA = 4000;
+const VAI = new Set(["vai", "via"]);
+const RESET = new Set(["reset", "resetta", "cancella", "annulla", "azzera"]);
+const COMANDI_G = ["vai", "reset", "cancella"];
+const paroleDi = (t) => norm(String(t || "").replace(/\[unk\]/g, " ")).split(" ").filter(Boolean);
+
+function fermaAttesa() {
+  clearTimeout(voce.timer); voce.timer = null;
+  const b = $("voceTimer"); b.style.transition = "none"; b.style.width = "0";
+}
+// la frase in corso ha già qualcosa oltre a sveglia, verbi e parole vuote?
+const haNome = () => { const s = segmenti(voce.coda.join(" ")); return s.length > 0 && s[s.length - 1].length > 0; };
+function armaAttesa() {
+  fermaAttesa();
+  const nome = haNome();
+  const ms = nome ? PAUSA : PAUSA_SVEGLIA;
+  voce.timer = setTimeout(nome ? manda : scaduta, ms);
+  if (!nome) $("voceText").textContent = voce.coda.join(" ") + " … di' il nome";
+  const b = $("voceTimer");
+  b.style.width = "100%"; void b.offsetWidth; // riparte da pieno
+  b.style.transition = `width ${ms}ms linear`; b.style.width = "0";
+}
+// «Thak» senza nome per PAUSA_SVEGLIA: si lascia perdere in silenzio
+function scaduta() {
+  fermaAttesa();
+  voce.coda = [];
+  $("voceBar").classList.remove("hot");
+  $("voceText").textContent = "Nessun nome dopo «Thak»: ripeti quando vuoi";
+}
+function mostraCoda(extra) {
+  const t = [...voce.coda, ...(extra || [])];
+  $("voceBar").classList.toggle("hot", t.some((x) => WAKE.has(x)));
+  $("voceText").textContent = t.join(" ");
+}
+function manda() {
+  fermaAttesa();
+  const testo = voce.coda.join(" ");
+  voce.coda = [];
+  $("voceBar").classList.remove("hot");
+  if (testo) eseguiVoce(testo);
+}
+function azzera() {
+  fermaAttesa();
+  const pendente = voce.coda.length > 0;
+  voce.coda = [];
+  $("voceBar").classList.remove("hot");
+  if (pendente) { beep(false); $("voceText").textContent = "Cancellato · ripeti da «Thak»"; }
+}
+// parole di una frase finita, in ordine: reset e vai agiscono dove cadono; prima di «Thak» niente è per noi
+function accoda(w) {
+  for (const x of w) {
+    if (RESET.has(x)) azzera();
+    else if (VAI.has(x)) { if (haNome()) manda(); }
+    else if (voce.coda.length || WAKE.has(x)) voce.coda.push(x);
+  }
+}
+function suParziale(t) {
+  const w = paroleDi(t);
+  if (!w.length) return;
+  fermaAttesa(); // stai ancora parlando
+  if (voce.saltaFinale) return; // già mandata con «vai»: si aspetta la fine della frase
+  mostraCoda(w);
+  // «vai» in fondo: si manda subito, senza aspettare che Vosk chiuda la frase
+  if (VAI.has(w[w.length - 1]) && !w.some((x) => RESET.has(x))) { voce.saltaFinale = true; accoda(w); }
+}
+function suFinale(t) {
+  let w = paroleDi(t);
+  if (voce.saltaFinale) {
+    voce.saltaFinale = false;
+    let i = -1; w.forEach((x, k) => { if (VAI.has(x)) i = k; });
+    w = i >= 0 ? w.slice(i + 1) : []; // il resto è già partito
+  }
+  accoda(w);
+  if (voce.coda.length) { mostraCoda(); armaAttesa(); }
+}
+
+function nuovoRec() {
+  const g = grammatica();
+  voce.senza = g.senza;
+  const rec = new voce.model.KaldiRecognizer(voce.ctx.sampleRate, JSON.stringify(g.lista));
+  rec.on("partialresult", (m) => suParziale(m.result && m.result.partial));
+  rec.on("result", (m) => suFinale(m.result && m.result.text));
+  return { rec, g };
+}
+// libreria o nomi vocali cambiati: la grammatica si rifà (solo con Vosk: Whisper sul PC non ne ha)
+function voceAggiorna() {
+  if (!voce.on || !voce.model || voce.motore !== "vosk") return;
+  const old = voce.rec;
+  const { rec, g } = nuovoRec();
+  voce.rec = rec;
+  try { old && old.remove(); } catch (_) {}
+  $("voceText").textContent = statoAscolto(g);
+}
+const statoAscolto = (g) => `In ascolto · «vai» manda, «reset» cancella · ${g.frasi} nomi pronunciabili` + (g.senza.length ? ` · ${g.senza.length} senza: tieni premuta la carta per dargli un nome vocale` : "");
+
+function beep(ok) {
+  try {
+    const c = voce.ctx; if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = ok ? 880 : 220; g.gain.value = 0.0001;
+    o.connect(g); g.connect(c.destination);
+    const t = c.currentTime;
+    g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (ok ? 0.18 : 0.35));
+    o.start(t); o.stop(t + 0.4);
+  } catch (_) {}
+}
+
+function voceUi(stato, testo) {
+  const b = $("micBtn");
+  b.setAttribute("aria-pressed", String(stato === "on"));
+  b.classList.toggle("wait", stato === "wait");
+  $("micLabel").textContent = stato === "wait" ? "Carico…" : "Voce";
+  $("voceBar").hidden = stato === "off";
+  if (testo != null) $("voceText").textContent = testo;
+}
+
+// frase della grammatica → carta. Più carte sulla stessa frase: se hanno lo stesso nome (formati
+// diversi) vince il preferito, poi VST3; nomi diversi → ambigua, null
+function esatta(testo, parziale) {
+  const w = norm(testo).split(" ").filter(Boolean);
+  const i = w.findIndex((x) => WAKE.has(x));
+  if (i < 0) return null;
+  let rest = w.slice(i + 1);
+  while (rest.length && VERBI.has(rest[0])) rest.shift();
+  const frase = rest.join(" ");
+  if (parziale && voce.inizi && voce.inizi.has(frase)) return null; // può ancora diventare un nome più lungo
+  const hits = voce.mappa && voce.mappa.get(frase);
+  if (!hits || !hits.length) return null;
+  if (new Set(hits.map((h) => compact(h.nome))).size > 1) return null;
+  const best = [...hits].sort((a, b) => (b.pref ? 1 : 0) - (a.pref ? 1 : 0) || (a.fmt < 0 ? 99 : a.fmt) - (b.fmt < 0 ? 99 : b.fmt))[0];
+  return { ...best, s: 1, sicuro: true };
+}
+
+// frase intera (dopo «vai» o la pausa). Per ogni «Thak»: verbo, nome, traccia e ordinale (`analizza`).
+// «metti» senza traccia prova prima la frase esatta della grammatica, poi il confronto approssimato.
+async function eseguiVoce(testo) {
+  const grezzi = segmentiGrezzi(testo);
+  if (!grezzi.length) return; // frase senza "Thak": non era per noi
+  for (const seg of grezzi) {
+    const m = analizzaMix(seg);
+    if (m) { try { await voceMix(m, testo); } catch (e) { beep(false); toast(e.message, true); } continue; }
+    const c = analizza(seg);
+    try {
+      if (c.verbo === "mostra" || (c.verbo === "apri" && !c.nome.length)) await voceMostra(c, testo);
+      else if (c.verbo === "apri") await voceApri(c, testo);
+      else await voceMetti(c, testo, grezzi.length === 1);
+    } catch (e) { beep(false); toast(e.message, true); }
+  }
+}
+function incerto(testo, msg) { beep(false); toast(msg, true); $("voceText").textContent = testo; }
+// plugin o tono della libreria da un elenco di parole
+function trovaInLibreria(nome, testo) {
+  if (!nome.length) { $("voceText").textContent = "Ti ascolto: di' il nome dopo «Thak, metti…»"; return null; }
+  const hit = cercaSegmento(nome);
+  if (!hit) { incerto(`Non trovato: ${testo}`, `Non trovo «${nome.join(" ")}»`); return null; }
+  if (!hit.sicuro) { incerto(`Incerto: ${testo}`, `Non sono sicuro: ${hit.nome}? Ripeti con il nome intero`); return null; }
+  return hit;
+}
+// progetto fresco (senza revisione): la voce agisce su ciò che c'è adesso in REAPER
+async function progetto() { const r = await api("/api/project"); proj = r.data; return proj; }
+function trovaTraccia(p, ref) {
+  if (!ref) return p.tracks.find((t) => t.selected && t.n > 0) || p.tracks.find((t) => t.selected) || null;
+  if (ref.n != null) return p.tracks.find((t) => t.n === ref.n) || null;
+  const q = ref.nome.join("");
+  let best = null;
+  for (const t of p.tracks) { const s = scoreOf(q, [compact(nomeTraccia(t))]); if (!best || s > best.s) best = { t, s }; }
+  return best && best.s >= 0.7 ? best.t : null;
+}
+const dettoTraccia = (ref) => (ref.n != null ? `la traccia ${ref.n}` : `la traccia «${ref.nome.join(" ")}»`);
+// effetto di una traccia da un elenco di parole; con più effetti uguali `ord` sceglie (1 = il primo).
+// Qui non c'è la concorrenza della libreria intera: uno spezzone della frase vale in proporzione
+// alle parole che copre, così «pro» da solo non apre Insight Pro quando hai detto «pro ds».
+function trovaFx(t, nome, ord) {
+  const cand = t.fx.map((f) => ({ f, forms: [compact(shortFx(f.name)), compact(f.name)], s: 0 }));
+  for (let len = nome.length; len >= 1; len--) {
+    for (let i = 0; i + len <= nome.length; i++) {
+      const q = nome.slice(i, i + len).join("");
+      if (q.length < 3 && len < nome.length) continue;
+      const peso = len / nome.length;
+      for (const c of cand) c.s = Math.max(c.s, scoreOf(q, c.forms) * peso);
+    }
+  }
+  const top = cand.reduce((m, c) => (c.s > m ? c.s : m), 0);
+  if (top < 0.6) return null;
+  const chiave = compact(shortFx(cand.find((c) => c.s === top).f.name));
+  const uguali = cand.filter((c) => compact(shortFx(c.f.name)) === chiave);
+  const pos = ord === -1 ? uguali.length - 1 : Math.max(0, (ord || 1) - 1);
+  if (pos >= uguali.length) return { manca: uguali.length, nome: shortFx(uguali[0].f.name), s: top };
+  return { f: uguali[pos].f, copie: uguali.length, s: top };
+}
+const DETTO_MIX = { mute: "Muto", unmute: "Tolto il muto", solo: "Solo", unsolo: "Tolto il solo", unmute_all: "Tolti tutti i muto", unsolo_all: "Tolti tutti i solo" };
+async function voceMix(m, testo) {
+  if (!m.traccia && m.action.endsWith("_all")) {
+    await mixTutte(m.action);
+    beep(true); $("voceText").textContent = DETTO_MIX[m.action];
+    return;
+  }
+  const p = await progetto();
+  const t = trovaTraccia(p, m.traccia);
+  if (!t) { incerto(testo || "", m.traccia ? `Non trovo ${dettoTraccia(m.traccia)}` : "Nessuna traccia selezionata: di' «Thak, muta la traccia 2»"); return; }
+  await mixTraccia(t, m.action);
+  beep(true); $("voceText").textContent = `${DETTO_MIX[m.action]}: ${etichetta(t)}`;
+}
+async function voceMostra(c, testo) {
+  const p = await progetto();
+  const t = trovaTraccia(p, c.traccia);
+  if (!t) { incerto(testo || "", c.traccia ? `Non trovo ${dettoTraccia(c.traccia)}` : "Nessuna traccia selezionata: di' «Thak, mostra la traccia 2»"); return; }
+  beep(true);
+  if (await mostraCatena(t)) $("voceText").textContent = `Effetti di ${etichetta(t)}`;
+}
+async function voceApri(c, testo) {
+  const p = await progetto();
+  let t = trovaTraccia(p, c.traccia);
+  if (c.traccia && !t) { incerto(testo, `Non trovo ${dettoTraccia(c.traccia)}`); return; }
+  let hit = t && trovaFx(t, c.nome, c.ord);
+  // senza traccia detta: se non è sulla selezionata, la traccia del progetto dove somiglia di più
+  // (a parità, la prima)
+  if (!c.traccia && (!hit || hit.manca)) {
+    for (const x of p.tracks) {
+      const h = trovaFx(x, c.nome, c.ord);
+      if (h && !h.manca && (!hit || hit.manca || h.s > hit.s + 0.001)) { t = x; hit = h; }
+    }
+  }
+  if (hit && hit.manca) { incerto(testo, `Su ${etichetta(t)} c'è solo ${hit.manca === 1 ? "un" : hit.manca} ${hit.nome}`); return; }
+  if (!hit) {
+    // non c'è nel progetto: «apri» come prima, lo aggiunge (sulla traccia detta o sulla selezionata)
+    const lh = trovaInLibreria(c.nome, testo);
+    if (lh) await carica(lh, t);
+    return;
+  }
+  beep(true);
+  await api("/api/fx", { track_guid: t.guid, fx_guid: hit.f.guid, action: "open" });
+  toast(`${shortFx(hit.f.name)}${hit.copie > 1 ? ` (${c.ord === -1 ? "ultimo" : (c.ord || 1) + "°"} di ${hit.copie})` : ""} aperto · ${etichetta(t)}`);
+  $("voceText").textContent = `Aperto ${shortFx(hit.f.name)}`;
+  rileggi();
+}
+async function voceMetti(c, testo, unico) {
+  if (!c.traccia) {
+    const ex = unico && esatta(testo);
+    const hit = ex || trovaInLibreria(c.nome, testo);
+    if (hit) await carica(hit, null);
+    return;
+  }
+  const hit = trovaInLibreria(c.nome, testo);
+  if (!hit) return;
+  const t = trovaTraccia(await progetto(), c.traccia);
+  if (!t) { incerto(testo, `Non trovo ${dettoTraccia(c.traccia)}`); return; }
+  await carica(hit, t);
+}
+
+async function carica(hit, traccia) {
+  const k = hit.tipo + hit.id + (traccia ? traccia.guid : ""), now = Date.now();
+  if (voce.last.k === k && now - voce.last.t < 4000) return; // già caricato dal parziale o frase ripresa
+  voce.last = { k, t: now };
+  beep(true);
+  $("voceText").textContent = `Metto ${hit.nome}${traccia ? " su " + etichetta(traccia) : ""}…`;
+  const t0 = performance.now();
+  try {
+    const r = await api("/api/load", { tipo: hit.tipo, id: hit.id, track_guid: traccia ? traccia.guid : undefined });
+    const d = r.data || {};
+    toast(`${hit.nome} → ${d.track_created ? "traccia nuova" : "traccia"} ${d.track_name || ""} · ${Math.round(performance.now() - t0)} ms`);
+    $("voceText").textContent = `Messo ${hit.nome}`;
+  } catch (e) { beep(false); toast(e.message, true); }
+}
+
+function caricaScript(src) {
+  return new Promise((ok, ko) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => ko(new Error("motore vocale non scaricato")); document.head.appendChild(el); });
+}
+
+async function tieniSveglio() {
+  try { if (voce.on && "wakeLock" in navigator && !document.hidden) voce.lock = await navigator.wakeLock.request("screen"); } catch (_) {}
+}
+
+// ---------------------------------------------------------------- riconoscimento sul PC (Whisper)
+// Se il PC ha i modelli (GET /api/voce → {pc}), il telefono non riconosce nulla: manda l'audio del
+// microfono (16 kHz, 16 bit, mono) sul WebSocket /voce/ws e riceve il testo, che passa per
+// suParziale / suFinale come quello di Vosk.
+// 48 kHz → 16 kHz: media dei campioni di ogni intervallo (un filtro a scatola contro l'aliasing)
+function a16k(inp, st) {
+  const out = new Int16Array(Math.ceil(inp.length / st.r) + 1);
+  let k = 0;
+  for (let i = 0; i < inp.length; i++) {
+    st.acc += inp[i]; st.n++; st.pos += 1;
+    if (st.pos >= st.r) { st.pos -= st.r; const v = Math.max(-1, Math.min(1, st.acc / st.n)); out[k++] = Math.round(v * 32767); st.acc = 0; st.n = 0; }
+  }
+  return out.subarray(0, k);
+}
+function collegaPc() {
+  return new Promise((ok, ko) => {
+    const ws = new WebSocket(`wss://${location.host}/voce/ws?t=${encodeURIComponent(token)}`);
+    ws.binaryType = "arraybuffer";
+    let pronto = false;
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+      if (m.tipo === "pronto") { pronto = true; ok(ws); }
+      else if (m.tipo === "parziale") suParziale(m.testo);
+      else if (m.tipo === "finale") suFinale(m.testo);
+      else if (m.tipo === "errore") { if (!pronto) ko(new Error(m.errore)); else toast("Voce: " + m.errore, true); }
+    };
+    ws.onerror = () => { if (!pronto) ko(new Error("collegamento vocale con il PC non riuscito")); };
+    ws.onclose = () => {
+      if (!pronto) { ko(new Error("il PC ha chiuso il collegamento vocale")); return; }
+      if (voce.ws !== ws) return;
+      voce.ws = null;
+      if (!voce.on) return;
+      // il PC si è riavviato o la Wi‑Fi ha perso un colpo: si riprova finché la voce è accesa
+      $("voceText").textContent = "Collegamento con il PC perso: riprovo…";
+      setTimeout(async function riprova() {
+        if (!voce.on || voce.ws) return;
+        try { voce.ws = await collegaPc(); $("voceText").textContent = statoPc(); } catch (_) { setTimeout(riprova, 3000); }
+      }, 1500);
+    };
+  });
+}
+const statoPc = () => "In ascolto sul PC · «vai» manda, «reset» cancella";
+async function avviaPc() {
+  voceUi("wait", "Accendo il riconoscimento sul PC…");
+  voce.ws = await collegaPc();
+  const src = voce.ctx.createMediaStreamSource(voce.stream);
+  const node = voce.ctx.createScriptProcessor(4096, 1, 1);
+  const st = { r: voce.ctx.sampleRate / 16000, acc: 0, n: 0, pos: 0 };
+  node.onaudioprocess = (e) => {
+    const ws = voce.ws;
+    if (!ws || ws.readyState !== 1 || ws.bufferedAmount > 256 * 1024) return; // rete lenta: meglio perdere audio che accumulare ritardo
+    ws.send(a16k(e.inputBuffer.getChannelData(0), st));
+  };
+  src.connect(node); node.connect(voce.ctx.destination);
+  voce.node = node; voce.motore = "pc";
+}
+
+async function avviaVosk() {
+  voceUi("wait", "Carico il riconoscimento vocale (la prima volta ~50 MB)…");
+  if (!window.Vosk) await caricaScript("/voce/vosk.js");
+  if (!voce.parole) {
+    const r = await fetch("/voce/parole.txt");
+    if (!r.ok) throw new Error("vocabolario del modello assente");
+    voce.parole = new Set((await r.text()).split("\n"));
+  }
+  if (!voce.model) voce.model = await Vosk.createModel(location.origin + "/voce/modello.tar.gz");
+  const { rec, g } = nuovoRec();
+  const src = voce.ctx.createMediaStreamSource(voce.stream);
+  const node = voce.ctx.createScriptProcessor(4096, 1, 1);
+  node.onaudioprocess = (e) => { try { voce.rec && voce.rec.acceptWaveform(e.inputBuffer); } catch (_) {} };
+  src.connect(node); node.connect(voce.ctx.destination);
+  voce.rec = rec; voce.node = node; voce.motore = "vosk";
+  return statoAscolto(g);
+}
+
+async function voceStart() {
+  if (!window.isSecureContext) {
+    const u = `https://${location.hostname}:${Number(location.port || 80) + 1}/`;
+    toast(`La voce funziona solo dall'indirizzo sicuro: ${u} (abbina di nuovo lì)`, true);
+    $("voceBar").hidden = false; $("voceText").innerHTML = `Apri <a style="color:var(--signal)" href="${u}">${u}</a>`;
+    return;
+  }
+  voceUi("wait", "Accendo il microfono…");
+  try {
+    // il microfono prima di tutto: il permesso va chiesto mentre il tocco è ancora "fresco"
+    voce.stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    voce.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // prima il PC (Whisper, più preciso e robusto al rumore); se non c'è o non risponde, Vosk nel telefono
+    let pc = false;
+    try { pc = !!(await api("/api/voce")).pc; } catch (_) {}
+    let stato;
+    if (pc) {
+      try { await avviaPc(); stato = statoPc(); }
+      catch (e) { toast(`Voce sul PC non disponibile (${e.message}): uso quella del telefono`, true); try { voce.ws && voce.ws.close(); } catch (_) {} voce.ws = null; }
+    }
+    if (!stato) stato = await avviaVosk();
+    voce.on = true;
+    try { localStorage.setItem(VKEY, "1"); } catch (_) {}
+    await tieniSveglio();
+    voceUi("on", stato);
+  } catch (e) {
+    voceStop();
+    toast(e.name === "NotAllowedError" ? "Microfono negato: consentilo nelle impostazioni del sito" : "Voce: " + e.message, true);
+  }
+}
+
+function voceStop(ricorda) {
+  voce.on = false;
+  fermaAttesa(); voce.coda = []; voce.saltaFinale = false;
+  try { voce.node && voce.node.disconnect(); } catch (_) {}
+  try { voce.ws && voce.ws.close(); } catch (_) {}
+  try { voce.rec && voce.rec.remove(); } catch (_) {}
+  try { voce.stream && voce.stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+  try { voce.ctx && voce.ctx.close(); } catch (_) {}
+  try { voce.lock && voce.lock.release(); } catch (_) {}
+  Object.assign(voce, { rec: null, node: null, stream: null, ctx: null, lock: null, ws: null, motore: null });
+  if (ricorda) { try { localStorage.removeItem(VKEY); } catch (_) {} }
+  voceUi("off");
+}
+
+$("micBtn").onclick = () => (voce.on ? voceStop(true) : voceStart());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  tieniSveglio();
+  if (voce.ctx && voce.ctx.state === "suspended") voce.ctx.resume().catch(() => {});
+});
+// riattivazione dopo un ricaricamento: il primo tocco qualsiasi riaccende l'ascolto
+function voceRiprendi() {
+  let v = null; try { v = localStorage.getItem(VKEY); } catch (_) {}
+  if (v !== "1" || !window.isSecureContext || voce.on) return;
+  $("voceBar").hidden = false; $("voceText").textContent = "Tocca lo schermo per riattivare la voce";
+  document.addEventListener("pointerdown", () => { if (!voce.on) voceStart(); }, { once: true });
+}
+
+// barra della voce subito sotto l'intestazione (che cambia altezza con lo stato e la tacca dello schermo)
+const misuraHdr = () => document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
+addEventListener("resize", misuraHdr); new ResizeObserver(misuraHdr).observe(document.querySelector("header")); misuraHdr();
+
+// ================================================================ app sul telefono (PWA)
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let fidato = null, installEvt = null;
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  // con un certificato non fidato il browser rifiuta il service worker: è il modo di saperlo
+  navigator.serviceWorker.register("/sw.js").then(() => { fidato = true; instUi(); }).catch(() => { fidato = false; instUi(); });
+} else { fidato = false; }
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; instUi(); });
+addEventListener("appinstalled", () => { installEvt = null; $("inst").hidden = true; toast("Thak è sulla schermata Home"); instUi(); });
+
+function sistema(os) {
+  document.querySelectorAll("[data-for]").forEach((el) => (el.hidden = el.dataset.for !== os));
+  document.querySelectorAll("[data-os]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.os === os)));
+}
+function instUi() {
+  $("instBtn").hidden = standalone();
+  $("menuBtn").hidden = $("app").hidden;
+  $("stepCert").classList.toggle("ok", fidato === true);
+  $("certOk").hidden = fidato !== true;
+  $("certHow").hidden = fidato === true;
+  $("certTitle").textContent = fidato === true ? "1 · Collegamento fidato ✓" : "1 · Rendi fidato il collegamento";
+  $("instPrompt").hidden = !installEvt;
+  $("instHost").textContent = location.host;
+}
+$("instBtn").onclick = () => { $("menu").hidden = true; sistema(/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) && "ontouchend" in document ? "ios" : "android"); instUi(); $("inst").hidden = false; };
+$("instClose").onclick = () => ($("inst").hidden = true);
+$("cmdBtn").onclick = () => { $("menu").hidden = true; $("cmd").hidden = false; };
+$("cmdClose").onclick = () => ($("cmd").hidden = true);
+document.querySelector(".inst-os").addEventListener("click", (e) => { const b = e.target.closest("[data-os]"); if (b) sistema(b.dataset.os); });
+$("instDo").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; instUi(); };
+
+const _start = start;
+start = async function () { await _start(); $("micBtn").hidden = false; instUi(); voceRiprendi(); };
+
+if (token) start(); else showPair();
+</script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+// Thak UI — pezzi comuni delle finestre dei JSFX di Thak (stile della skin Thak: targhette in
+// rilievo con il taglio, niente sfumature, Big Shoulders). Uso: "import thak_ui.jsfx-inc" e, in
+// @gfx, tu_inizio() ... tu_fine().
+//
+// Coordinate logiche: tutti i tu_* prendono misure in punti e le moltiplicano per tu_s (2 sugli
+// schermi HiDPI, per la scala della finestra se il plugin dà tu_dw e tu_dh, la sua misura di progetto).
+// tu_W e tu_H sono la finestra in punti.
+//
+// Controlli legati a uno slider (indice da 1, come sliderN): si trascinano in verticale (Maiusc
+// per la regolazione fine), si girano con la rotella, il doppio clic torna al valore predefinito.
+// Ogni cambio passa a REAPER (slider_automate: annulla, automazione, rack dell'app) e alza tu_cambio,
+// così il JSFX ricalcola quello che in @slider dipende dai cursori.
+//
+// In EEL i nomi non distinguono maiuscole: qui tutto comincia con "tu_".
+
+@init
+gfx_ext_retina = 1;
+
+// colori (THAK-LIBRARY_design.md §2, come thak_skin_ui.lua)
+// Rossi spenti (iterazione 24): il cremisi pieno resta per le spie accese, le facce e le corse
+// sono sangue scuro; il testo è osso su fondi scuri, più grande.
+TU_VOID = 0x0A0708; TU_HULL = 0x151012; TU_PLATE = 0x2A2124; TU_PLATEHI = 0x3A2F32;
+TU_LINE = 0x2E2427; TU_LINEHI = 0x4A3B3F; TU_BONE = 0xF6F0EA; TU_ASH = 0xE2D6CD; TU_DUST = 0xC2B1A8;
+TU_SIGNAL = 0xA51E2E; TU_SIGNALHI = 0xE03A4C; TU_BLOOD = 0x5E1019; TU_BRASS = 0xC9A45C;
+TU_FIELD = 0x0E0A0B; TU_WARN = 0xE9C046; TU_FAULT = 0xE07A22;
+TU_RED = 0x8A1626; TU_CHASSIS = 0x0C0A0B;   // faccia dei tasti accesi (era il cremisi pieno della skin)
+
+tu_gn = 0; tu_g = -1; tu_gclic = 0;   // tutorial: passi (dal plugin), passo attuale (-1 spento)
+tu_s = 0; tu_era = 0; tu_attivo = 0; tu_ultimo = 0; tu_tclic = 0; tu_conferma = 0; tu_tconferma = 0;
+
+function tu_rgb(c a) ( gfx_set(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255, a); );
+function tu_c(c) ( tu_rgb(c, 1); );
+// colore schiarito (t > 0) o scurito (t < 0), a tinta piena
+function tu_tinta(c t) local(r g b) (
+  r = (c >> 16) & 255; g = (c >> 8) & 255; b = c & 255;
+  t >= 0 ? (r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t) : (r *= 1 + t; g *= 1 + t; b *= 1 + t);
+  gfx_set(r / 255, g / 255, b / 255, 1);
+);
+
+// ------------------------------------------------------------------ disegno in punti
+function tu_px(v) ( floor(v * tu_s + 0.5); );
+function tu_rett(x y w h) ( gfx_rect(tu_px(x), tu_px(y), tu_px(x + w) - tu_px(x), tu_px(y + h) - tu_px(y)); );
+function tu_linea(x1 y1 x2 y2) ( gfx_line(tu_px(x1), tu_px(y1), tu_px(x2), tu_px(y2)); );
+// linea orizzontale spessa uno o due pixel secondo la scala
+function tu_riga(x y w) ( gfx_rect(tu_px(x), tu_px(y), tu_px(x + w) - tu_px(x), max(1, floor(tu_s))); );
+function tu_colonna(x y h) ( gfx_rect(tu_px(x), tu_px(y), max(1, floor(tu_s)), tu_px(y + h) - tu_px(y)); );
+
+// rettangolo con il taglio Thak (in alto a sinistra e in basso a destra), pieno o solo il telaio
+function tu_taglio(x y w h c) local(QX QY QW QH QC) (
+  QX = tu_px(x); QY = tu_px(y); QW = tu_px(x + w) - QX; QH = tu_px(y + h) - QY; QC = tu_px(c);
+  gfx_rect(QX + QC, QY, QW - QC, QH - QC);
+  gfx_rect(QX, QY + QC, QW - QC, QH - QC);
+  gfx_triangle(QX, QY + QC, QX + QC, QY, QX + QC, QY + QC);
+  gfx_triangle(QX + QW - QC, QY + QH - 1, QX + QW - 1, QY + QH - QC, QX + QW - QC, QY + QH - QC);
+);
+function tu_telaio(x y w h c) local(QX QY QW QH QC) (
+  QX = tu_px(x); QY = tu_px(y); QW = tu_px(x + w) - QX - 1; QH = tu_px(y + h) - QY - 1; QC = tu_px(c);
+  gfx_line(QX + QC, QY, QX + QW, QY); gfx_line(QX + QW, QY, QX + QW, QY + QH - QC);
+  gfx_line(QX + QW, QY + QH - QC, QX + QW - QC, QY + QH); gfx_line(QX + QW - QC, QY + QH, QX, QY + QH);
+  gfx_line(QX, QY + QH, QX, QY + QC); gfx_line(QX, QY + QC, QX + QC, QY);
+);
+
+// ------------------------------------------------------------------ parti rese (immagini)
+// skin/tools/draw_console.py rende in thak_console/ manopole, cappucci, tasti, LED, viti e metallo
+// a 2x; qui si incollano con gfx_blit. Senza le immagini resta il disegno vettoriale.
+TU_I_MAN = 1; TU_I_CAP = 2; TU_I_VITE = 3; TU_I_MET = 4; TU_I_LED0 = 5; TU_I_LEDR = 6; TU_I_LEDB = 7; TU_I_TASTI = 8;
+// Sfondo e piastre (metallo a trasparenza, il grosso del disegno) si rendono una volta in TU_I_FONDO
+// e a ogni giro si incolla quell'immagine: la finestra va da ~21 a molti più giri al secondo, e un clic
+// breve (il mouse si legge una volta per giro) non si perde. Le piastre di un giro si confrontano con
+// quelle salvate (TU_MP: x, y, w, h); se cambiano (pagina, misure) si disegnano dirette e si rifà lo sfondo.
+TU_I_FONDO = 9; TU_MP = 4000000; tu_fv = 0; tu_np = 0; tu_ip = 0; tu_fw = 0; tu_fh = 0; tu_fs = 0;
+tu_imm = -1;
+function tu_img(slot nome) local(r w h) (
+  sprintf(#tu_p, "thak_console/%s", nome); r = gfx_loadimg(slot, #tu_p);
+  r < 0 ? (sprintf(#tu_p, "Thak/thak_console/%s", nome); r = gfx_loadimg(slot, #tu_p));
+  w = h = 0; gfx_getimgdim(slot, w, h);
+  w > 0;
+);
+function tu_carica() (
+  tu_imm = tu_img(TU_I_MAN, "manopola.png") && tu_img(TU_I_CAP, "cappuccio.png") && tu_img(TU_I_VITE, "vite.png") &&
+           tu_img(TU_I_MET, "metallo.png") && tu_img(TU_I_LED0, "led_spento.png") && tu_img(TU_I_LEDR, "led_rosso.png") &&
+           tu_img(TU_I_LEDB, "led_ottone.png") && tu_img(TU_I_TASTI, "tasti.png");
+);
+// metallo spazzolato nel rettangolo (pixel), 1:1 senza stirare; scuro = velo nero sopra (0..1)
+function tu_metallo(X Y W H scuro) local(tx ty bw bh) (
+  // scuro: il metallo si posa a trasparenza su un fondo quasi nero (niente velo sopra: con un
+  // rettangolo semitrasparente sopra al blit comparivano puntini bianchi)
+  scuro > 0 ? (gfx_set(0.035, 0.028, 0.03, 1); gfx_rect(X, Y, W, H));
+  gfx_a = 1 - scuro; ty = 0;
+  while (ty < H) (
+    bh = min(512, H - ty); tx = 0;
+    while (tx < W) ( bw = min(512, W - tx); gfx_blit(TU_I_MET, 1, 0, (X + tx) % 512, (Y + ty) % 512, min(bw, 512 - (X + tx) % 512), min(bh, 512 - (Y + ty) % 512), X + tx, Y + ty); tx += min(bw, 512 - (X + tx) % 512); );
+    ty += min(bh, 512 - (Y + ty) % 512);
+  );
+  gfx_a = 1;
+);
+function tu_vite(cx cy) ( gfx_a = 1; gfx_blit(TU_I_VITE, 1, 0, 0, 0, 28, 28, tu_px(cx - 7), tu_px(cy - 7), tu_px(14), tu_px(14)); );
+// tasto a 3 fette dalla striscia: riga 0 spento, 1 sopra, 2 premuto, 3 acceso, 4 acceso sopra, 5 ottone, 6 pericolo
+function tu_tasto(x y w h riga) local(QX QY QW QH sl) (
+  QX = tu_px(x); QY = tu_px(y); QW = tu_px(x + w) - QX; QH = tu_px(y + h) - QY;
+  sl = min(floor(24 * QH / 64), floor(QW / 2));
+  gfx_a = 1;
+  gfx_blit(TU_I_TASTI, 1, 0, 0, riga * 64, 24, 64, QX, QY, sl, QH);
+  gfx_blit(TU_I_TASTI, 1, 0, 24, riga * 64, 112, 64, QX + sl, QY, QW - 2 * sl, QH);
+  gfx_blit(TU_I_TASTI, 1, 0, 136, riga * 64, 24, 64, QX + QW - sl, QY, sl, QH);
+);
+
+// Targhetta in rilievo come i pulsanti della skin: ombra netta, faccia in due fasce piene, filo di
+// luce in alto, filo scuro in basso, telaio. stato: 0 riposo, 1 sopra col mouse, 2 premuta.
+function tu_targa(x y w h c faccia telaio stato) local(hi ht riga) (
+  tu_imm > 0 ? (
+    // ombra morbida in due passi, poi il tasto reso (premuto: scende di un punto)
+    stato != 2 ? (tu_rgb(0, 0.45); tu_taglio(x + 1, y + 3, w, h, 6); tu_rgb(0, 0.35); tu_taglio(x, y + 1, w + 1, h + 1, 6));
+    riga = faccia == TU_RED ? (stato == 1 ? 4 : 3) : faccia == TU_BRASS ? 5 : faccia == 0x6A3410 ? 6 : stato == 2 ? 2 : stato == 1 || faccia == 0x3C2A2E ? 1 : 0;
+    tu_tasto(x, y + (stato == 2), w, h, riga);
+  ) : (
+  // ombra netta sotto e a destra (premuta: la targhetta scende e l'ombra sparisce)
+  stato == 2 ? (y += 1) : (tu_rgb(0, 0.9); tu_taglio(x + 1, y + 2, w, h, c));
+  hi = stato == 1 ? 0.08 : 0;
+  ht = floor(h * 0.5);
+  // fascia bassa scura, fascia alta chiara: la luce viene dall'alto, come nei tasti della skin
+  tu_tinta(faccia, stato == 2 ? -0.30 : -0.22 + hi); tu_taglio(x, y, w, h, c);
+  tu_tinta(faccia, stato == 2 ? -0.16 : 0.10 + hi);
+  tu_rett(x + c, y, w - c, ht); tu_rett(x, y + c, w, ht - c);
+  gfx_triangle(tu_px(x), tu_px(y + c), tu_px(x + c), tu_px(y), tu_px(x + c), tu_px(y + c));
+  // filo di luce sullo spigolo alto e filo scuro su quello basso
+  stato != 2 ? (tu_rgb(0xFFFFFF, 0.20); tu_riga(x + c + 1, y + 1, w - c - 2));
+  tu_rgb(0, 0.45); tu_riga(x + 1, y + h - 2, w - c - 2);
+  tu_c(telaio); tu_telaio(x, y, w, h, c);
+  );
+);
+
+// pannello incassato (fondo delle zone di lettura)
+function tu_pannello(x y w h) (
+  // vetro incassato: fondo nero caldo, ombra interna in alto e a sinistra, filo di luce sotto
+  tu_rgb(0xFFFFFF, 0.07); tu_taglio(x, y + 1, w, h, 6);
+  tu_c(TU_FIELD); tu_taglio(x, y, w, h, 6);
+  tu_rgb(0, 0.5); tu_colonna(x + 1, y + 6, h - 7); tu_rgb(0, 0.3); tu_colonna(x + 2, y + 6, h - 8);
+  tu_rgb(0, 0.7); tu_riga(x + 6, y + 1, w - 7); tu_rgb(0, 0.5); tu_riga(x + 6, y + 2, w - 7);
+  tu_c(TU_LINE); tu_telaio(x, y, w, h, 6);
+  tu_rgb(0xFFFFFF, 0.06); tu_riga(x + 1, y + h, w - 6);
+);
+// piastra sollevata (zona di comandi): come la targhetta ma piatta e grande
+function tu_piastra_d(x y w h) local(QX QY QW QH QC) (
+  tu_imm > 0 ? (
+    QX = tu_px(x); QY = tu_px(y); QW = tu_px(x + w) - QX; QH = tu_px(y + h) - QY; QC = tu_px(8);
+    tu_rgb(0, 0.55); tu_taglio(x + 1, y + 3, w, h, 8); tu_rgb(0, 0.35); tu_taglio(x + 2, y + 5, w, h, 8);
+    tu_metallo(QX, QY, QW, QH, 0);
+    // angoli tagliati: torna il fondo della console
+    tu_c(TU_CHASSIS);
+    gfx_triangle(QX, QY, QX + QC, QY, QX, QY + QC); gfx_triangle(QX + QW - 1, QY + QH - 1, QX + QW - 1 - QC, QY + QH - 1, QX + QW - 1, QY + QH - 1 - QC);
+    // smusso: luce in alto e a sinistra, ombra in basso e a destra, telaio nero
+    tu_rgb(0xFFFFFF, 0.16); tu_riga(x + 8, y + 1, w - 9); tu_rgb(0xFFFFFF, 0.07); tu_colonna(x + 1, y + 8, h - 9);
+    tu_rgb(0, 0.55); tu_riga(x + 1, y + h - 2, w - 9); tu_colonna(x + w - 2, y + 1, h - 9);
+    tu_rgb(0, 0.9); tu_telaio(x, y, w, h, 8);
+    w > 80 && h > 60 ? (tu_vite(x + 11, y + h - 11); tu_vite(x + w - 11, y + 11));
+  ) : (
+  tu_rgb(0, 0.8); tu_taglio(x + 1, y + 2, w, h, 8);
+  tu_c(TU_HULL); tu_taglio(x, y, w, h, 8);
+  tu_tinta(TU_HULL, 0.03); tu_rett(x + 8, y, w - 8, 26); tu_rett(x, y + 8, w, 18);
+  gfx_triangle(tu_px(x), tu_px(y + 8), tu_px(x + 8), tu_px(y), tu_px(x + 8), tu_px(y + 8));
+  tu_rgb(0xFFFFFF, 0.10); tu_riga(x + 9, y + 1, w - 10);
+  tu_c(TU_LINE); tu_telaio(x, y, w, h, 8);
+  );
+);
+function tu_piastra(x y w h) local(k) (
+  k = TU_MP + tu_ip * 4;
+  tu_imm > 0 && tu_fv && tu_ip < tu_np && k[0] == x && k[1] == y && k[2] == w && k[3] == h ? 0 : (
+    tu_fv = 0; tu_piastra_d(x, y, w, h);
+  );
+  tu_ip < 400 ? (k[0] = x; k[1] = y; k[2] = w; k[3] = h; tu_ip += 1);
+);
+// fondo della console e testata, senza scritte
+function tu_fondo() (
+  tu_imm > 0 ? (
+    // fondo della console: metallo scuro; testata: metallo più chiaro con una scanalatura sotto
+    tu_metallo(0, 0, gfx_w, gfx_h, 0.62);
+    tu_metallo(0, 0, gfx_w, tu_px(44), 0.1);
+    tu_rgb(0xFFFFFF, 0.12); tu_riga(0, 0, tu_W);
+    tu_rgb(0, 0.85); tu_riga(0, 44, tu_W); tu_rgb(0xFFFFFF, 0.08); tu_riga(0, 45, tu_W);
+    tu_c(TU_SIGNAL); tu_rett(0, 10, 4, 24);
+    tu_vite(tu_W - 14, 22);
+  ) : (
+    tu_c(TU_VOID); gfx_rect(0, 0, gfx_w, gfx_h);
+    tu_c(TU_HULL); tu_rett(0, 0, tu_W, 44);
+    tu_c(TU_SIGNAL); tu_rett(0, 0, 4, 44);
+    tu_c(TU_LINEHI); tu_riga(0, 44, tu_W);
+  );
+);
+
+// ------------------------------------------------------------------ testo
+// 1 titolo (solo lettere maiuscole), 2 etichette (maiuscolo), 3 valori, 4 testo, 5 cifre grandi, 6 nomi
+function tu_font(i face size flags alt asize) (
+  gfx_setfont(i, face, size, flags);
+  gfx_getfont(#tu_f);
+  stricmp(#tu_f, face) != 0 ? gfx_setfont(i, alt, asize, flags);
+);
+function tu_fonts() (
+  tu_font(1, "Big Shoulders Display Thin", tu_px(28), 'b', "Arial Narrow", tu_px(22));
+  // etichette nel Text in grassetto: il Display piccolo prende le cifre da un altro font
+  tu_font(2, "Big Shoulders Text Thin", tu_px(17), 'b', "Arial Narrow", tu_px(14));
+  tu_font(3, "Big Shoulders Text Thin", tu_px(21), 'b', "Arial Narrow", tu_px(16));
+  tu_font(4, "Big Shoulders Text Thin", tu_px(18), 'b', "Arial Narrow", tu_px(15));
+  // cifre grandi nel Text: il Display prende le cifre da un altro font
+  tu_font(5, "Big Shoulders Text Thin", tu_px(54), 'b', "Arial Narrow", tu_px(42));
+  tu_font(6, "Big Shoulders Text Thin", tu_px(22), 'b', "Arial Narrow", tu_px(17));
+  tu_font(7, "Big Shoulders Display Thin", tu_px(21), 'b', "Arial Narrow", tu_px(16));
+  tu_font(8, "Big Shoulders Text Thin", tu_px(34), 'b', "Arial Narrow", tu_px(28));
+);
+// allineamento: 0 a sinistra, 1 al centro, 2 a destra; sempre centrato in verticale nel riquadro
+function tu_scrivi(x y w h testo font colore al) (
+  gfx_setfont(font); tu_c(colore);
+  gfx_x = tu_px(x); gfx_y = tu_px(y);
+  gfx_drawstr(testo, (al == 1 ? 1 : al == 2 ? 2 : 0) | 4, tu_px(x + w), tu_px(y + h));
+);
+function tu_largo(testo font) local(w h) ( gfx_setfont(font); gfx_measurestr(testo, w, h); w / tu_s; );
+
+// voce n (da 0) di un elenco "a|b|c", in #tu_v
+function tu_voce(voci n) local(i l k s0) (
+  strcpy(#tu_v, "");
+  l = strlen(voci); i = 0; k = 0; s0 = 0;
+  while (i <= l && k <= n) (
+    i == l || str_getchar(voci, i) == '|' ? (
+      k == n ? strcpy_substr(#tu_v, voci, s0, i - s0);
+      k += 1; s0 = i + 1;
+    );
+    i += 1;
+  );
+  #tu_v;
+);
+
+// ------------------------------------------------------------------ giro della finestra
+function tu_inizio(nome sotto) local(s f) (
+  s = gfx_ext_retina > 1 ? gfx_ext_retina : 1;
+  // la console si adatta alla finestra (tu_dw × tu_dh punti, dal plugin): più piccola se non ci sta,
+  // più grande (fino a 1,5) se la finestra è larga; a passi di 0,05 per non rifare i font a ogni pixel
+  tu_dw > 0 && tu_dh > 0 ? (
+    f = min(gfx_w / (tu_dw * s), gfx_h / (tu_dh * s));
+    s *= max(0.5, min(1.5, floor(f * 20) / 20));
+  );
+  s != tu_s ? (tu_s = s; tu_fonts());
+  tu_W = gfx_w / tu_s; tu_H = gfx_h / tu_s;
+  tu_mx = mouse_x / tu_s; tu_my = mouse_y / tu_s;
+  tu_giu = mouse_cap & 1;
+  tu_clic = tu_giu && !tu_era;
+  // rilascio: quale controllo era tenuto (per il clic senza trascinare dei campi numerici)
+  tu_rilascio = !tu_giu && tu_era; tu_rid = tu_rilascio ? tu_attivo : 0;
+  tu_era = tu_giu;
+  tu_fine_mod = mouse_cap & 8;
+  tu_doppio = 0;
+  tu_clic ? (tu_doppio = time_precise() - tu_tclic < 0.45; tu_tclic = time_precise());
+  tu_rot = mouse_wheel / 120; mouse_wheel = 0;
+  !tu_giu ? tu_attivo = 0;
+  tu_cambio = 0;
+  tu_sopra_qualcosa = 0;
+  // un campo in scrittura che non si disegna più (pagina cambiata) si chiude
+  !tu_ed_visto ? tu_ed = 0; tu_ed_visto = 0;
+  // fondo e testata: dall'immagine salvata, se c'è ed è della misura giusta
+  tu_imm < 0 ? tu_carica();
+  gfx_w != tu_fw || gfx_h != tu_fh || tu_s != tu_fs ? (tu_fv = 0; tu_fw = gfx_w; tu_fh = gfx_h; tu_fs = tu_s);
+  tu_ip = 0;
+  tu_imm > 0 && tu_fv ? (gfx_a = 1; gfx_blit(TU_I_FONDO, 1, 0, 0, 0, gfx_w, gfx_h, 0, 0, gfx_w, gfx_h)) : tu_fondo();
+  tu_imm > 0 ? tu_scrivi(19, 3, tu_W - 36, 42, nome, 1, 0x000000, 0);
+  tu_scrivi(18, 2, tu_W - 36, 42, nome, 1, TU_BONE, 0);
+  tu_scrivi(18, 2, tu_W - (tu_gn > 0 ? 72 : 60), 42, sotto, 4, TU_ASH, 2);
+);
+// fine del giro: se le piastre sono cambiate, rifà l'immagine dello sfondo (fuori dallo schermo)
+function tu_fine() local(i k) (
+  tu_ip != tu_np ? tu_fv = 0;
+  tu_imm > 0 && !tu_fv ? (
+    tu_np = tu_ip;
+    gfx_setimgdim(TU_I_FONDO, gfx_w, gfx_h);
+    gfx_dest = TU_I_FONDO;
+    tu_fondo();
+    i = 0; loop(tu_np, k = TU_MP + i * 4; tu_piastra_d(k[0], k[1], k[2], k[3]); i += 1);
+    gfx_dest = -1;
+    tu_fv = 1;
+  );
+  0;
+);
+
+function tu_dentro(x y w h) ( tu_mx >= x && tu_mx < x + w && tu_my >= y && tu_my < y + h; );
+function tu_stato(id x y w h) (
+  tu_attivo == id && tu_giu ? 2 : tu_dentro(x, y, w, h) && tu_attivo == 0 ? 1 : 0;
+);
+
+// slider idx: scrive, avvisa REAPER, segna il cambio
+// Sopra il 32 slider_automate non arriva: si alza lo slider 32 ("revisione", nascosto) così REAPER
+// segna il progetto come modificato e lo salva (Thak Show).
+function tu_modificato() ( slider32 += 1; slider_automate(2 ^ 31); );
+// idx da 1000 in su: non uno slider ma un indirizzo della memoria del JSFX (le scene di Thak Show).
+function tu_leggi(idx) ( idx >= 1000 ? idx[0] : slider(idx); );
+function tu_metti(idx v) (
+  idx >= 1000 ? (
+    idx[0] != v ? (idx[0] = v; tu_modificato(); tu_cambio = 1);
+  ) : slider(idx) != v ? (
+    slider(idx) = v;
+    idx <= 32 ? slider_automate(2 ^ (idx - 1)) : tu_modificato();
+    tu_cambio = 1;
+  );
+);
+function tu_quant(v lo hi passo) (
+  v = max(lo, min(hi, v));
+  passo > 0 ? max(lo, min(hi, lo + floor((v - lo) / passo + 0.5) * passo)) : v;
+);
+function tu_norm(v lo hi lg) ( lg ? log(max(v, lo) / lo) / log(hi / lo) : (v - lo) / (hi - lo); );
+function tu_denorm(n lo hi lg) ( n = max(0, min(1, n)); lg ? lo * (hi / lo) ^ n : lo + n * (hi - lo); );
+
+// Trascinamento e rotella per lo slider idx nell'area x,y,w,h. px > 0: px punti per passo (campi
+// numerici); px = 0: tutta la corsa in 200 punti (manopole, fader). Ritorna 1 se è cambiato.
+// Campo in scrittura (clic senza trascinare su un campo numerico): cifre, punto o virgola, meno;
+// Invio o un clic altrove conferma, Esc annulla. #tu_ed è il testo, tu_ed l'id del campo.
+tu_ed = 0;
+function tu_scrittura(id idx lo hi passo) local(c) (
+  tu_ed == id ? (
+    tu_ed_visto = 1;
+    c = gfx_getchar();
+    while (c > 0) (
+      c == 13 ? (match("%f", #tu_ed, tu_mv) ? tu_metti(idx, tu_quant(tu_mv, lo, hi, passo)); tu_ed = 0) :
+      c == 27 ? (tu_ed = 0) :
+      c == 8 ? (strlen(#tu_ed) ? strcpy_substr(#tu_ed, #tu_ed, 0, strlen(#tu_ed) - 1)) :
+      ((c >= '0' && c <= '9') || c == '.' || c == ',' || c == '-') && strlen(#tu_ed) < 9 ? (
+        sprintf(#tu_ec, "%c", c == ',' ? '.' : c); strcat(#tu_ed, #tu_ec);
+      );
+      c = tu_ed == id ? gfx_getchar() : 0;
+    );
+    // un clic fuori dal campo conferma
+    tu_ed == id && tu_clic && !tu_dentro(tu_ex, tu_ey, tu_ew, tu_eh) ? (match("%f", #tu_ed, tu_mv) ? tu_metti(idx, tu_quant(tu_mv, lo, hi, passo)); tu_ed = 0);
+  );
+);
+// testo da mostrare in un campo: quello che si sta scrivendo (con il cursore) o il valore
+function tu_testo_campo(id fmt v) (
+  tu_ed == id ? (strcpy(#tu_t, #tu_ed); (time_precise() * 2 | 0) % 2 ? strcat(#tu_t, "|") : strcat(#tu_t, " ")) : sprintf(#tu_t, fmt, v);
+  #tu_t;
+);
+function tu_valore(id idx lo hi passo def x y w h px lg) local(v nv n d) (
+  v = tu_leggi(idx); nv = v;
+  // campo numerico: un clic senza trascinare apre la scrittura del valore
+  px > 0 && tu_rid == id && abs(tu_my - tu_y0) < 3 && !tu_doppio ? (
+    tu_ed = id; strcpy(#tu_ed, ""); tu_ex = x; tu_ey = y; tu_ew = w; tu_eh = h;
+  );
+  px > 0 ? tu_scrittura(id, idx, lo, hi, passo);
+  tu_dentro(x, y, w, h) ? (
+    tu_sopra_qualcosa = 1;
+    tu_clic ? (
+      tu_doppio && tu_ultimo == id ? (nv = def) : (tu_attivo = id; tu_y0 = tu_my; tu_v0 = v);
+      tu_ultimo = id;
+    );
+    tu_rot != 0 && tu_attivo == 0 ? (
+      px > 0 ? (nv = v + tu_rot * passo * (tu_fine_mod ? 1 : (hi - lo) / passo > 200 ? 10 : 1))
+             : (nv = tu_denorm(tu_norm(v, lo, hi, lg) + tu_rot * (tu_fine_mod ? 0.005 : 0.03), lo, hi, lg));
+    );
+  );
+  tu_attivo == id && tu_giu ? (
+    d = tu_y0 - tu_my;
+    px > 0 ? (nv = tu_v0 + floor(d / (tu_fine_mod ? px * 4 : px)) * passo)
+           : (nv = tu_denorm(tu_norm(tu_v0, lo, hi, lg) + d / (tu_fine_mod ? 1000 : 200), lo, hi, lg));
+  );
+  nv = tu_quant(nv, lo, hi, lg ? 0 : passo);
+  lg ? nv = floor(nv + 0.5);
+  nv != v ? (tu_metti(idx, nv); 1) : 0;
+);
+
+// ------------------------------------------------------------------ controlli
+// etichetta piccola in maiuscolo, centrata su cx
+function tu_etichetta(cx y testo) ( tu_scrivi(cx - 60, y, 120, 16, testo, 2, TU_ASH, 1); );
+
+// titolo di sezione con filo
+function tu_sezione(x y w testo) local(tw) (
+  tw = tu_largo(testo, 2);
+  tu_scrivi(x, y, w, 16, testo, 2, TU_BRASS, 0);
+  tu_c(TU_LINEHI); tu_riga(x + tw + 10, y + 8, w - tw - 10);
+);
+
+// arco spesso: da a0 ad a1 (radianti, 0 in alto, senso orario)
+function tu_arco(cx cy r sp a0 a1) local(k) (
+  k = 0;
+  loop(max(1, floor(sp * tu_s)), gfx_arc(tu_px(cx), tu_px(cy), tu_px(r) + k, a0, a1, 1); k += 1);
+);
+
+// Manopola: etichetta sopra, valore sotto (fmt di sprintf sul valore, oppure le voci "a|b" se fmt
+// comincia con "|": allora il valore è l'indice della voce). Bipolare se l'intervallo passa per 0
+// e il predefinito è 0 (es. guadagno). lg: scala logaritmica (frequenze).
+function tu_manopola(id idx lo hi passo def cx cy etichetta fmt lg) local(r v n a0 a1 a az st k) (
+  r = 19;
+  tu_valore(id, idx, lo, hi, passo, def, cx - 34, cy - r - 22, 68, 2 * r + 46, 0, lg);
+  st = tu_stato(id, cx - 34, cy - r - 22, 68, 2 * r + 46);
+  v = tu_leggi(idx); n = tu_norm(v, lo, hi, lg);
+  a0 = -0.75 * $pi; a1 = 0.75 * $pi; a = a0 + (a1 - a0) * n;
+  az = lo < 0 && hi > 0 && def == 0 ? a0 + (a1 - a0) * tu_norm(0, lo, hi, 0) : a0;
+  tu_etichetta(cx, cy - r - 22, etichetta);
+  // scala incisa: tacche sul fondo, corsa sottile in sangue, valore in cremisi spento
+  k = 0;
+  loop(11, tu_c(TU_LINEHI); gfx_line(tu_px(cx + sin(a0 + (a1 - a0) * k / 10) * (r + 4)), tu_px(cy - cos(a0 + (a1 - a0) * k / 10) * (r + 4)),
+                                       tu_px(cx + sin(a0 + (a1 - a0) * k / 10) * (r + 7)), tu_px(cy - cos(a0 + (a1 - a0) * k / 10) * (r + 7)), 1); k += 1);
+  tu_rgb(0, 0.7); tu_arco(cx, cy, r + 3, 3, a0, a1);
+  tu_c(st ? TU_SIGNALHI : TU_SIGNAL); tu_arco(cx, cy, r + 3, 2, min(az, a), max(az, a));
+  tu_imm > 0 ? (
+    k = floor(n * 64 + 0.5);
+    gfx_a = 1; gfx_blit(TU_I_MAN, 1, 0, 0, k * 104, 104, 104, tu_px(cx - 26), tu_px(cy - 26), tu_px(52), tu_px(52));
+    st == 1 ? (tu_rgb(0xFFFFFF, 0.06); gfx_circle(tu_px(cx), tu_px(cy), tu_px(r - 1), 1, 1));
+  ) : (
+  tu_rgb(0, 0.9); gfx_circle(tu_px(cx + 1), tu_px(cy + 2), tu_px(r - 1), 1, 1);
+  tu_tinta(0x4A4144, -0.25); gfx_circle(tu_px(cx), tu_px(cy), tu_px(r - 1), 1, 1);
+  tu_tinta(0x2A2326, 0); gfx_circle(tu_px(cx), tu_px(cy), tu_px(r - 6), 1, 1);
+  tu_c(TU_BONE); gfx_line(tu_px(cx + sin(a) * (r - 14)), tu_px(cy - cos(a) * (r - 14)), tu_px(cx + sin(a) * (r - 3)), tu_px(cy - cos(a) * (r - 3)), 1);
+  );
+  // valore
+  str_getchar(fmt, 0) == '|' ? (
+    strcpy_substr(#tu_t, fmt, 1); tu_voce(#tu_t, v - lo); strcpy(#tu_t, #tu_v);
+  ) : sprintf(#tu_t, fmt, v);
+  tu_scrivi(cx - 46, cy + r + 5, 92, 18, #tu_t, 3, st ? TU_BONE : TU_ASH, 1);
+);
+
+// Campo numerico: si trascina (un passo ogni 4 punti) o si gira con la rotella.
+function tu_numero(id idx lo hi passo def x y w etichetta fmt) local(st) (
+  tu_valore(id, idx, lo, hi, passo, def, x, y, w, 46, 4, 0);
+  st = tu_stato(id, x, y + 17, w, 28);
+  tu_scrivi(x, y, w, 16, etichetta, 2, TU_ASH, 0);
+  tu_c(TU_FIELD); tu_taglio(x, y + 17, w, 28, 4);
+  tu_rgb(0, 0.7); tu_riga(x + 4, y + 18, w - 5);
+  tu_c(st || tu_ed == id ? TU_SIGNALHI : TU_LINEHI); tu_telaio(x, y + 17, w, 28, 4);
+  tu_scrivi(x, y + 17, w, 28, tu_testo_campo(id, fmt, tu_leggi(idx)), 3, TU_BONE, 1);
+);
+
+// Menu a tendina: la voce scelta su una targhetta; il clic apre il menu di REAPER.
+function tu_scelta(id idx voci x y w etichetta) local(st n k yy) (
+  yy = y;
+  strlen(etichetta) ? (tu_scrivi(x, y, w, 16, etichetta, 2, TU_ASH, 0); yy = y + 17);
+  st = tu_stato(id, x, yy, w, 28);
+  tu_dentro(x, yy, w, 28) ? tu_sopra_qualcosa = 1;
+  tu_targa(x, yy, w, 28, 5, TU_PLATE, st == 1 ? 0x6A585C : 0x060405, st);
+  tu_voce(voci, tu_leggi(idx) | 0);
+  tu_scrivi(x + 10, yy + (st == 2), w - 30, 28, #tu_v, 3, TU_BONE, 0);
+  tu_c(st ? TU_BONE : TU_ASH);
+  gfx_triangle(tu_px(x + w - 18), tu_px(yy + 12), tu_px(x + w - 8), tu_px(yy + 12), tu_px(x + w - 13), tu_px(yy + 18));
+  tu_clic && tu_dentro(x, yy, w, 28) ? (
+    tu_attivo = id;
+    // il menu, con la voce attuale segnata
+    strcpy(#tu_m, ""); n = tu_leggi(idx) | 0; k = 0;
+    while (tu_voce(voci, k); strlen(#tu_v) && k < 64) (
+      k > 0 ? strcat(#tu_m, "|");
+      k == n ? strcat(#tu_m, "!");
+      strcat(#tu_m, #tu_v);
+      k += 1;
+    );
+    gfx_x = tu_px(x); gfx_y = tu_px(yy + 28);
+    k = gfx_showmenu(#tu_m);
+    k > 0 ? tu_metti(idx, k - 1);
+    tu_era = 0; tu_attivo = 0;
+  );
+);
+
+// LED tondo
+function tu_led(cx cy acceso colore) (
+  tu_imm > 0 ? (
+    gfx_a = 1;
+    gfx_blit(acceso ? (colore == TU_BRASS || colore == TU_WARN ? TU_I_LEDB : TU_I_LEDR) : TU_I_LED0, 1, 0, 0, 0, 36, 36, tu_px(cx - 9), tu_px(cy - 9), tu_px(18), tu_px(18));
+  ) : (
+  tu_rgb(0, 0.9); gfx_circle(tu_px(cx), tu_px(cy + 1), tu_px(5), 1, 1);
+  acceso ? (tu_rgb(colore, 0.30); gfx_circle(tu_px(cx), tu_px(cy), tu_px(8), 1, 1));
+  acceso ? tu_c(colore) : tu_c(0x3A1418);
+  gfx_circle(tu_px(cx), tu_px(cy), tu_px(4), 1, 1);
+  acceso ? (tu_rgb(0xFFFFFF, 0.5); gfx_circle(tu_px(cx - 1), tu_px(cy - 1), tu_px(1.5), 1, 1));
+  );
+);
+
+// Pulsante: ritorna 1 al clic. tipo 0 normale, 1 acceso (cremisi), 2 pericolo (fuoco), 3 spento.
+function tu_pulsante(id x y w h testo tipo) local(st faccia telaio) (
+  st = tipo == 3 ? 0 : tu_stato(id, x, y, w, h);
+  tu_dentro(x, y, w, h) && tipo != 3 ? tu_sopra_qualcosa = 1;
+  faccia = tipo == 1 ? TU_RED : tipo == 2 ? 0x6A3410 : TU_PLATE;
+  telaio = st == 1 && tipo != 3 ? 0x6A585C : 0x060405;
+  tu_targa(x, y, w, h, 5, faccia, telaio, st);
+  tu_scrivi(x, y + (st == 2), w, h, testo, h >= 34 ? 7 : 2, tipo == 3 ? TU_LINEHI : TU_BONE, 1);
+  tu_clic && tipo != 3 && tu_dentro(x, y, w, h) ? (tu_attivo = id; 1) : 0;
+);
+
+// Interruttore sì/no sullo slider idx (0/1), con LED.
+function tu_interruttore(id idx x y w testo) local(on st) (
+  on = tu_leggi(idx) >= 0.5;
+  st = tu_stato(id, x, y, w, 30);
+  tu_dentro(x, y, w, 30) ? tu_sopra_qualcosa = 1;
+  tu_targa(x, y, w, 30, 5, on ? TU_RED : TU_PLATE, st == 1 ? 0x6A585C : 0x060405, st);
+  tu_led(x + 15, y + 15 + (st == 2), on, TU_SIGNALHI);
+  tu_scrivi(x + 28, y + (st == 2), w - 32, 30, testo, 2, on || st ? TU_BONE : TU_ASH, 0);
+  tu_clic && tu_dentro(x, y, w, 30) ? (tu_attivo = id; tu_metti(idx, on ? 0 : 1));
+);
+
+// Fader verticale da console: scanalatura incassata con la scala, cappuccio in acciaio della skin (26×38).
+// Il clic porta il valore dove si clicca, poi si trascina; la corsa lascia mezzo cappuccio in cima e in fondo.
+function tu_fader(id idx lo hi passo def x y w h etichetta) local(v n st yv m cx k ty) (
+  m = 18; cx = x + w / 2;
+  st = tu_stato(id, x, y, w, h);
+  tu_dentro(x, y, w, h) ? (
+    tu_sopra_qualcosa = 1;
+    tu_clic ? (tu_doppio && tu_ultimo == id ? tu_metti(idx, def) : (tu_attivo = id); tu_ultimo = id);
+    tu_rot != 0 && tu_attivo == 0 ? tu_metti(idx, tu_quant(tu_leggi(idx) + tu_rot * (tu_fine_mod ? 1 : 8) * passo, lo, hi, passo));
+  );
+  tu_attivo == id && tu_giu && !tu_doppio ? tu_metti(idx, tu_quant(lo + (1 - (tu_my - y - m) / (h - 2 * m)) * (hi - lo), lo, hi, passo));
+  v = tu_leggi(idx); n = (v - lo) / (hi - lo);
+  yv = y + m + (h - 2 * m) * (1 - n);
+  // scala incisa ai due lati
+  k = 0;
+  loop(11,
+    ty = y + m + (h - 2 * m) * k / 10;
+    tu_rgb(0, 0.8); tu_riga(cx - 13, ty, k % 5 ? 5 : 8); tu_riga(cx + (k % 5 ? 8 : 5), ty, k % 5 ? 5 : 8);
+    tu_rgb(0xFFFFFF, k % 5 ? 0.10 : 0.22); tu_riga(cx - 13, ty + 0.5, k % 5 ? 5 : 8); tu_riga(cx + (k % 5 ? 8 : 5), ty + 0.5, k % 5 ? 5 : 8);
+    k += 1;
+  );
+  // scanalatura
+  tu_rgb(0xFFFFFF, 0.10); tu_rett(cx - 3, y + m - 6, 7, h - 2 * m + 13);
+  tu_c(0x000000); tu_rett(cx - 3, y + m - 7, 6, h - 2 * m + 13);
+  tu_c(st ? TU_SIGNALHI : TU_SIGNAL); tu_rett(cx - 1, yv, 2, y + h - m - yv);
+  // cappuccio
+  tu_imm > 0 ? (
+    gfx_a = 1; gfx_blit(TU_I_CAP, 1, 0, 0, 0, 76, 112, tu_px(cx - 13), tu_px(yv - 19), tu_px(26), tu_px(38));
+    st == 1 ? (tu_rgb(0xFFFFFF, 0.08); tu_rett(cx - 9, yv - 15, 18, 30));
+  ) : (
+    tu_targa(cx - 10, yv - 14, 20, 28, 3, 0x5A5053, 0x060405, st == 2);
+    tu_c(TU_SIGNAL); tu_riga(cx - 8, yv - 1, 16);
+  );
+  strlen(etichetta) ? tu_scrivi(x - 8, y + h + 2, w + 16, 16, etichetta, 2, TU_ASH, 1);
+);
+
+// misuratore orizzontale a segmenti, v 0..1
+function tu_misura(x y w h v colore) local(n k on) (
+  n = max(4, floor(w / 5)); k = 0;
+  loop(n,
+    on = (k + 0.5) / n <= v;
+    on ? tu_c(colore) : tu_c(TU_LINE);
+    tu_rett(x + k * w / n, y, w / n - 1, h);
+    k += 1;
+  );
+);
+
+// misuratore verticale a LED (v 0..1, dal basso), con la soglia s (0..1) in ottone; segmenti alti in ottone
+function tu_misura_v(x y w h v sg) local(n k on sy) (
+  n = max(8, floor(h / 6)); k = 0;
+  loop(n,
+    on = (k + 0.5) / n <= v;
+    sy = y + h - (k + 1) * h / n;
+    on ? (k >= n * 0.85 ? tu_c(TU_BRASS) : tu_c(TU_SIGNAL)) : tu_c(0x241A1C);
+    tu_rett(x, sy + 1, w, h / n - 1.5);
+    k += 1;
+  );
+  sg > 0 && sg < 1 ? (tu_c(TU_BRASS); tu_rett(x - 4, y + h * (1 - sg) - 1, w + 8, 2));
+);
+
+// pulsante a due tempi per le azioni che cancellano: il primo clic chiede conferma per 3 s
+function tu_pericolo(id x y w h testo) local(r) (
+  r = 0;
+  tu_conferma == id && time_precise() - tu_tconferma > 3 ? tu_conferma = 0;
+  tu_conferma == id ? (
+    tu_pulsante(id, x, y, w, h, "SICURO?", 2) ? (tu_conferma = 0; r = 1);
+  ) : (
+    tu_pulsante(id, x, y, w, h, testo, 0) ? (tu_conferma = id; tu_tconferma = time_precise());
+  );
+  r;
+);
+
+// testo in maiuscolo (solo a-z: il Display di Thak prende le minuscole da un altro font), in #tu_u
+function tu_maiuscolo(testo) local(i ch) (
+  strcpy(#tu_u, testo);
+  i = 0;
+  loop(strlen(#tu_u),
+    ch = str_getchar(#tu_u, i);
+    ch >= 'a' && ch <= 'z' ? str_setchar(#tu_u, i, ch - 32);
+    i += 1;
+  );
+  #tu_u;
+);
+
+// ------------------------------------------------------------------ tutorial (il libro)
+// Il plugin mette in @init tu_gn = numero dei passi. In @gfx, subito dopo tu_inizio(), chiama
+// tu_guida_inizio() (il libro nella testata; durante il tutorial i clic non arrivano ai controlli) e,
+// se tu_g >= 0, descrive il passo tu_g con tu_passo(x, y, w, h, titolo, testo) (w = 0: riquadro al
+// centro, niente zona illuminata), scegliendo la pagina giusta. Prima di tu_fine() chiama
+// tu_guida_disegna(): scurisce il resto, disegna il riquadro e gestisce AVANTI, INDIETRO, ESCI,
+// le frecce, Invio ed Esc. Sta in fondo al file perché usa i controlli (in EEL si definisce prima dell'uso).
+
+// testo a capo nella larghezza w; disegna solo se disegna = 1; ritorna l'altezza in punti
+function tu_a_capo(testo x y w font colore disegna) local(l i s0 sp ch rh yy tw th) (
+  gfx_setfont(font); gfx_measurestr("Ag", tw, th); rh = th / tu_s + 3;
+  l = strlen(testo); i = 0; s0 = 0; sp = -1; yy = y;
+  while (i <= l) (
+    ch = i < l ? str_getchar(testo, i) : 0;
+    ch == ' ' || ch == 10 || i == l ? (
+      strcpy_substr(#tu_ac, testo, s0, i - s0);
+      gfx_measurestr(#tu_ac, tw, th);
+      tw / tu_s > w && sp >= s0 ? (
+        // la riga non ci sta: si va a capo all'ultimo spazio, e si riprova da qui
+        strcpy_substr(#tu_ac, testo, s0, sp - s0);
+        disegna ? tu_scrivi(x, yy, w, rh, #tu_ac, font, colore, 0);
+        yy += rh; s0 = sp + 1; sp = -1;
+      ) : (
+        ch == 10 || i == l ? (
+          disegna ? tu_scrivi(x, yy, w, rh, #tu_ac, font, colore, 0);
+          yy += rh; s0 = i + 1; sp = -1;
+        ) : (sp = i);
+        i += 1;
+      );
+    ) : (i += 1);
+  );
+  yy - y;
+);
+
+// il passo da mostrare: la zona da illuminare e le parole
+function tu_passo(x y w h titolo testo) (
+  tu_gx = x; tu_gy = y; tu_gw = w; tu_gh = h;
+  strcpy(#tu_gt, titolo); strcpy(#tu_gs, testo);
+);
+
+// il libro nella testata, a destra: un clic e parte (o riparte) il tutorial
+function tu_libro() local(x y st c) (
+  x = tu_W - 44; y = 8;
+  st = tu_g >= 0 ? 0 : tu_stato(8999, x, y, 32, 32);
+  tu_dentro(x, y, 32, 32) ? tu_sopra_qualcosa = 1;
+  tu_targa(x, y, 32, 32, 5, tu_g >= 0 ? TU_RED : TU_PLATE, st == 1 ? 0x6A585C : 0x060405, st);
+  c = st || tu_g >= 0 ? TU_BONE : TU_ASH; y += st == 2;
+  // libro aperto: due pagine, il dorso, le righe
+  tu_c(c);
+  tu_linea(x + 16, y + 11, x + 16, y + 24);
+  tu_linea(x + 6, y + 9, x + 16, y + 11); tu_linea(x + 16, y + 11, x + 26, y + 9);
+  tu_linea(x + 6, y + 22, x + 16, y + 24); tu_linea(x + 16, y + 24, x + 26, y + 22);
+  tu_linea(x + 6, y + 9, x + 6, y + 22); tu_linea(x + 26, y + 9, x + 26, y + 22);
+  tu_rgb(c, 0.6);
+  tu_linea(x + 9, y + 14, x + 13, y + 15); tu_linea(x + 9, y + 18, x + 13, y + 19);
+  tu_linea(x + 19, y + 15, x + 23, y + 14); tu_linea(x + 19, y + 19, x + 23, y + 18);
+  tu_clic && tu_g < 0 && tu_dentro(x, y, 32, 32) ? (tu_attivo = 8999; tu_g = 0; tu_clic = 0; tu_guida_avvio = 1);
+);
+
+function tu_guida_inizio() (
+  tu_gn > 0 ? tu_libro();
+  // tutorial in corso: il clic e la rotella sono per il riquadro della guida, non per i controlli sotto
+  tu_g >= 0 ? (
+    tu_gclic = tu_clic; tu_clic = 0; tu_doppio = 0; tu_rot = 0; tu_rilascio = 0; tu_rid = 0;
+    tu_attivo = -1;
+  );
+);
+
+function tu_guida_fuori(x y w h) (
+  gfx_rect(tu_px(x), tu_px(y), tu_px(x + w) - tu_px(x), tu_px(y + h) - tu_px(y));
+);
+
+function tu_guida_disegna() local(gx gy gw gh cw ch th bx by k ultimo top) (
+  tu_g >= tu_gn ? (tu_g = -1) : tu_g >= 0 ? (
+  gx = tu_gx; gy = tu_gy; gw = tu_gw; gh = tu_gh;
+  // scuro attorno alla zona del passo (tutto, se il passo non ne ha una)
+  tu_rgb(0x050304, 0.80);
+  gw > 0 ? (
+    gx -= 6; gy -= 6; gw += 12; gh += 12;
+    tu_guida_fuori(0, 0, tu_W, gy);
+    tu_guida_fuori(0, gy + gh, tu_W, tu_H - gy - gh);
+    tu_guida_fuori(0, gy, gx, gh);
+    tu_guida_fuori(gx + gw, gy, tu_W - gx - gw, gh);
+    tu_c(TU_SIGNALHI); tu_telaio(gx, gy, gw, gh, 8);
+    tu_rgb(TU_SIGNALHI, 0.45); tu_telaio(gx - 1, gy - 1, gw + 2, gh + 2, 8);
+  ) : tu_guida_fuori(0, 0, tu_W, tu_H);
+  // riquadro: sotto la zona, se no sopra, se no al centro della finestra
+  cw = min(400, tu_W - 40);
+  th = tu_a_capo(#tu_gs, 0, 0, cw - 36, 4, TU_ASH, 0);
+  ch = 52 + th + 58;
+  // nelle finestre piccole: a destra o a sinistra della zona, se no sul lato lontano dalla zona.
+  // Mai sopra la testata (titolo e libro, fino a 48 punti): il riquadro parte da TOP in giù.
+  top = 52;
+  bx = max(10, min(tu_W - cw - 10, gx + gw / 2 - cw / 2));
+  gw <= 0 ? (bx = (tu_W - cw) / 2; by = max(top, (tu_H - ch) / 2)) :
+  gy + gh + 14 + ch <= tu_H - 10 ? (by = gy + gh + 14) :
+  gy - 14 - ch >= top ? (by = gy - 14 - ch) :
+  gx + gw + 14 + cw <= tu_W - 10 ? (bx = gx + gw + 14; by = max(top, min(tu_H - ch - 10, gy + gh / 2 - ch / 2))) :
+  gx - 14 - cw >= 10 ? (bx = gx - 14 - cw; by = max(top, min(tu_H - ch - 10, gy + gh / 2 - ch / 2))) :
+  (by = gy + gh / 2 > tu_H / 2 ? top : tu_H - ch - 10);
+  by = max(top, min(by, tu_H - ch - 10));
+  tu_rgb(0, 0.6); tu_taglio(bx + 4, by + 5, cw, ch, 10);
+  tu_c(0x6A1820); tu_taglio(bx - 1, by - 1, cw + 2, ch + 2, 10);
+  tu_c(TU_HULL); tu_taglio(bx, by, cw, ch, 10);
+  tu_scrivi(bx + 18, by + 10, cw - 100, 32, tu_maiuscolo(#tu_gt), 1, TU_BONE, 0);
+  sprintf(#tu_gc, "%02d / %02d", tu_g + 1, tu_gn);
+  tu_scrivi(bx + cw - 98, by + 10, 80, 32, #tu_gc, 2, TU_DUST, 2);
+  tu_c(TU_LINEHI); tu_riga(bx + 18, by + 44, cw - 36);
+  tu_a_capo(#tu_gs, bx + 18, by + 52, cw - 36, 4, TU_ASH, 1);
+  // pulsanti: qui il clic torna buono
+  tu_clic = tu_gclic; tu_attivo = 0;
+  ultimo = tu_g == tu_gn - 1;
+  k = tu_g;
+  !ultimo ? (tu_pulsante(8996, bx + 18, by + ch - 46, 80, 32, "ESCI", 0) ? (k = -1));
+  tu_g > 0 ? (tu_pulsante(8997, bx + cw - 236, by + ch - 46, 104, 32, "INDIETRO", 0) ? (k = tu_g - 1));
+  tu_pulsante(8998, bx + cw - 124, by + ch - 46, 106, 32, ultimo ? "FINE" : "AVANTI", 1) ? (k = ultimo ? -1 : tu_g + 1);
+  tu_clic = 0;
+  // tastiera: frecce e Invio scorrono, Esc chiude
+  ch = gfx_getchar();
+  while (ch > 0) (
+    ch == 27 ? (k = -1) :
+    ch == 'rght' || ch == 13 || ch == ' ' ? (k = tu_g + 1 >= tu_gn ? -1 : tu_g + 1) :
+    ch == 'left' ? (k = max(0, tu_g - 1));
+    ch = gfx_getchar();
+  );
+  tu_g = k;
+  );
+);
