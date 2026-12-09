@@ -341,6 +341,22 @@ pub fn known_paths(c: &Connection) -> R<HashSet<String>> {
     c.prepare("SELECT rfxchain_path FROM variante")?.query_map([], |r| r.get::<_, String>(0).map(|s| s.to_lowercase()))?.collect()
 }
 
+/// Impostazione: un tono caricato con un clic, un tasto o una forma sostituisce la catena della
+/// traccia (predefinito, scelta dell'utente del 09/12/2026) o si aggiunge in coda. La modalità Live
+/// ha la sua.
+const KEY_MODO: &str = "tono_modo";
+
+pub fn load_mode(c: &Connection) -> &'static str {
+    match crate::index::db::get_setting(c, KEY_MODO).as_deref() {
+        Some("append") => "append",
+        _ => "replace",
+    }
+}
+
+pub fn set_load_mode(c: &Connection, mode: &str) -> R<()> {
+    crate::index::db::set_setting(c, KEY_MODO, if mode == "append" { "append" } else { "replace" })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -400,6 +416,17 @@ BYPASS 0 0
         assert_eq!(scan_fxchains(&d), ["Basso/clean bass.RfxChain", "Thak Library/Basso - pulito.RfxChain"]);
         assert_eq!(name_from_path("Basso/clean bass.RfxChain"), "clean bass");
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn modo_di_caricamento() {
+        let mut c = Connection::open_in_memory().unwrap();
+        crate::index::db::migrate(&mut c).unwrap();
+        assert_eq!(load_mode(&c), "replace", "predefinito: sostituisce");
+        set_load_mode(&c, "append").unwrap();
+        assert_eq!(load_mode(&c), "append");
+        set_load_mode(&c, "boh").unwrap();
+        assert_eq!(load_mode(&c), "replace");
     }
 
     #[test]

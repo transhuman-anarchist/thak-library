@@ -173,9 +173,9 @@ export function ContextMenu() {
     body = (
       <>
         <div className="menu-head mono">{pr.nome}</div>
-        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id); }}>{tr("Carica in coda alla catena")}</button>
+        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id, null, "append"); }}>{tr("Carica in coda alla catena")}</button>
         <button className="menu-item" onClick={() => { close(); loadPreset(pr.id, null, "replace"); }}>{tr("Sostituisci la catena…")}</button>
-        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id, null, "append", false, "take"); }}>
+        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id, null, undefined, false, "take"); }}>
           {tr("Carica sull'item selezionato (take FX)")} <span className="mono dust" style={{ marginLeft: "auto" }}>{tr("Alt+clic")}</span>
         </button>
         {pr.varianti.length > 1 && (
@@ -183,7 +183,7 @@ export function ContextMenu() {
             <div className="menu-sep" />
             <div className="menu-head title">{tr("Varianti")}</div>
             {pr.varianti.map((v, i) => (
-              <button key={v.id} className="menu-item" onClick={(e) => { close(); loadPreset(pr.id, v.id, "append", false, e.altKey ? "take" : "track"); }}>
+              <button key={v.id} className="menu-item" onClick={(e) => { close(); loadPreset(pr.id, v.id, undefined, false, e.altKey ? "take" : "track"); }}>
                 {v.nome} <span className="mono dust" style={{ marginLeft: "auto" }}>{i === 0 ? "DEFAULT · " : ""}{v.fx.length} FX</span>
               </button>
             ))}

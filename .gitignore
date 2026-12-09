@@ -15,3 +15,5 @@ skin/tools/prove/prova.wav
 skin/tools/prove/peaks/
 tools/results/
 .taste-skill/
+# cartella locale della CLI di Netlify (collegamento al progetto)
+.netlify/

@@ -127,7 +127,7 @@ select.field option { background: var(--hull); }
 .side-item.ghost:hover { color: var(--bone); }
 .side-badge { font: 400 12px/1 var(--f-data); padding: 2px 5px; background: var(--warn); color: var(--void); animation: badge-in 240ms var(--ease-out); }
 @keyframes badge-in { from { transform: scale(0.6); opacity: 0; } }
-.side-tools { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.side-tools { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); }
 .side-tool {
   display: grid; justify-items: center; gap: 5px; padding: 9px 2px 8px; border: 0; background: transparent; cursor: pointer;
   font: 400 11px/1 var(--f-text); color: var(--ash);
@@ -360,6 +360,12 @@ select.field option { background: var(--hull); }
 .preset-sub { display: flex; align-items: center; gap: 4px; text-transform: uppercase; }
 .nebula { color: var(--nebula); }
 .tone-btn { color: var(--bone); }
+/* prima carta dei toni: solo un più, grande quanto le altre */
+.card.add-tone .card-in { display: grid; place-items: center; grid-template-rows: 1fr; color: var(--ash);
+  background: repeating-linear-gradient(135deg, var(--plate) 0 10px, var(--hull) 10px 11px); transition: color var(--t-hover); }
+.card.add-tone:hover .card-in, .card.add-tone:focus-visible .card-in { color: var(--bone); }
+.card.add-tone svg { transition: transform 160ms var(--ease-out); }
+.card.add-tone:active svg { transform: scale(0.92); }
 
 .modal.tone { width: 520px; }
 .modal.tone.wide { width: 900px; }
@@ -677,6 +683,9 @@ body {
   background: linear-gradient(180deg, var(--signal) 0%, var(--line-hi) 22%, var(--line) 60%, transparent 100%); }
 .side-head { padding: 16px 16px 14px; gap: 10px; }
 .side-head .steel { padding-bottom: 2px; }
+/* impostazioni in alto a sinistra, in fondo alla testata */
+.side-settings { margin-left: auto; width: 30px; height: 30px; display: grid; place-items: center; color: var(--ash); }
+.side-settings:hover, .side-settings:focus-visible { color: var(--bone); }
 .side-mark { color: var(--signal); filter: drop-shadow(0 0 6px rgb(227 18 45 / 0.35)); }
 .side-sec { margin-top: 18px; }
 .side-sec-head { padding: 0 8px 6px; margin-bottom: 4px;

@@ -32,7 +32,7 @@ function writeRecent(r: string[]) {
   }
 }
 
-/** Modificatori di Invio: Alt = sull'item selezionato (take), Maiusc = sostituisce la catena. */
+/** Modificatori di Invio: Alt = sull'item selezionato (take), Maiusc = tono con la modalità opposta alle impostazioni. */
 interface Mods {
   alt: boolean;
   shift: boolean;
@@ -117,6 +117,8 @@ export function Palette() {
   const entries = useMemo<Entry[]>(() => {
     if (!open) return [];
     const st = () => useStore.getState();
+    // Maiusc carica un tono con la modalità opposta a quella delle impostazioni
+    const other = () => (st().toneMode === "replace" ? "append" : "replace");
     const comboOf = (tipo: string, ref: string) => keymap.find((m) => m.tipo === tipo && m.ref === ref)?.codice;
     const out: Entry[] = appCommands();
     for (const p of lib.plugin) {
@@ -144,11 +146,11 @@ export function Palette() {
         keywords: pr.note,
         fav: pr.preferito,
         combo: comboOf("preset", String(pr.id)),
-        run: (m) => st().loadPreset(pr.id, null, m.shift ? "replace" : "append", false, m.alt ? "take" : "track"),
+        run: (m) => st().loadPreset(pr.id, null, m.shift ? other() : undefined, false, m.alt ? "take" : "track"),
       });
       if (pr.varianti.length > 1) {
         for (const v of pr.varianti) {
-          out.push({ id: `variante:${v.id}`, kind: "variante", label: `${pr.nome} · ${v.nome}`, detail: pr.strumento, run: (m) => st().loadPreset(pr.id, v.id, m.shift ? "replace" : "append", false, m.alt ? "take" : "track") });
+          out.push({ id: `variante:${v.id}`, kind: "variante", label: `${pr.nome} · ${v.nome}`, detail: pr.strumento, run: (m) => st().loadPreset(pr.id, v.id, m.shift ? other() : undefined, false, m.alt ? "take" : "track") });
         }
       }
     }
@@ -230,7 +232,7 @@ export function Palette() {
             ))}
           </div>
           <div className="mono dust palette-foot">
-            {tr("↑↓ SCEGLI · INVIO ESEGUE · ALT+INVIO SULL'ITEM · MAIUSC+INVIO SOSTITUISCE LA CATENA · ESC CHIUDE")}
+            {tr("↑↓ SCEGLI · INVIO ESEGUE · ALT+INVIO SULL'ITEM · MAIUSC+INVIO {m} · ESC CHIUDE", { m: useStore.getState().toneMode === "replace" ? tr("AGGIUNGE IL TONO IN CODA") : tr("SOSTITUISCE LA CATENA") })}
             {actions.length === 0 && ` · ${tr("AZIONI DI REAPER: COLLEGA REAPER")}`}
           </div>
         </div>

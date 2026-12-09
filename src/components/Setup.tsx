@@ -16,6 +16,7 @@ export function SetupDialog() {
   const openNow = useStore((s) => s.setupOpen);
   const lib = useStore((s) => s.lib);
   const lastLoad = useStore((s) => s.lastLoad);
+  const toneMode = useStore((s) => s.toneMode);
   const [info, setInfo] = useState<SetupInfo | null>(null);
   const [step, setStep] = useState(0);
   const [consent, setConsent] = useState(false);
@@ -187,6 +188,15 @@ export function SetupDialog() {
                   <button role="tab" aria-selected={lang() === "en"} onClick={() => setLang("en")}>English</button>
                 </div>
               </div>
+              <div className="setup-sep" />
+              <div className="setup-actions-row">
+                <span>{tr("Un tono caricato")}</span>
+                <div className="seg" role="tablist" aria-label={tr("Un tono caricato")}>
+                  <button role="tab" aria-selected={toneMode === "replace"} onClick={() => useStore.getState().setToneMode("replace")}>{tr("Sostituisce gli effetti")}</button>
+                  <button role="tab" aria-selected={toneMode === "append"} onClick={() => useStore.getState().setToneMode("append")}>{tr("Si aggiunge agli effetti")}</button>
+                </div>
+              </div>
+              <p className="ash">{tr("Vale per clic, tasti, MIDI, forme e telefono; il menu del tasto destro sul tono offre sempre tutte e due. Si annulla con Ctrl+Z in REAPER.")}</p>
               <div className="setup-sep" />
               <p>
                 {tr("Backup automatico settimanale, gli ultimi 4.")}

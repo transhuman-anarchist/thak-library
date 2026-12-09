@@ -59,9 +59,22 @@ describe("preset di tono", () => {
     expect(invoke).toHaveBeenLastCalledWith("tone_load", { preset: 1, variante: null, mode: "replace", target: "track" });
     expect(useStore.getState().dialog).toBeNull();
 
-    await useStore.getState().loadPreset(1, 10);
+    await useStore.getState().loadPreset(1, 10, "append");
     expect(invoke).toHaveBeenLastCalledWith("tone_load", { preset: null, variante: 10, mode: "append", target: "track" });
     expect(useStore.getState().flashPreset?.id).toBe(1);
     expect(useStore.getState().lastLoad?.nome).toBe("Basso pulito (principale)");
+  });
+
+  it("senza modalità scelta vale quella delle impostazioni (predefinita: sostituisce), subito e senza conferma", async () => {
+    useStore.setState({ lib: { plugin: [], tag: [], deck: [], preset: all, varianti: [] }, dialog: null, pendingPreset: [], loading: 0 });
+    expect(useStore.getState().toneMode).toBe("replace");
+    await useStore.getState().loadPreset(2);
+    expect(useStore.getState().dialog).toBeNull();
+    expect(invoke).toHaveBeenLastCalledWith("tone_load", { preset: 2, variante: null, mode: "replace", target: "track" });
+
+    await useStore.getState().setToneMode("append");
+    expect(invoke).toHaveBeenLastCalledWith("tone_mode_set", { mode: "append" });
+    await useStore.getState().loadPreset(2, null, undefined, false, "take");
+    expect(invoke).toHaveBeenLastCalledWith("tone_load", { preset: 2, variante: null, mode: "append", target: "take" });
   });
 });

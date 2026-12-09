@@ -4,7 +4,7 @@ import { captureApi, coverPluginId, imageFileToWebp, type Plugin, type Preset } 
 import { splitCats } from "../lib/filter";
 import { formatCombo } from "../lib/keys";
 import { useStore } from "../store";
-import { InstrumentIcon, StarIcon } from "./icons";
+import { InstrumentIcon, PlusIcon, StarIcon } from "./icons";
 import { tr } from "../lib/i18n";
 
 /** Lapide: compare finché non c'è la GUI catturata del plugin; se la cattura è fallita, il motivo è nel tooltip. */
@@ -128,6 +128,32 @@ export const Card = memo(function Card({ p }: { p: Plugin }) {
 
 export const PRESET_MIME = "application/x-thak-preset";
 
+/** Prima carta dei preset di tono: solo un più, salva un tono nuovo dalla traccia selezionata. */
+export function AddToneCard() {
+  const set = useStore((s) => s.set);
+  const open = () => set({ dialog: { kind: "salva" } });
+  return (
+    <div
+      className="card preset add-tone"
+      tabIndex={0}
+      role="gridcell"
+      title={tr("Salva tono dalla traccia selezionata")}
+      aria-label={tr("Salva tono dalla traccia selezionata")}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      }}
+    >
+      <div className="card-in">
+        <PlusIcon size={44} />
+      </div>
+    </div>
+  );
+}
+
 /**
  * Carta preset di tono (design §5): stessa forma della carta plugin, bordo sinistro di 2 px in
  * `--nebula`, copertina dalla GUI del plugin scelto (lapide finché non ci sono le immagini),
@@ -156,9 +182,9 @@ export const PresetCard = memo(function PresetCard({ pr }: { pr: Preset }) {
         e.dataTransfer.setData(PRESET_MIME, String(pr.id));
         e.dataTransfer.effectAllowed = "copy";
       }}
-      onClick={(e) => loadPreset(pr.id, null, "append", false, e.altKey ? "take" : "track")}
+      onClick={(e) => loadPreset(pr.id, null, undefined, false, e.altKey ? "take" : "track")}
       onKeyDown={(e) => {
-        if (e.key === "Enter") loadPreset(pr.id, null, "append", false, e.altKey ? "take" : "track");
+        if (e.key === "Enter") loadPreset(pr.id, null, undefined, false, e.altKey ? "take" : "track");
       }}
       onContextMenu={(e) => {
         e.preventDefault();

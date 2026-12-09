@@ -160,6 +160,8 @@ export const toneApi = {
   addVariant: (preset: number, nome: string) => invoke<number>("tone_add_variant", { preset, nome }),
   load: (preset: number | null, variante: number | null, mode: LoadMode, target: Target = "track") =>
     invoke<Loaded>("tone_load", { preset, variante, mode, target }),
+  getMode: () => invoke<LoadMode>("tone_mode_get"),
+  setMode: (mode: LoadMode) => invoke<void>("tone_mode_set", { mode }),
   update: (id: number, nome: string, strumento: Strumento, note: string) => invoke<void>("tone_update", { id, nome, strumento, note }),
   setTags: (id: number, tags: number[]) => invoke<void>("tone_set_tags", { id, tags }),
   setFavorite: (id: number, on: boolean) => invoke<void>("tone_set_favorite", { id, on }),

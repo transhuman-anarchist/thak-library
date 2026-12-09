@@ -32,6 +32,13 @@ try {
   // fuori da Tauri (prove nel browser): finestra piena
 }
 document.documentElement.dataset.form = label;
+// Tasto destro: niente menu di serie di WebView2 (Indietro, Aggiorna, Ispeziona…), che con l'app
+// non c'entra. Resta nei campi di testo, per copia e incolla; i menu di Thak (carte, deck, tag)
+// hanno i loro gestori.
+window.addEventListener("contextmenu", (e) => {
+  if ((e.target as HTMLElement | null)?.closest?.("input, textarea, [contenteditable=\"true\"]")) return;
+  e.preventDefault();
+});
 // al posto della casella FX di REAPER: effetti e toni, in una finestra che si chiude come una casella
 if (label === "casella") setupCasella();
 const root = label === "casella" ? <Casella /> : label === "sidecar" ? <Sidecar /> : label === "mini" ? <Mini /> : label === "anello" ? <Ring /> : label === "live" ? <LiveScreen /> : label === "palco" ? <StageWindow /> : <App />;

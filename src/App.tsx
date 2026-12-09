@@ -137,7 +137,7 @@ export default function App() {
         {!other && <Toolbar ref={search} shown={shown.length + presets.length} />}
         {/* nuova chiave a ogni cambio di vista o di ambito: il contenuto entra con una breve transizione */}
         <div className="view" key={other || s.view === "mappatura" ? s.view : `${s.view}:${JSON.stringify(s.scope)}`}>
-          {s.view === "salute" ? <Health /> : s.view === "live" ? <ShowConsole /> : empty ? <Empty /> : s.view === "mappatura" ? <KeyboardView items={shown} presets={presets} /> : s.view === "griglia" || s.scope.kind === "preset" ? <Grid items={shown} presets={presets} /> : <Shelves items={shown} />}
+          {s.view === "salute" ? <Health /> : s.view === "live" ? <ShowConsole /> : empty ? <Empty /> : s.view === "mappatura" ? <KeyboardView items={shown} presets={presets} /> : s.view === "griglia" || s.scope.kind === "preset" ? <Grid items={shown} presets={presets} addTone={s.scope.kind === "preset" && !s.query} /> : <Shelves items={shown} />}
         </div>
       </main>
       <ContextMenu />

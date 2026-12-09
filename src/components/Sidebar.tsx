@@ -191,6 +191,9 @@ export function Sidebar() {
       <div className="side-head">
         <span className="side-mark"><Monogram size={30} /></span>
         <span className="steel">Thak Library</span>
+        <button className="icon-btn side-settings" title={tr("Impostazioni")} aria-label={tr("Impostazioni")} onClick={() => useStore.setState({ setupOpen: true })}>
+          <UiIcon name="impostazioni" size={16} />
+        </button>
       </div>
       <nav className="side-scroll">
         <Item scope={{ kind: "preferiti" }} label={tr("Preferiti")} count={fav} icon={<StarIcon filled size={12} />} />
@@ -255,7 +258,6 @@ export function Sidebar() {
       <div className="side-tools">
         <Tool icon="telecomando" label={tr("Telecomando")} onClick={() => useStore.setState({ remoteOpen: true })} />
         <Tool icon="copertine" label={tr("Copertine")} onClick={() => useStore.setState({ coversOpen: true })} />
-        <Tool icon="impostazioni" label={tr("Impostazioni")} onClick={() => useStore.setState({ setupOpen: true })} />
       </div>
       <button className="side-support" onClick={openSupport} title={tr("Thak Library è gratuita: contributo volontario, della cifra che vuoi")}>
         <UiIcon name="sostieni" size={12} />

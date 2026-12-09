@@ -97,9 +97,9 @@
         <li><strong>Cartella risorse di REAPER.</strong> È quella che contiene <code>reaper.ini</code>. La procedura propone <code>%APPDATA%\REAPER</code>. Se usi una versione portable, in REAPER la trovi con Options › Show REAPER resource path.</li>
         <li><strong>Consenso per l'avvio automatico.</strong> Thak scrive il suo script in <code>Scripts\thak-library\</code> e un blocco segnato in <code>Scripts\__startup.lua</code>, dopo averne fatto una copia. Così lo script parte da solo con REAPER. Se REAPER è già aperto, lo script si ricarica subito.</li>
         <li><strong>Primo collegamento.</strong> Thak prova a caricare ReaEQ sulla traccia selezionata. Lo annulli con <kbd>Ctrl</kbd>+<kbd>Z</kbd> in REAPER.</li>
-        <li><strong>Opzioni.</strong> Avvio con Windows (nella barra di sistema, senza finestra) e backup della libreria.</li>
+        <li><strong>Opzioni.</strong> Avvio con Windows (nella barra di sistema, senza finestra), lingua, cosa fa un preset di tono caricato (sostituisce gli effetti della traccia, oppure si aggiunge) e backup della libreria.</li>
       </ol>
-      <p>La procedura si riapre in qualsiasi momento dall'indicatore <code>REAPER · …</code> in basso a sinistra, da <strong>Impostazioni</strong> o dalla palette <kbd>Ctrl</kbd>+<kbd>K</kbd>.</p>
+      <p>La procedura si riapre in qualsiasi momento dall'indicatore <code>REAPER · …</code> in basso a sinistra, da <strong>Impostazioni</strong> (l'ingranaggio in alto a sinistra, accanto al nome) o dalla palette <kbd>Ctrl</kbd>+<kbd>K</kbd>.</p>
 
       <h3>Cosa tocca Thak, e cosa no</h3>
       <ul>
@@ -162,6 +162,7 @@
           <tr><td><kbd>Alt</kbd>+clic</td><td>Carica sull'item selezionato, come take FX. La stessa voce c'è nel menu della carta.</td></tr>
           <tr><td>Tasto mappato</td><td>Carica il plugin, il preset di tono o esegue l'azione di REAPER assegnata.</td></tr>
           <tr><td>Nota MIDI</td><td>Come un tasto, da un controller.</td></tr>
+          <tr><td>Tasto destro su una carta</td><td>Apre il menu della carta: deck, tag, tasto, copertina, varianti. Fuori dalle carte, dai deck e dai tag il tasto destro non apre niente; nei campi di testo resta il menu per copiare e incollare.</td></tr>
         </tbody>
       </table>
       <p>Ogni caricamento è un solo passo di <kbd>Ctrl</kbd>+<kbd>Z</kbd> in REAPER. In basso a destra un avviso conferma dove è finito il plugin e in quanto tempo.</p>
@@ -209,8 +210,8 @@
       <h2><span class="n">05</span>Preset di tono e modalità live</h2>
       <p>Un preset di tono è una catena di effetti intera, con un nome, uno strumento (basso, chitarra, voce, batteria, bus, master, altro), tag, note e una copertina. Si salva come normale file <code>.RfxChain</code> in <code>FXChains\Thak Library\</code>, quindi REAPER lo vede anche senza Thak.</p>
       <ul>
-        <li><strong>Salvare</strong>: prepara la catena sulla traccia selezionata, poi salvala dalla traccia. Thak chiede nome e strumento.</li>
-        <li><strong>Caricare</strong>: un clic aggiunge la catena in coda. <strong>Sostituisci la catena…</strong> la rimpiazza, dopo una conferma.</li>
+        <li><strong>Salvare</strong>: prepara la catena sulla traccia selezionata, poi premi la prima carta dei preset di tono, quella con il <strong>+</strong> (o il <strong>+</strong> accanto a «Preset di tono» nella barra laterale). Thak chiede nome e strumento.</li>
+        <li><strong>Caricare</strong>: un clic toglie gli effetti della traccia e mette al loro posto quelli del tono. Se preferisci che il tono si aggiunga in coda alla catena, sceglilo in <strong>Impostazioni</strong> › Opzioni › «Un tono caricato»: vale per clic, tasti, MIDI, forme e telefono. Il menu del tasto destro sul tono offre sempre <strong>Carica in coda alla catena</strong> e <strong>Sostituisci la catena…</strong>; nella palette <kbd>Maiusc</kbd>+<kbd>Invio</kbd> fa il contrario dell'impostazione. Tutto si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd> in REAPER.</li>
         <li><strong>Varianti</strong>: più catene sotto lo stesso preset, per esempio «pulito», «spinto», «solo».</li>
         <li><strong>Copertina</strong>: la finestra di uno dei plugin della catena, scelta da te.</li>
         <li><strong>Importare</strong>: le catene già presenti nella cartella <code>FXChains</code> possono diventare preset.</li>

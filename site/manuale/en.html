@@ -97,9 +97,9 @@
         <li><strong>REAPER resource folder.</strong> The one containing <code>reaper.ini</code>. The wizard suggests <code>%APPDATA%\REAPER</code>. For a portable install, find it in REAPER with Options › Show REAPER resource path.</li>
         <li><strong>Permission to start automatically.</strong> Thak writes its script in <code>Scripts\thak-library\</code> and a marked block in <code>Scripts\__startup.lua</code>, after backing it up. The script then starts with REAPER. If REAPER is already open, the script reloads at once.</li>
         <li><strong>First connection.</strong> Thak tries loading ReaEQ on the selected track. Undo it with <kbd>Ctrl</kbd>+<kbd>Z</kbd> in REAPER.</li>
-        <li><strong>Options.</strong> Start with Windows (in the system tray, no window) and library backups.</li>
+        <li><strong>Options.</strong> Start with Windows (in the system tray, no window), language, what a loaded tone preset does (replaces the track's effects, or adds to them) and library backups.</li>
       </ol>
-      <p>You can reopen the wizard at any time from the <code>REAPER · …</code> indicator at the bottom left, from <strong>Settings</strong> or from the <kbd>Ctrl</kbd>+<kbd>K</kbd> palette.</p>
+      <p>You can reopen the wizard at any time from the <code>REAPER · …</code> indicator at the bottom left, from <strong>Settings</strong> (the gear at the top left, next to the name) or from the <kbd>Ctrl</kbd>+<kbd>K</kbd> palette.</p>
 
       <h3>What Thak touches, and what it doesn't</h3>
       <ul>
@@ -162,6 +162,7 @@
           <tr><td><kbd>Alt</kbd>+click</td><td>Loads on the selected item, as take FX. The card menu has the same entry.</td></tr>
           <tr><td>Mapped key</td><td>Loads the plugin or tone preset, or runs the REAPER action, assigned to it.</td></tr>
           <tr><td>MIDI note</td><td>Same as a key, from a controller.</td></tr>
+          <tr><td>Right-click on a card</td><td>Opens the card's menu: decks, tags, key, cover, variants. Outside cards, decks and tags right-click opens nothing; text fields keep the copy and paste menu.</td></tr>
         </tbody>
       </table>
       <p>Every load is one <kbd>Ctrl</kbd>+<kbd>Z</kbd> step in REAPER. A notice at the bottom right confirms where the plugin went and how long it took.</p>
@@ -209,8 +210,8 @@
       <h2><span class="n">05</span>Tone presets and live mode</h2>
       <p>A tone preset is a whole effect chain with a name, an instrument (bass, guitar, vocals, drums, bus, master, other), tags, notes and a cover. It is saved as a standard <code>.RfxChain</code> file in <code>FXChains\Thak Library\</code>, so REAPER sees it even without Thak.</p>
       <ul>
-        <li><strong>Save</strong>: build the chain on the selected track, then save it from the track. Thak asks for a name and an instrument.</li>
-        <li><strong>Load</strong>: a click appends the chain. <strong>Replace the chain…</strong> swaps it, after a confirmation.</li>
+        <li><strong>Save</strong>: build the chain on the selected track, then press the first card among the tone presets, the one with the <strong>+</strong> (or the <strong>+</strong> next to “Tone presets” in the sidebar). Thak asks for a name and an instrument.</li>
+        <li><strong>Load</strong>: a click removes the track's effects and puts the tone's in their place. If you'd rather have the tone added at the end of the chain, choose it in <strong>Settings</strong> › Options › “A loaded tone”: it applies to clicks, keys, MIDI, the small windows and the phone. The tone's right-click menu always offers <strong>Append to chain</strong> and <strong>Replace the chain…</strong>; in the palette <kbd>Shift</kbd>+<kbd>Enter</kbd> does the opposite of the setting. Everything undoes with <kbd>Ctrl</kbd>+<kbd>Z</kbd> in REAPER.</li>
         <li><strong>Variants</strong>: several chains under one preset, for example "clean", "pushed", "solo".</li>
         <li><strong>Cover</strong>: the window of one plugin in the chain, chosen by you.</li>
         <li><strong>Import</strong>: chains already in your <code>FXChains</code> folder can become presets.</li>

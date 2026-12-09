@@ -81,6 +81,8 @@ interface State {
   paletteOpen: boolean;
   /** Procedura guidata aperta (iterazione 12). */
   setupOpen: boolean;
+  /** Un tono caricato senza scegliere la modalità sostituisce la catena o si aggiunge (impostazioni). */
+  toneMode: LoadMode;
 
   refreshStatus: () => Promise<void>;
   reload: () => Promise<void>;
@@ -93,9 +95,13 @@ interface State {
   /** Carica una variante (plugin + preset). */
   loadVariant: (id: number, target?: Target) => Promise<void>;
   loadKeys: () => Promise<void>;
-  /** Carica un preset (prima variante) o una sua variante. `replace` chiede conferma se non `confirmed`. */
+  /**
+   * Carica un preset (prima variante) o una sua variante. Senza `mode` usa la modalità delle
+   * impostazioni, subito; un `replace` scelto apposta (menu) chiede conferma se non `confirmed`.
+   */
   loadPreset: (preset: number, variante?: number | null, mode?: LoadMode, confirmed?: boolean, target?: Target) => Promise<void>;
   togglePresetFavorite: (id: number) => Promise<void>;
+  setToneMode: (mode: LoadMode) => Promise<void>;
   /** Rilegge azioni e scorciatoie da REAPER (se collegato), poi i conflitti. */
   refreshReaper: () => Promise<void>;
   /** Assegna subito se non ci sono conflitti, altrimenti apre la conferma. */
@@ -151,6 +157,7 @@ export const useStore = create<State>((set, get) => ({
   midiAssigning: null,
   paletteOpen: false,
   setupOpen: false,
+  toneMode: "replace",
 
   refreshStatus: async () => {
     try {
@@ -161,8 +168,8 @@ export const useStore = create<State>((set, get) => ({
   },
   reload: async () => {
     try {
-      const lib = await api.load();
-      set({ lib, items: withStress(lib, get().stress), loaded: true, error: null });
+      const [lib, mode] = await Promise.all([api.load(), toneApi.getMode().catch(() => null)]);
+      set({ lib, items: withStress(lib, get().stress), loaded: true, error: null, toneMode: mode === "append" ? "append" : "replace" });
     } catch (e) {
       set({ error: String(e), loaded: true });
     }
@@ -214,8 +221,9 @@ export const useStore = create<State>((set, get) => ({
       set({ loading: get().loading - 1, pending: get().pending.filter((x) => x !== id) });
     }
   },
-  loadPreset: async (preset, variante = null, mode = "append", confirmed = false, target = "track") => {
-    if (mode === "replace" && !confirmed) {
+  loadPreset: async (preset, variante = null, chosen, confirmed = false, target = "track") => {
+    const mode = chosen ?? get().toneMode;
+    if (mode === "replace" && chosen && !confirmed) {
       set({ dialog: { kind: "sostituisci", preset, variante, target } });
       return;
     }
@@ -235,6 +243,14 @@ export const useStore = create<State>((set, get) => ({
       set({ bridgeError: String(e) });
     } finally {
       set({ loading: get().loading - 1, pendingPreset: get().pendingPreset.filter((x) => x !== preset) });
+    }
+  },
+  setToneMode: async (mode) => {
+    set({ toneMode: mode });
+    try {
+      await toneApi.setMode(mode);
+    } catch (e) {
+      set({ error: String(e) });
     }
   },
   togglePresetFavorite: async (id) => {

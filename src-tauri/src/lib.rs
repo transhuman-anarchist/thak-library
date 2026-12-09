@@ -368,6 +368,20 @@ async fn tone_load(
         .map_err(|e| e.to_string())?
 }
 
+/// Modalità dei toni (impostazioni): "replace" (predefinito) o "append".
+#[tauri::command]
+fn tone_mode_get(state: State<AppState>) -> String {
+    tone::load_mode(&state.db.lock().unwrap()).to_string()
+}
+
+#[tauri::command]
+fn tone_mode_set(state: State<AppState>, mode: String) -> Result<(), String> {
+    if mode != "append" && mode != "replace" {
+        return Err(format!("modalità non supportata: {mode}"));
+    }
+    db(&state, |c| tone::set_load_mode(c, &mode))
+}
+
 #[tauri::command]
 fn tone_update(state: State<AppState>, id: i64, nome: String, strumento: String, note: String) -> Result<(), String> {
     check_strumento(&strumento)?;
@@ -532,7 +546,10 @@ fn fire_mapping(app: &tauri::AppHandle, sorgente: &str, codice: &str, origine: &
             (Ok(id), Ok(t)) => {
                 let (p, v) = if m.tipo == "preset" { (Some(id), None) } else { (None, Some(id)) };
                 fxchains(&state)
-                    .and_then(|d| do_load_chain(&state.db, &state.queue, &d, p, v, "append", t))
+                    .and_then(|d| {
+                        let modo = tone::load_mode(&state.db.lock().unwrap());
+                        do_load_chain(&state.db, &state.queue, &d, p, v, modo, t)
+                    })
                     .map(|l| loaded = Some(l))
             }
             (_, Err(e)) => Err(e),
@@ -885,7 +902,7 @@ fn image_clear(state: State<AppState>, plugin: i64) -> Result<(), String> {
 
 // ---------------------------------------------------------------- forme (iterazione 7)
 
-/// Carica una voce di Anello o Mini: plugin (sulla traccia selezionata) o preset (prima variante, in coda).
+/// Carica una voce di Anello o Mini: plugin (sulla traccia selezionata) o preset (prima variante, con la modalità dei toni).
 fn load_voce(state: &AppState, tipo: &str, id: i64) -> Result<Loaded, String> {
     load_voce_on(state, tipo, id, None)
 }
@@ -895,7 +912,10 @@ fn load_voce_on(state: &AppState, tipo: &str, id: i64, track: Option<&str>) -> R
     let target = track.map_or_else(|| "selected".to_string(), |g| format!("track:{g}"));
     match tipo {
         "plugin" => do_load_with(&state.db, &state.queue, id, None, &target),
-        "preset" => fxchains(state).and_then(|d| do_load_chain(&state.db, &state.queue, &d, Some(id), None, "append", &target)),
+        "preset" => fxchains(state).and_then(|d| {
+            let modo = tone::load_mode(&state.db.lock().unwrap());
+            do_load_chain(&state.db, &state.queue, &d, Some(id), None, modo, &target)
+        }),
         _ => Err(format!("tipo sconosciuto: {tipo}")),
     }
 }
@@ -2657,6 +2677,8 @@ pub fn run() {
             tone_save,
             tone_add_variant,
             tone_load,
+            tone_mode_get,
+            tone_mode_set,
             tone_update,
             tone_set_tags,
             tone_set_favorite,
