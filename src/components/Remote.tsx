@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { remoteApi, type RemoteInfo } from "../lib/remote";
 import { useStore } from "../store";
 import { Modal } from "./ToneDialogs";
+import { lang, tr } from "../lib/i18n";
 
-const fmt = (ms: number) => new Date(ms).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const fmt = (ms: number) => new Date(ms).toLocaleString(lang() === "it" ? "it-IT" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 /**
  * Telecomando, versione snella (03/12/2026): solo l'hotspot del PC, che ha l'indirizzo fisso
@@ -81,7 +82,7 @@ function RemoteBody({ onClose }: { onClose: () => void }) {
   const cambiaPorta = async () => {
     const p = Number(port);
     if (!(p >= 1024 && p <= 65534)) {
-      setErr("La porta va da 1024 a 65534 (quella dopo serve all'HTTPS).");
+      setErr(tr("La porta va da 1024 a 65534 (quella dopo serve all'HTTPS)."));
       return;
     }
     setErr(null);
@@ -100,50 +101,49 @@ function RemoteBody({ onClose }: { onClose: () => void }) {
     <Modal title="Telecomando" onClose={onClose}>
       {spento ? (
         <>
-          <p className="ash">Telecomando e hotspot spenti, anche ai prossimi avvii.</p>
+          <p className="ash">{tr("Telecomando e hotspot spenti, anche ai prossimi avvii.")}</p>
           <div className="rm-row">
             <div className="edge">
-              <button className="btn primary" disabled={busy || !info} onClick={() => info && accendi(info)}>Riaccendi</button>
+              <button className="btn primary" disabled={busy || !info} onClick={() => info && accendi(info)}>{tr("Riaccendi")}</button>
             </div>
           </div>
         </>
       ) : !pronto || !info ? (
-        <p className="ash">{busy || !info ? "Accendo il telecomando e l'hotspot del PC…" : "Il telecomando non è acceso."}</p>
+        <p className="ash">{busy || !info ? tr("Accendo il telecomando e l'hotspot del PC…") : tr("Il telecomando non è acceso.")}</p>
       ) : mostraQr ? (
         <>
           <div className="rm-due">
             <div className="rm-passo">
-              <div className="rm-big">1 · Entra nella rete</div>
+              <div className="rm-big">1 · {tr("Entra nella rete")}</div>
               {info.qr_wifi ? <div className="rm-qr" dangerouslySetInnerHTML={{ __html: info.qr_wifi }} /> : null}
-              <p className="dust mono">RETE {info.hotspot.ssid}<br />PASSWORD {info.hotspot.password}</p>
-              <p className="mono">{(info.hotspot.client ?? 0) > 0 ? `${info.hotspot.client} COLLEGATI ✓` : "NESSUNO COLLEGATO"}</p>
+              <p className="dust mono">{tr("RETE")} {info.hotspot.ssid}<br />PASSWORD {info.hotspot.password}</p>
+              <p className="mono">{(info.hotspot.client ?? 0) > 0 ? `${info.hotspot.client} ${tr("COLLEGATI")} ✓` : tr("NESSUNO COLLEGATO")}</p>
             </div>
             <div className="rm-passo">
-              <div className="rm-big">2 · Apri il telecomando</div>
+              <div className="rm-big">2 · {tr("Apri il telecomando")}</div>
               <div className="rm-qr" dangerouslySetInnerHTML={{ __html: info.qr_hotspot ?? "" }} />
-              <p className="dust mono">{info.url_hotspot?.split("#")[0]}<br />CODICE {info.codice}</p>
+              <p className="dust mono">{info.url_hotspot?.split("#")[0]}<br />{tr("CODICE")} {info.codice}</p>
             </div>
           </div>
           <p className="ash">
-            Il secondo QR funziona solo dopo che il telefono è entrato nella rete del primo. Se il browser avvisa che il
-            collegamento non è privato, tocca «Avanzate» e poi «Procedi»: è il certificato del PC.
+            {tr("Il secondo QR funziona solo dopo che il telefono è entrato nella rete del primo. Se il browser avvisa che il collegamento non è privato, tocca «Avanzate» e poi «Procedi»: è il certificato del PC.")}
           </p>
           {abbinati.length > 0 && (
             <div className="rm-row">
-              <button className="chip" onClick={() => setNuovo(false)}>Annulla</button>
+              <button className="chip" onClick={() => setNuovo(false)}>{tr("Annulla")}</button>
             </div>
           )}
         </>
       ) : (
         <>
-          <div className="rm-big">Pronto: apri Thak sul telefono</div>
+          <div className="rm-big">{tr("Pronto: apri Thak sul telefono")}</div>
           <p className="ash">
-            {abbinati.length === 1 ? `Abbinato: ${abbinati[0].nome}.` : `${abbinati.length} telefoni abbinati.`} Il telefono deve essere nella rete{" "}
-            <b>{info.hotspot.ssid}</b> ({info.hotspot.client ?? 0} collegati adesso).
+            {abbinati.length === 1 ? tr("Abbinato: {n}.", { n: abbinati[0].nome }) : tr("{n} telefoni abbinati.", { n: abbinati.length })} {tr("Il telefono deve essere nella rete")}{" "}
+            <b>{info.hotspot.ssid}</b> ({tr("{n} collegati adesso", { n: info.hotspot.client ?? 0 })}).
           </p>
           <div className="rm-row">
             <div className="edge">
-              <button className="btn" onClick={() => { setNuovo(true); }}>Abbina un altro telefono</button>
+              <button className="btn" onClick={() => { setNuovo(true); }}>{tr("Abbina un altro telefono")}</button>
             </div>
           </div>
         </>
@@ -152,35 +152,35 @@ function RemoteBody({ onClose }: { onClose: () => void }) {
       {(err || info?.errore) && <p className="fault-text">{err ?? info?.errore}</p>}
 
       <details className="rm-adv">
-        <summary className="title ash">Avanzate</summary>
+        <summary className="title ash">{tr("Avanzate")}</summary>
         <div className="form-row">
-          <span className="title ash">Porta</span>
+          <span className="title ash">{tr("Porta")}</span>
           <div className="rm-row">
             <div className="edge" style={{ width: 110 }}>
               <input className="field" inputMode="numeric" value={port} onChange={(e) => setPort(e.target.value.replace(/\D/g, ""))} />
             </div>
-            <button className="chip" disabled={!info || String(info.porta) === port} onClick={cambiaPorta}>Applica</button>
-            <span className="dust">Se Windows chiede il permesso del firewall, concedilo anche per le reti pubbliche.</span>
+            <button className="chip" disabled={!info || String(info.porta) === port} onClick={cambiaPorta}>{tr("Applica")}</button>
+            <span className="dust">{tr("Se Windows chiede il permesso del firewall, concedilo anche per le reti pubbliche.")}</span>
           </div>
         </div>
-        <div className="title ash">Dispositivi abbinati</div>
-        {abbinati.length === 0 && <p className="dust">Nessuno.</p>}
+        <div className="title ash">{tr("Dispositivi abbinati")}</div>
+        {abbinati.length === 0 && <p className="dust">{tr("Nessuno.")}</p>}
         {abbinati.map((d) => (
           <div key={d.id} className="kb-line">
             <span style={{ flex: 1 }}>{d.nome}</span>
-            <span className="mono dust">ABBINATO {fmt(d.creato_il)}{d.visto_il ? ` · VISTO ${fmt(d.visto_il)}` : ""}</span>
-            <button className="chip" onClick={() => remoteApi.revoke(d.id).then(load).catch((e) => setErr(String(e)))}>Revoca</button>
+            <span className="mono dust">{tr("ABBINATO")} {fmt(d.creato_il)}{d.visto_il ? ` · ${tr("VISTO")} ${fmt(d.visto_il)}` : ""}</span>
+            <button className="chip" onClick={() => remoteApi.revoke(d.id).then(load).catch((e) => setErr(String(e)))}>{tr("Revoca")}</button>
           </div>
         ))}
         {!spento && (
           <div className="rm-row">
-            <button className="chip" disabled={busy} onClick={spegni}>Spegni telecomando e hotspot</button>
+            <button className="chip" disabled={busy} onClick={spegni}>{tr("Spegni telecomando e hotspot")}</button>
           </div>
         )}
       </details>
 
       <div className="modal-actions">
-        <div className="edge"><button className="btn" onClick={onClose}>Chiudi</button></div>
+        <div className="edge"><button className="btn" onClick={onClose}>{tr("Chiudi")}</button></div>
       </div>
     </Modal>
   );

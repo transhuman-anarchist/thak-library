@@ -57,6 +57,7 @@
       <a href="#carica" data-en="Features">Funzioni</a>
       <a href="#live" data-en="Live">Dal vivo</a>
       <a href="#show">Thak Show</a>
+      <a href="manuale/" class="js-manual" data-en="Manual">Manuale</a>
       <a href="#sostieni" data-en="Support">Sostieni</a>
     </nav>
     <div class="nav-act">
@@ -92,7 +93,7 @@
       </ul>
     </div>
 
-    <div class="hero-visual" aria-hidden="true">
+    <div class="scene hero-visual" aria-hidden="true">
       <div class="app-frame">
         <div class="app-bar"><span class="app-dot"></span><span class="app-title">Thak Library</span><span class="app-ctrl">— ▢ ✕</span></div>
         <div class="app-body">
@@ -115,17 +116,17 @@
               <div class="app-seg"><span class="sel">Griglia</span><span>Scaffali</span><span>Mappatura</span></div>
             </div>
             <div class="cards">
-              <div class="card c-eq"><div class="cover"><div class="face f-eq"><i></i><i></i><i></i><i></i><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 20 C15 20 18 8 30 10 S55 26 66 18 85 6 100 12"/></svg></div><span class="key">⇧E</span></div><b>Forgia EQ</b><small>Thak Audio · VST3</small></div>
-              <div class="card c-comp loaded"><div class="cover"><div class="face f-comp"><div class="vu"><span></span></div><i></i><i></i></div><span class="key">C</span></div><b>Morsa</b><small>Thak Audio · CLAP</small></div>
-              <div class="card c-rev"><div class="cover"><div class="face f-rev"><i></i><i></i><i></i></div></div><b>Cripta Reverb</b><small>Thak Audio · VST3</small></div>
-              <div class="card c-tone preset"><div class="cover"><div class="face f-amp"><i></i><i></i><i></i><i></i><i></i></div><span class="fx">5 FX</span></div><b>Basso spinto</b><small>Basso · 3 VAR</small></div>
-              <div class="card c-del"><div class="cover"><div class="face f-del"><i></i><i></i></div><span class="key">D</span></div><b>Lama Delay</b><small>Thak Audio · JSFX</small></div>
-              <div class="card c-drv"><div class="cover"><div class="face f-drv"><i></i><i></i><i></i></div></div><b>Fornace</b><small>Thak Audio · VST</small></div>
+              <div class="card c-eq"><div class="cover"><div class="face f-eq"><i></i><i></i><i></i><i></i><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 20 C15 20 18 8 30 10 S55 26 66 18 85 6 100 12"/></svg></div><span class="key">⇧E</span></div><b>Parametric EQ</b><small>EQ · VST3</small></div>
+              <div class="card c-comp loaded"><div class="cover"><div class="face f-comp"><div class="vu"><span></span></div><i></i><i></i></div><span class="key">C</span></div><b>Opto Comp</b><small data-en="Dynamics · CLAP">Dinamica · CLAP</small></div>
+              <div class="card c-rev"><div class="cover"><div class="face f-rev"><i></i><i></i><i></i></div></div><b>Plate Reverb</b><small data-en="Reverb · VST3">Riverbero · VST3</small></div>
+              <div class="card c-tone preset"><div class="cover"><div class="face f-amp"><i></i><i></i><i></i><i></i><i></i></div><span class="fx">5 FX</span></div><b data-en="Chorus">Ritornello</b><small data-en="Guitar · 3 VAR">Chitarra · 3 VAR</small></div>
+              <div class="card c-del"><div class="cover"><div class="face f-del"><i></i><i></i></div><span class="key">D</span></div><b>Tape Delay</b><small>Delay · JSFX</small></div>
+              <div class="card c-drv"><div class="cover"><div class="face f-drv"><i></i><i></i><i></i></div></div><b>Tube Drive</b><small data-en="Saturation · VST">Saturazione · VST</small></div>
             </div>
           </div>
         </div>
       </div>
-      <div class="toast-demo">Morsa → traccia <b>Basso DI</b> · 41 ms</div>
+      <div class="toast-demo" data-en="Opto Comp → track <b>Guitar DI</b> · 41 ms">Opto Comp → traccia <b>Chitarra DI</b> · 41 ms</div>
     </div>
   </div>
 </section>
@@ -143,11 +144,11 @@
         <li data-en="Any REAPER action on a key or a MIDI note, with MIDI learn">Qualsiasi azione di REAPER su un tasto o una nota MIDI, con apprendimento</li>
       </ul>
     </div>
-    <div class="visual kbd-visual" aria-hidden="true">
+    <div class="scene visual kbd-visual" aria-hidden="true">
       <div class="kbd">
-        <div class="krow"><span class="k">Q</span><span class="k">W</span><span class="k map">E<small>Forgia</small></span><span class="k">R</span><span class="k">T</span><span class="k">Y</span><span class="k">U</span></div>
-        <div class="krow r2"><span class="k map">A<small>Cripta</small></span><span class="k warnk">S<small>Salva</small></span><span class="k map">D<small>Lama</small></span><span class="k">F</span><span class="k">G</span><span class="k">H</span></div>
-        <div class="krow r3"><span class="k">Z</span><span class="k">X</span><span class="k map hot">C<small>Morsa</small></span><span class="k">V</span><span class="k">B</span><span class="k">N</span></div>
+        <div class="krow"><span class="k">Q</span><span class="k">W</span><span class="k map">E<small>EQ</small></span><span class="k">R</span><span class="k">T</span><span class="k">Y</span><span class="k">U</span></div>
+        <div class="krow r2"><span class="k map">A<small>Reverb</small></span><span class="k warnk">S<small data-en="Save">Salva</small></span><span class="k map">D<small>Delay</small></span><span class="k">F</span><span class="k">G</span><span class="k">H</span></div>
+        <div class="krow r3"><span class="k">Z</span><span class="k">X</span><span class="k map hot">C<small>Comp</small></span><span class="k">V</span><span class="k">B</span><span class="k">N</span></div>
       </div>
       <div class="clash"><span class="led amber"></span><span data-en="S is used by REAPER: <b>File: Save project</b>. Assign it anyway?">S è già di REAPER: <b>File: salva progetto</b>. Assegnarlo comunque?</span></div>
     </div>
@@ -173,7 +174,7 @@
         <p data-en="A column docked to the screen edge, always on top, open while you mix.">Una colonna agganciata al bordo dello schermo, sempre in primo piano mentre mixi.</p>
       </article>
       <article class="form-card">
-        <div class="form-vis fv-mini" aria-hidden="true"><b>riv|</b><span>1 Cripta Reverb</span><span>2 Lama Delay</span><span>3 Morsa</span></div>
+        <div class="form-vis fv-mini" aria-hidden="true"><b>plate|</b><span>1 Plate Reverb</span><span>2 Tape Delay</span><span>3 Opto Comp</span></div>
         <h3>Mini</h3>
         <p data-en="Appears under the cursor: type or press 1–9 for the last nine loads. Then it disappears.">Compare sotto il cursore: scrivi, o premi 1–9 per gli ultimi nove caricati. Poi sparisce.</p>
       </article>
@@ -198,11 +199,11 @@
         <li data-en="Replace or append to the chain, on the track or on the item">Sostituisci o aggiungi alla catena, sulla traccia o sull'item</li>
       </ul>
     </div>
-    <div class="visual live-visual" aria-hidden="true">
-      <div class="stage-screen">
-        <span class="prev">Pulito</span>
-        <div class="now"><b>Basso spinto</b><small>BASSO · 3 / 16</small></div>
-        <span class="next">Solo</span>
+    <div class="scene visual live-visual" aria-hidden="true">
+      <div class="stage-screen" id="stage">
+        <span class="prev" data-en="Verse" data-it="Strofa">Strofa</span>
+        <div class="now"><b data-en="Chorus">Ritornello</b><small data-en="GUITAR · 3 / 16">CHITARRA · 3 / 16</small></div>
+        <span class="next" data-en="Solo">Assolo</span>
         <div class="sweep"></div>
       </div>
       <div class="pads">
@@ -219,20 +220,20 @@
     <div class="sec-copy">
       <p class="kicker" data-en="Remote and voice">Telecomando e voce</p>
       <h2 data-en="Your phone becomes a remote. You can talk to it.">Il telefono diventa un telecomando. E puoi parlargli.</h2>
-      <p data-en="Scan two QR codes and the phone opens Thak: search, favourites, the live bank. Say “Thak, open Cripta Reverb” and it loads. Speech is recognised on your PC with Whisper on the graphics card, or on the phone itself: nothing goes on the internet. No router on stage? The PC turns on its own hotspot.">Inquadri due QR e il telefono apre Thak: ricerca, preferiti, il banco live. Dici «Thak, apri Cripta Reverb» e si carica. La voce la riconosce il tuo PC con Whisper sulla scheda video, o il telefono stesso: niente va su internet. Sul palco non c'è un router? Il PC accende il suo hotspot.</p>
+      <p data-en="Scan two QR codes and the phone opens Thak: search, favourites, the live bank. Say “Thak, apri Plate Reverb” and it loads (voice commands are in Italian for now). Speech is recognised on your PC with Whisper on the graphics card, or on the phone itself: nothing goes on the internet. No router on stage? The PC turns on its own hotspot.">Inquadri due QR e il telefono apre Thak: ricerca, preferiti, il banco live. Dici «Thak, apri Plate Reverb» e si carica. La voce la riconosce il tuo PC con Whisper sulla scheda video, o il telefono stesso: niente va su internet. Sul palco non c'è un router? Il PC accende il suo hotspot.</p>
       <ul class="ticks">
         <li data-en="Installs on the phone as an app, with its own trusted certificate">Si installa sul telefono come un'app, con un certificato suo</li>
         <li data-en="Mute, solo and open tracks by voice">Muto, solo e apertura delle tracce a voce</li>
       </ul>
     </div>
-    <div class="visual phone-visual" aria-hidden="true">
-      <div class="phone">
+    <div class="scene visual phone-visual" aria-hidden="true">
+      <div class="phone" id="phone">
         <div class="phone-in">
           <div class="ph-tabs"><span class="sel">Effetti</span><span>Toni</span><span>Live</span></div>
           <div class="ph-voice"><span class="mic"></span><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-          <p class="ph-said">«Thak, apri <b>Cripta Reverb</b>»</p>
+          <p class="ph-said">«Thak, apri <b>Plate Reverb</b>»</p>
           <div class="ph-list">
-            <span class="on">Cripta Reverb <em>✓</em></span><span>Cripta Plate</span><span>Forgia EQ</span><span>Lama Delay</span>
+            <span class="on">Plate Reverb <em>✓</em></span><span>Hall Reverb</span><span>Parametric EQ</span><span>Tape Delay</span>
           </div>
         </div>
       </div>
@@ -244,15 +245,16 @@
 <section id="show" class="sec sec-metal">
   <div class="wrap split rev">
     <div class="sec-copy">
-      <p class="kicker">Thak Show</p>
+      <p class="kicker">Thak Show <span class="beta" title="Non ancora provata con fari e interfacce DMX reali" data-en-title="Not yet tested with real DMX fixtures and interfaces">BETA</span></p>
       <h2 data-en="Drum hits drive the lights.">I colpi della batteria muovono le luci.</h2>
       <p data-en="A live console built into REAPER: an effect on the snare track detects the hits, lights follow them over Art-Net, sACN or Enttec USB Pro, and REAPER's own automation moves intensity and colour. Scenes of images, video and text go to the projector, triggered by markers. LTC/MTC timecode, cues with GO, OSC in and out, a blackout always one click away.">Una console live dentro REAPER: un effetto sulla traccia del rullante riconosce i colpi, le luci li seguono su Art-Net, sACN o Enttec USB Pro, e le automazioni di REAPER muovono intensità e colori. Scene di immagini, video e testo vanno al proiettore, richiamate dai marker. Timecode LTC/MTC, cue con GO, OSC in entrata e in uscita, il buio sempre a un clic.</p>
+      <p class="beta-note"><span class="led amber"></span><span data-en="Beta: complete, but not yet tested with real DMX fixtures and interfaces. Try it in rehearsal before a show.">Beta: completa, ma non ancora provata con fari e interfacce DMX reali. Provala alle prove prima di uno spettacolo.</span></p>
       <ul class="ticks">
         <li data-en="13 fixture profiles, automatic DMX addressing">13 profili di faro, indirizzi DMX automatici</li>
         <li data-en="Each light reacts to hits, to the beat or to MIDI notes">Ogni faro reagisce ai colpi, al battito o alle note MIDI</li>
       </ul>
     </div>
-    <div class="visual console-visual" aria-hidden="true">
+    <div class="scene visual console-visual" aria-hidden="true">
       <div class="console">
         <span class="screw s1"></span><span class="screw s2"></span><span class="screw s3"></span><span class="screw s4"></span>
         <div class="cons-head"><b>Thak Colpo</b><span class="led red blink"></span></div>
@@ -340,7 +342,7 @@
   <div class="wrap split">
     <div class="sec-copy">
       <p class="kicker" data-en="Download">Scarica</p>
-      <h2 data-en="Thak Library for Windows, version 0.1.0.">Thak Library per Windows, versione 0.1.0.</h2>
+      <h2 data-en="Thak Library for Windows, version 1.0.0.">Thak Library per Windows, versione 1.0.0.</h2>
       <p data-en="One installer with everything inside: the app, the REAPER script, the Thak skin and the voice models. A guided setup finds REAPER, asks before touching anything and tries a first load.">Un solo installer con tutto dentro: l'app, lo script per REAPER, la skin Thak e i modelli vocali. Una procedura guidata trova REAPER, chiede prima di toccare qualcosa e prova un primo caricamento.</p>
       <div class="hero-cta">
         <a class="plate plate-forge plate-lg js-download" href="#scarica">
@@ -358,12 +360,14 @@
         <div><dt data-en="System">Sistema</dt><dd>Windows 10 / 11, 64 bit</dd></div>
         <div><dt data-en="Host">Host</dt><dd data-en="REAPER (any recent version)">REAPER (versione recente)</dd></div>
         <div><dt data-en="Size">Peso</dt><dd class="js-size">590 MB</dd></div>
+        <div><dt data-en="Language">Lingua</dt><dd data-en="English, Italian">Inglese, italiano</dd></div>
         <div><dt data-en="Licence">Licenza</dt><dd data-en="MIT, free for any use">MIT, libera per ogni uso</dd></div>
       </dl>
       <details class="faq">
         <summary data-en="Windows says “Windows protected your PC”">Windows dice «Windows ha protetto il PC»</summary>
         <p data-en="The installer isn't digitally signed yet, so SmartScreen warns on first launch. Click <b>More info → Run anyway</b>. The full source is public: you can read it or build it yourself.">L'installer non ha ancora una firma digitale, quindi SmartScreen avvisa al primo avvio. Clicca <b>Ulteriori informazioni → Esegui comunque</b>. Il codice è pubblico: puoi leggerlo o compilarlo da solo.</p>
       </details>
+      <p class="manual-link"><a href="manuale/" class="js-manual"><span data-en="Read the user manual">Leggi il manuale d'uso</span> →</a></p>
       <details class="faq">
         <summary data-en="Why is it so big?">Perché pesa tanto?</summary>
         <p data-en="Almost all of it is the offline speech recognition models. Without them the voice falls back to the phone.">Quasi tutto sono i modelli per riconoscere la voce senza internet. Senza scheda video adatta, la voce la riconosce il telefono.</p>
@@ -387,6 +391,7 @@
     <nav class="foot-links" aria-label="Collegamenti" data-en-aria="Links">
       <a href="#" data-href="source" rel="noopener" data-en="Source code">Codice sorgente</a>
       <a href="#" data-href="license" rel="noopener" data-en="MIT licence">Licenza MIT</a>
+      <a href="manuale/" class="js-manual" data-en="User manual">Manuale</a>
       <a href="#" data-href="issues" rel="noopener" data-en="Report a problem">Segnala un problema</a>
       <a href="#sostieni" data-en="Support">Sostieni</a>
     </nav>

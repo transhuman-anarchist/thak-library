@@ -5,6 +5,7 @@ import uscitaSrc from "../../show/jsfx/uscita.jsfx?raw";
 import timecodeSrc from "../../show/jsfx/timecode.jsfx?raw";
 import kitSrc from "../../show/jsfx/kit.jsfx?raw";
 import noteSrc from "../../show/jsfx/note.jsfx?raw";
+import { tr } from "./i18n";
 
 /**
  * Parametri dei JSFX dello show letti dalle loro righe `sliderN:` (la fonte è una sola: il file che
@@ -66,7 +67,7 @@ export const P = {
 } as const;
 
 export function formatParam(p: Param, v: number): string {
-  if (p.scelte) return p.scelte[Math.round(v - p.min)] ?? String(v);
+  if (p.scelte) return tr(p.scelte[Math.round(v - p.min)] ?? String(v));
   const d = p.passo > 0 && p.passo < 1 ? 1 : 0;
   return `${v.toFixed(d)}${p.unita ? (p.unita === "%" ? "%" : ` ${p.unita}`) : ""}`;
 }

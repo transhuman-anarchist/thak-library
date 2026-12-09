@@ -5,6 +5,7 @@ import { facets, filterItems, filterPresets, NO_FILTERS } from "../../lib/filter
 import { coverPluginId, STRUMENTI } from "../../lib/library";
 import { useStore } from "../../store";
 import { InstrumentIcon } from "../icons";
+import { tr } from "../../lib/i18n";
 
 type Tab = "effetti" | "toni";
 type Sort = "preferiti" | "nome" | "marca";
@@ -46,7 +47,7 @@ function remember(key: string, v: string) {
   }
 }
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const cap = (s: string) => tr(s.charAt(0).toUpperCase() + s.slice(1));
 
 /**
  * Al posto della casella FX di REAPER: solo effetti e toni, nelle proporzioni della casella. A
@@ -130,7 +131,7 @@ export function Casella() {
           id: p.id,
           nome: p.nome,
           marca: "",
-          sub: `${p.strumento}${n > 1 ? ` · ${n} varianti` : ""}`,
+          sub: `${cap(p.strumento)}${n > 1 ? ` · ${tr("{n} varianti", { n })}` : ""}`,
           strumento: p.strumento,
           immagine: cp?.immagine ?? null,
           generica: cp?.immagine_generica ?? false,
@@ -201,7 +202,7 @@ export function Casella() {
             ref={input}
             className="field"
             autoFocus
-            placeholder={tab === "effetti" ? "Cerca un effetto" : "Cerca un tono"}
+            placeholder={tab === "effetti" ? tr("Cerca un effetto") : tr("Cerca un tono")}
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
@@ -209,36 +210,36 @@ export function Casella() {
             }}
           />
         </div>
-        <div className="mono casella-target" title="Traccia di destinazione">
-          {track ? <>→ <b>{track}</b></> : "→ traccia selezionata"}
+        <div className="mono casella-target" title={tr("Traccia di destinazione")}>
+          {track ? <>→ <b>{track}</b></> : `→ ${tr("traccia selezionata")}`}
         </div>
       </div>
       <div className="casella-tabs" role="tablist">
         {(["effetti", "toni"] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className="casella-tab" onClick={() => setTab(t)}>
-            {t === "effetti" ? "Effetti" : "Toni"}
+            {t === "effetti" ? tr("Effetti") : tr("Toni")}
             <span className="mono casella-count">{t === "effetti" ? nEffetti : lib.preset.length}</span>
           </button>
         ))}
       </div>
       <div className="casella-body">
         <nav className="casella-side">
-          <div className="title ash casella-side-h">Ordina</div>
+          <div className="title ash casella-side-h">{tr("Ordina")}</div>
           {SORTS.filter((x) => !x.soloEffetti || tab === "effetti").map((x) => (
             <button key={x.sort} className="casella-side-row" aria-pressed={sortShown === x.sort} onClick={() => setSort(x.sort)}>
-              {x.nome}
+              {tr(x.nome)}
             </button>
           ))}
-          <div className="title ash casella-side-h">{tab === "effetti" ? "Categorie" : "Strumenti"}</div>
+          <div className="title ash casella-side-h">{tab === "effetti" ? tr("Categorie") : tr("Strumenti")}</div>
           <div className="casella-side-list">
             <button className="casella-side-row" aria-pressed={group == null} onClick={() => pickGroup(null)}>
-              <span className="casella-side-name">Tutti</span>
+              <span className="casella-side-name">{tr("Tutti")}</span>
               <span className="mono casella-side-n">{tab === "effetti" ? nEffetti : lib.preset.length}</span>
             </button>
             {groups.map(([c, n]) => (
               <button key={c} className="casella-side-row" aria-pressed={group === c} onClick={() => pickGroup(c)}>
                 <span className="casella-side-name">
-                  {tab === "toni" && <InstrumentIcon strumento={c} size={11} />} {tab === "toni" ? cap(c) : c}
+                  {tab === "toni" && <InstrumentIcon strumento={c} size={11} />} {tab === "toni" ? cap(c) : tr(c)}
                 </span>
                 <span className="mono casella-side-n">{n}</span>
               </button>
@@ -266,11 +267,11 @@ export function Casella() {
               </span>
             </button>
           ))}
-          {!tiles.length && <p className="dust casella-empty">{q.trim() ? "Nessun risultato" : tab === "toni" ? "Nessun tono salvato" : "Nessun effetto"}</p>}
+          {!tiles.length && <p className="dust casella-empty">{q.trim() ? tr("Nessun risultato") : tab === "toni" ? tr("Nessun tono salvato") : tr("Nessun effetto")}</p>}
         </div>
       </div>
       <div className="mono casella-foot">
-        {error ? <span className="fault">{error}</span> : loading > 0 ? <span>Caricamento…</span> : <span className="dust">Invio carica · Tab cambia scheda · Esc chiude</span>}
+        {error ? <span className="fault">{error}</span> : loading > 0 ? <span>{tr("Caricamento…")}</span> : <span className="dust">{tr("Invio carica · Tab cambia scheda · Esc chiude")}</span>}
       </div>
     </div>
   );

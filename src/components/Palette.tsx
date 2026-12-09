@@ -11,6 +11,7 @@ import { KIND_LABEL, pushRecent, rankPalette, type PaletteEntry } from "../lib/p
 import { backupName, setupApi } from "../lib/setup";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useStore } from "../store";
+import { lang, setLang, tr } from "../lib/i18n";
 
 const RECENT_KEY = "thak.palette.recent";
 
@@ -46,8 +47,9 @@ interface Entry extends PaletteEntry {
 /** Comandi dell'app: tutto ciò che non ha un pulsante sempre visibile o un tasto (P9). */
 function appCommands(): Entry[] {
   const st = () => useStore.getState();
-  const c = (id: string, label: string, run: () => unknown, detail = "", keywords = ""): Entry => ({ id: `app:${id}`, kind: "app", label, detail, keywords, run });
+  const c = (id: string, label: string, run: () => unknown, detail = "", keywords = ""): Entry => ({ id: `app:${id}`, kind: "app", label: tr(label), detail: tr(detail), keywords: `${keywords} ${label}`, run });
   return [
+    c("lingua", lang() === "it" ? "Interfaccia in inglese (English)" : "Interfaccia in italiano (Italiano)", () => setLang(lang() === "it" ? "en" : "it"), "impostazioni", "lingua language english italiano inglese"),
     c("schermo-live", "Apri lo schermo live", () => liveApi.open(), "schermo intero", "modalità live concerto palco"),
     c("vista-live", "Vista Live (banco dei preset)", () => st().set({ view: "live" }), "vista", "banco modalità live note program change"),
     c("vista-griglia", "Vista Griglia", () => st().set({ view: "griglia" }), "vista"),
@@ -66,27 +68,27 @@ function appCommands(): Entry[] {
     c("mini", "Apri la Mini", () => formsApi.open("mini"), "forma", "ultimi caricamenti"),
     c("apri-con-reaper", "Apri Thak quando si apre REAPER: attiva o togli", async () => {
       const on = await invoke<boolean>("open_with_reaper_set", { on: !(await invoke<boolean>("open_with_reaper_status")) });
-      useStore.setState({ lastAction: { nome: `apertura con REAPER ${on ? "attiva" : "tolta"}`, ms: 0 } });
+      useStore.setState({ lastAction: { nome: on ? tr("apertura con REAPER attiva") : tr("apertura con REAPER tolta"), ms: 0 } });
     }, "impostazioni", "avvio automatico startup reaper"),
     c("casella-fx", "Thak al posto della casella FX di REAPER: attiva o togli", async () => {
       const on = await casellaApi.set(!(await casellaApi.status()));
-      useStore.setState({ lastAction: { nome: `casella FX di REAPER ${on ? "sostituita da Thak (Maiusc per quella di REAPER)" : "di nuovo quella di REAPER"}`, ms: 0 } });
+      useStore.setState({ lastAction: { nome: on ? tr("casella FX di REAPER sostituita da Thak (Maiusc per quella di REAPER)") : tr("casella FX di REAPER di nuovo quella di REAPER"), ms: 0 } });
     }, "REAPER", "browser add fx sostituisci aggiungi"),
     c("azioni", "Rileggi azioni e scorciatoie da REAPER", () => st().refreshReaper(), "REAPER", "conflitti"),
     c("procedura", "Procedura guidata (cartella di REAPER, avvio automatico)…", () => useStore.setState({ setupOpen: true }), "impostazioni", "collegamento ponte startup installa"),
     c("backup", "Backup del database adesso", async () => {
       const p = await setupApi.backupNow();
-      useStore.setState({ lastAction: { nome: `backup in ${p}`, ms: 0 } });
+      useStore.setState({ lastAction: { nome: tr("backup in {p}", { p }), ms: 0 } });
     }, "impostazioni", "salva esporta db"),
     c("esporta-db", "Esporta il database…", async () => {
-      const p = await save({ title: "Esporta il database di Thak Library", defaultPath: backupName(), filters: [{ name: "Database SQLite", extensions: ["db"] }] });
+      const p = await save({ title: tr("Esporta il database di Thak Library"), defaultPath: backupName(), filters: [{ name: tr("Database SQLite"), extensions: ["db"] }] });
       if (!p) return;
       await setupApi.backup(p);
-      useStore.setState({ lastAction: { nome: `database esportato in ${p}`, ms: 0 } });
+      useStore.setState({ lastAction: { nome: tr("database esportato in {p}", { p }), ms: 0 } });
     }, "impostazioni", "backup db"),
     c("avvio-windows", "Avvio con Windows: attiva o togli", async () => {
       const on = await setupApi.autostart(!(await setupApi.status()).avvio_windows);
-      useStore.setState({ lastAction: { nome: `avvio con Windows ${on ? "attivo" : "tolto"}`, ms: 0 } });
+      useStore.setState({ lastAction: { nome: on ? tr("avvio con Windows attivo") : tr("avvio con Windows tolto"), ms: 0 } });
     }, "impostazioni", "login barra di sistema"),
   ];
 }
@@ -122,7 +124,7 @@ export function Palette() {
         id: `plugin:${p.id}`,
         kind: "plugin",
         label: p.nome,
-        detail: `${p.marca ?? ""} · ${p.formato}${p.stato === "mancante" ? " · MANCANTE" : ""}`,
+        detail: `${p.marca ?? ""} · ${p.formato}${p.stato === "mancante" ? ` · ${tr("MANCANTE")}` : ""}`,
         keywords: p.categoria ?? "",
         fav: p.preferito,
         combo: comboOf("plugin", String(p.id)),
@@ -138,7 +140,7 @@ export function Palette() {
         id: `preset:${pr.id}`,
         kind: "preset",
         label: pr.nome,
-        detail: `${pr.strumento} · ${pr.varianti.length} VAR`,
+        detail: `${tr(pr.strumento[0].toUpperCase() + pr.strumento.slice(1))} · ${pr.varianti.length} VAR`,
         keywords: pr.note,
         fav: pr.preferito,
         combo: comboOf("preset", String(pr.id)),
@@ -160,7 +162,7 @@ export function Palette() {
         run: async () => {
           const t0 = performance.now();
           const r = await bridgeSend("run_action", { command_id: cmd });
-          if (!r.resp.ok) throw new Error(r.resp.error ?? "errore del ponte");
+          if (!r.resp.ok) throw new Error(r.resp.error ?? tr("errore del ponte"));
           useStore.setState({ lastAction: { nome: a.name, ms: performance.now() - t0 }, bridgeError: null });
         },
       });
@@ -189,13 +191,13 @@ export function Palette() {
 
   return (
     <div className="modal-back palette-back" onMouseDown={close}>
-      <div className="modal palette" role="dialog" aria-label="Palette dei comandi" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="modal palette" role="dialog" aria-label={tr("Palette dei comandi")} onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-in palette-in">
           <div className="edge">
             <input
               ref={input}
               className="field palette-field"
-              placeholder="Plugin, tono, azione di REAPER o comando dell'app"
+              placeholder={tr("Plugin, tono, azione di REAPER o comando dell'app")}
               value={q}
               onChange={(e) => { setQ(e.target.value); setSel(0); }}
               onKeyDown={(e) => {
@@ -209,7 +211,7 @@ export function Palette() {
             />
           </div>
           <div className="palette-list" ref={list} role="listbox">
-            {shown.length === 0 && <p className="dust palette-empty">{q ? "Nessun risultato" : "Scrivi per cercare"}</p>}
+            {shown.length === 0 && <p className="dust palette-empty">{q ? tr("Nessun risultato") : tr("Scrivi per cercare")}</p>}
             {shown.map((e, i) => (
               <button
                 key={e.id}
@@ -220,7 +222,7 @@ export function Palette() {
                 onMouseMove={() => i !== sel && setSel(i)}
                 onClick={(ev) => pick(e, { alt: ev.altKey, shift: ev.shiftKey })}
               >
-                <span className="mono palette-kind">{KIND_LABEL[e.kind]}</span>
+                <span className="mono palette-kind">{tr(KIND_LABEL[e.kind])}</span>
                 <span className="palette-label">{e.fav ? "★ " : ""}{e.label}</span>
                 <span className="mono dust palette-detail">{e.detail}</span>
                 {e.combo && <span className="mono palette-combo">{formatCombo(e.combo)}</span>}
@@ -228,8 +230,8 @@ export function Palette() {
             ))}
           </div>
           <div className="mono dust palette-foot">
-            ↑↓ SCEGLI · INVIO ESEGUE · ALT+INVIO SULL'ITEM · MAIUSC+INVIO SOSTITUISCE LA CATENA · ESC CHIUDE
-            {actions.length === 0 && " · AZIONI DI REAPER: COLLEGA REAPER"}
+            {tr("↑↓ SCEGLI · INVIO ESEGUE · ALT+INVIO SULL'ITEM · MAIUSC+INVIO SOSTITUISCE LA CATENA · ESC CHIUDE")}
+            {actions.length === 0 && ` · ${tr("AZIONI DI REAPER: COLLEGA REAPER")}`}
           </div>
         </div>
       </div>

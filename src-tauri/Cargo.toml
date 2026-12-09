@@ -1,6 +1,6 @@
 [package]
 name = "thak-library"
-version = "0.1.0"
+version = "1.0.0"
 description = "Thak Library: libreria di plugin accanto a REAPER"
 authors = ["Thak"]
 license = "MIT"

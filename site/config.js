@@ -1,6 +1,6 @@
 // Impostazioni del sito: si cambiano qui, senza toccare il resto.
 window.THAK = {
-  version: "0.1.0",
+  version: "1.0.0",
   size: "590 MB",
   // Link diretto all'installer: l'ultima release del repository pubblico.
   download: "https://github.com/transhuman-anarchist/thak-library/releases/latest/download/Thak-Library-Setup-x64.exe",

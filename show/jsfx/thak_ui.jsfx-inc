@@ -27,6 +27,12 @@ TU_RED = 0x8A1626; TU_CHASSIS = 0x0C0A0B;   // faccia dei tasti accesi (era il c
 
 tu_gn = 0; tu_g = -1; tu_gclic = 0;   // tutorial: passi (dal plugin), passo attuale (-1 spento)
 tu_s = 0; tu_era = 0; tu_attivo = 0; tu_ultimo = 0; tu_tclic = 0; tu_conferma = 0; tu_tconferma = 0;
+tu_beta = 0;   // 1: targhetta BETA in ottone accanto al titolo (lo show, non ancora provato con fari veri)
+
+// Lingua dei testi: gmem[30] della memoria "ThakShow" vale 2 se REAPER è in italiano, 1 se no
+// (lo scrivono gli script della skin Thak all'avvio di REAPER). Senza, inglese.
+// tu_l("Annulla", "Cancel"): il primo in italiano, il secondo in inglese.
+function tu_l(it en) ( gmem[30] == 2 ? it : en; );
 
 function tu_rgb(c a) ( gfx_set(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255, a); );
 function tu_c(c) ( tu_rgb(c, 1); );
@@ -262,6 +268,12 @@ function tu_inizio(nome sotto) local(s f) (
   tu_imm > 0 && tu_fv ? (gfx_a = 1; gfx_blit(TU_I_FONDO, 1, 0, 0, 0, gfx_w, gfx_h, 0, 0, gfx_w, gfx_h)) : tu_fondo();
   tu_imm > 0 ? tu_scrivi(19, 3, tu_W - 36, 42, nome, 1, 0x000000, 0);
   tu_scrivi(18, 2, tu_W - 36, 42, nome, 1, TU_BONE, 0);
+  // BETA: targhetta in ottone dopo il titolo (le funzioni dello show non sono ancora provate con fari veri)
+  tu_beta ? (
+    f = 18 + tu_largo(nome, 1) + 12;
+    tu_targa(f, 12, 50, 22, 4, TU_BRASS, 0x8A6A30, 0);
+    tu_scrivi(f, 12, 50, 22, "BETA", 2, 0x1A1006, 1);
+  );
   tu_scrivi(18, 2, tu_W - (tu_gn > 0 ? 72 : 60), 42, sotto, 4, TU_ASH, 2);
 );
 // fine del giro: se le piastre sono cambiate, rifà l'immagine dello sfondo (fuori dallo schermo)
@@ -552,7 +564,7 @@ function tu_pericolo(id x y w h testo) local(r) (
   r = 0;
   tu_conferma == id && time_precise() - tu_tconferma > 3 ? tu_conferma = 0;
   tu_conferma == id ? (
-    tu_pulsante(id, x, y, w, h, "SICURO?", 2) ? (tu_conferma = 0; r = 1);
+    tu_pulsante(id, x, y, w, h, tu_l("SICURO?", "SURE?"), 2) ? (tu_conferma = 0; r = 1);
   ) : (
     tu_pulsante(id, x, y, w, h, testo, 0) ? (tu_conferma = id; tu_tconferma = time_precise());
   );
@@ -684,9 +696,9 @@ function tu_guida_disegna() local(gx gy gw gh cw ch th bx by k ultimo top) (
   tu_clic = tu_gclic; tu_attivo = 0;
   ultimo = tu_g == tu_gn - 1;
   k = tu_g;
-  !ultimo ? (tu_pulsante(8996, bx + 18, by + ch - 46, 80, 32, "ESCI", 0) ? (k = -1));
-  tu_g > 0 ? (tu_pulsante(8997, bx + cw - 236, by + ch - 46, 104, 32, "INDIETRO", 0) ? (k = tu_g - 1));
-  tu_pulsante(8998, bx + cw - 124, by + ch - 46, 106, 32, ultimo ? "FINE" : "AVANTI", 1) ? (k = ultimo ? -1 : tu_g + 1);
+  !ultimo ? (tu_pulsante(8996, bx + 18, by + ch - 46, 80, 32, tu_l("ESCI", "EXIT"), 0) ? (k = -1));
+  tu_g > 0 ? (tu_pulsante(8997, bx + cw - 236, by + ch - 46, 104, 32, tu_l("INDIETRO", "BACK"), 0) ? (k = tu_g - 1));
+  tu_pulsante(8998, bx + cw - 124, by + ch - 46, 106, 32, ultimo ? tu_l("FINE", "DONE") : tu_l("AVANTI", "NEXT"), 1) ? (k = ultimo ? -1 : tu_g + 1);
   tu_clic = 0;
   // tastiera: frecce e Invio scorrono, Esc chiude
   ch = gfx_getchar();

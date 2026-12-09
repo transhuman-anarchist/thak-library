@@ -8,5 +8,5 @@ reaper.Undo_BeginBlock2(0)
 reaper.PreventUIRefresh(1)
 local tr = T.new_isolated()
 reaper.PreventUIRefresh(-1)
-reaper.Undo_EndBlock2(0, "Thak Skin: nuova traccia isolata", -1)
-if tr then T.focus_rename(tr, "Traccia") end
+reaper.Undo_EndBlock2(0, T.tr("Thak Skin: nuova traccia isolata", "Thak Skin: new standalone track"), -1)
+if tr then T.focus_rename(tr, T.tr("Traccia", "Track")) end

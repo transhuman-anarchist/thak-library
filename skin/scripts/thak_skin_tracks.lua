@@ -11,6 +11,10 @@
 
 local T = {}
 
+-- lingua dei testi (italiano se REAPER è in italiano, altrimenti inglese): T.tr("Traccia", "Track")
+local L = dofile((debug.getinfo(1, "S").source:match("^@?(.*[\\/])") or "") .. "thak_skin_lang.lua")
+T.tr = L.T
+
 local function fd(i) return math.floor(reaper.GetMediaTrackInfo_Value(reaper.GetTrack(0, i), "I_FOLDERDEPTH")) end
 local function set_fd(i, v) reaper.SetMediaTrackInfo_Value(reaper.GetTrack(0, i), "I_FOLDERDEPTH", v) end
 

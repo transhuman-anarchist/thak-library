@@ -4,6 +4,7 @@ import { PluginVariantsDialog } from "./PluginVariants";
 import { formatCombo } from "../lib/keys";
 import { useStore } from "../store";
 import { InstrumentIcon } from "./icons";
+import { tr } from "../lib/i18n";
 
 /** Contenitore comune: sfondo, Esc per chiudere, clic fuori per chiudere. */
 export function Modal({ title, wide, onClose, children }: { title: string; wide?: boolean; onClose: () => void; children: React.ReactNode }) {
@@ -20,9 +21,9 @@ export function Modal({ title, wide, onClose, children }: { title: string; wide?
   }, [onClose]);
   return (
     <div className="modal-back" onMouseDown={onClose}>
-      <div className={`modal tone${wide ? " wide" : ""}`} role="dialog" aria-label={title} onMouseDown={(e) => e.stopPropagation()}>
+      <div className={`modal tone${wide ? " wide" : ""}`} role="dialog" aria-label={tr(title)} onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-in">
-          <div className="title ash">{title}</div>
+          <div className="title ash">{tr(title)}</div>
           {children}
         </div>
       </div>
@@ -35,7 +36,7 @@ function StrumentoPicker({ value, onChange }: { value: Strumento; onChange: (s: 
     <div className="chips">
       {STRUMENTI.map((s) => (
         <button key={s} type="button" className="chip" aria-pressed={value === s} onClick={() => onChange(s)}>
-          <InstrumentIcon strumento={s} size={11} /> {s.toUpperCase()}
+          <InstrumentIcon strumento={s} size={11} /> {tr(s[0].toUpperCase() + s.slice(1)).toUpperCase()}
         </button>
       ))}
     </div>
@@ -58,7 +59,7 @@ function TagPicker({ value, onChange }: { value: number[]; onChange: (t: number[
       })}
       <input
         className="tag-new"
-        placeholder="Nuovo tag… (Invio)"
+        placeholder={tr("Nuovo tag… (Invio)")}
         onKeyDown={async (e) => {
           const nome = e.currentTarget.value.trim();
           if (e.key !== "Enter" || !nome) return;
@@ -77,7 +78,7 @@ function TagPicker({ value, onChange }: { value: number[]; onChange: (t: number[
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="form-row">
-      <span className="title ash">{label}</span>
+      <span className="title ash">{tr(label)}</span>
       {children}
     </label>
   );
@@ -88,7 +89,7 @@ function SaveDialog() {
   const { set, reload } = useStore();
   const [nome, setNome] = useState("");
   const [strumento, setStrumento] = useState<Strumento>("chitarra");
-  const [variante, setVariante] = useState("principale");
+  const [variante, setVariante] = useState(tr("principale"));
   const [tags, setTags] = useState<number[]>([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -101,7 +102,7 @@ function SaveDialog() {
     try {
       const id = await toneApi.save(nome, strumento, note, tags, variante);
       await reload();
-      useStore.setState({ dialog: null, scope: { kind: "preset", strumento: null }, lastAction: { nome: `tono salvato: ${nome}`, ms: 0 } });
+      useStore.setState({ dialog: null, scope: { kind: "preset", strumento: null }, lastAction: { nome: tr("tono salvato: {nome}", { nome }), ms: 0 } });
       void id;
     } catch (e) {
       setErr(String(e));
@@ -123,11 +124,11 @@ function SaveDialog() {
       <Field label="Note">
         <div className="edge"><textarea className="field area" rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></div>
       </Field>
-      <p className="mono dust">Salvata in FXChains\Thak Library\.</p>
+      <p className="mono dust">{tr("Salvata in")} FXChains\Thak Library\.</p>
       {err && <p className="fault-text">{err}</p>}
       <div className="modal-actions">
-        <div className="edge"><button className="btn" onClick={close}>Annulla</button></div>
-        <div className="edge"><button className="btn primary" disabled={busy || !nome.trim()} onClick={save}>{busy ? "Salvataggio…" : "Salva tono"}</button></div>
+        <div className="edge"><button className="btn" onClick={close}>{tr("Annulla")}</button></div>
+        <div className="edge"><button className="btn primary" disabled={busy || !nome.trim()} onClick={save}>{busy ? tr("Salvataggio…") : tr("Salva tono")}</button></div>
       </div>
     </Modal>
   );
@@ -189,12 +190,12 @@ function EditDialog({ pr }: { pr: Preset }) {
               disabled={!dirty}
               onClick={() => act(async () => { await toneApi.update(pr.id, nome, strumento, note); await toneApi.setTags(pr.id, tags); })}
             >
-              Salva modifiche
+              {tr("Salva modifiche")}
             </button>
           </div>
         </div>
         <div className="tone-col">
-          <span className="title ash">Varianti · la prima si carica di default</span>
+          <span className="title ash">{tr("Varianti · la prima si carica di default")}</span>
           <div className="var-list">
             {pr.varianti.map((x, i) => (
               <div key={x.id} className="var-row" aria-current={x.id === v?.id} onClick={() => setSelVar(x.id)}>
@@ -207,26 +208,26 @@ function EditDialog({ pr }: { pr: Preset }) {
                     onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.stopPropagation(); setEditing(null); } }}
                   />
                 ) : (
-                  <span className="var-name" onDoubleClick={() => setEditing(x.id)} title="Doppio clic per rinominare">{x.nome}</span>
+                  <span className="var-name" onDoubleClick={() => setEditing(x.id)} title={tr("Doppio clic per rinominare")}>{x.nome}</span>
                 )}
                 {(() => {
                   const k = keymap.find((m) => m.tipo === "variante" && m.ref === String(x.id))?.codice;
-                  return k ? <span className="mono signal" title={`Tasto: ${formatCombo(k)}`}>{formatCombo(k)}</span> : null;
+                  return k ? <span className="mono signal" title={tr("Tasto: {k}", { k: formatCombo(k) })}>{formatCombo(k)}</span> : null;
                 })()}
-                <span className="mono dust">{x.mancante ? "MANCANTE" : `${x.fx.length} FX`}</span>
-                <button className="icon-btn" title="Su" disabled={i === 0} onClick={(e) => { e.stopPropagation(); move(x.id, -1); }}>↑</button>
-                <button className="icon-btn" title="Giù" disabled={i === pr.varianti.length - 1} onClick={(e) => { e.stopPropagation(); move(x.id, 1); }}>↓</button>
-                <button className="chip" onClick={(e) => { e.stopPropagation(); loadPreset(pr.id, x.id); }}>CARICA</button>
-                <button className="chip" onClick={(e) => { e.stopPropagation(); set({ assigning: { target: { tipo: "variante", id: x.id, nome: `${pr.nome} · ${x.nome}` } } }); }}>TASTO</button>
-                <button className="icon-btn" title="Togli variante" disabled={pr.varianti.length < 2} onClick={(e) => { e.stopPropagation(); act(() => toneApi.variantDelete(x.id)); }}>×</button>
+                <span className="mono dust">{x.mancante ? tr("MANCANTE") : `${x.fx.length} FX`}</span>
+                <button className="icon-btn" title={tr("Su")} disabled={i === 0} onClick={(e) => { e.stopPropagation(); move(x.id, -1); }}>↑</button>
+                <button className="icon-btn" title={tr("Giù")} disabled={i === pr.varianti.length - 1} onClick={(e) => { e.stopPropagation(); move(x.id, 1); }}>↓</button>
+                <button className="chip" onClick={(e) => { e.stopPropagation(); loadPreset(pr.id, x.id); }}>{tr("CARICA")}</button>
+                <button className="chip" onClick={(e) => { e.stopPropagation(); set({ assigning: { target: { tipo: "variante", id: x.id, nome: `${pr.nome} · ${x.nome}` } } }); }}>{tr("TASTO")}</button>
+                <button className="icon-btn" title={tr("Togli variante")} disabled={pr.varianti.length < 2} onClick={(e) => { e.stopPropagation(); act(() => toneApi.variantDelete(x.id)); }}>×</button>
               </div>
             ))}
           </div>
           <div className="var-add">
-            <div className="edge" style={{ flex: 1 }}><input className="field" placeholder="Nome della nuova variante" value={newVar} onChange={(e) => setNewVar(e.target.value)} /></div>
-            <div className="edge"><button className="btn" disabled={busy || !newVar.trim()} onClick={addVariant}>{busy ? "…" : "Dalla traccia selezionata"}</button></div>
+            <div className="edge" style={{ flex: 1 }}><input className="field" placeholder={tr("Nome della nuova variante")} value={newVar} onChange={(e) => setNewVar(e.target.value)} /></div>
+            <div className="edge"><button className="btn" disabled={busy || !newVar.trim()} onClick={addVariant}>{busy ? "…" : tr("Dalla traccia selezionata")}</button></div>
           </div>
-          <span className="title ash">Catena · {v?.nome} · clic su un FX per la copertina</span>
+          <span className="title ash">{tr("Catena")} · {v?.nome} · {tr("clic su un FX per la copertina")}</span>
           <div className="chain-list">
             {(v?.fx ?? []).map((f, i) => {
               const p = f.plugin_id != null ? lib.plugin.find((x) => x.id === f.plugin_id) : null;
@@ -236,7 +237,7 @@ function EditDialog({ pr }: { pr: Preset }) {
                   className="chain-row"
                   aria-pressed={f.plugin_id != null && f.plugin_id === cover}
                   disabled={f.plugin_id == null}
-                  title={f.plugin_id == null ? "Non è nell'indice: non può fare da copertina" : "Usa come copertina"}
+                  title={f.plugin_id == null ? tr("Non è nell'indice: non può fare da copertina") : tr("Usa come copertina")}
                   onClick={() => act(() => toneApi.setCover(pr.id, f.plugin_id))}
                 >
                   <span className="mono dust">{i + 1}</span>
@@ -252,15 +253,15 @@ function EditDialog({ pr }: { pr: Preset }) {
       <div className="modal-actions">
         {confirmDel ? (
           <>
-            <span className="fault-text" style={{ marginRight: "auto" }}>Eliminare il preset? I file in FXChains\Thak Library\ si cancellano; le catene importate restano.</span>
-            <div className="edge"><button className="btn" onClick={() => setConfirmDel(false)}>No</button></div>
-            <div className="edge"><button className="btn danger" onClick={() => { close(); run(() => toneApi.remove(pr.id)); }}>Elimina</button></div>
+            <span className="fault-text" style={{ marginRight: "auto" }}>{tr("Eliminare il preset? I file in")} FXChains\Thak Library\ {tr("si cancellano; le catene importate restano.")}</span>
+            <div className="edge"><button className="btn" onClick={() => setConfirmDel(false)}>{tr("No")}</button></div>
+            <div className="edge"><button className="btn danger" onClick={() => { close(); run(() => toneApi.remove(pr.id)); }}>{tr("Elimina")}</button></div>
           </>
         ) : (
           <>
-            <div className="edge" style={{ marginRight: "auto" }}><button className="btn danger" onClick={() => setConfirmDel(true)}>Elimina preset</button></div>
-            <div className="edge"><button className="btn" onClick={() => set({ assigning: { target: { tipo: "preset", id: pr.id, nome: pr.nome } } })}>Assegna tasto…</button></div>
-            <div className="edge"><button className="btn primary" onClick={close}>Chiudi</button></div>
+            <div className="edge" style={{ marginRight: "auto" }}><button className="btn danger" onClick={() => setConfirmDel(true)}>{tr("Elimina preset")}</button></div>
+            <div className="edge"><button className="btn" onClick={() => set({ assigning: { target: { tipo: "preset", id: pr.id, nome: pr.nome } } })}>{tr("Assegna tasto…")}</button></div>
+            <div className="edge"><button className="btn primary" onClick={close}>{tr("Chiudi")}</button></div>
           </>
         )}
       </div>
@@ -282,14 +283,14 @@ function ImportDialog() {
     try {
       const n = await toneApi.import([...sel]);
       await reload();
-      useStore.setState({ dialog: null, scope: { kind: "preset", strumento: null }, lastAction: { nome: `${n} catene importate`, ms: 0 } });
+      useStore.setState({ dialog: null, scope: { kind: "preset", strumento: null }, lastAction: { nome: tr("{n} catene importate", { n }), ms: 0 } });
     } catch (e) {
       setErr(String(e));
     }
   };
   return (
     <Modal title="Importa catene da FXChains" onClose={close}>
-      {!list ? <p className="ash">Lettura della cartella…</p> : list.length === 0 ? <p className="ash">Nessuna catena nuova: sono già tutte nei preset.</p> : (
+      {!list ? <p className="ash">{tr("Lettura della cartella…")}</p> : list.length === 0 ? <p className="ash">{tr("Nessuna catena nuova: sono già tutte nei preset.")}</p> : (
         <div className="import-list">
           {list.map((p) => (
             <label key={p} className="import-row">
@@ -301,8 +302,8 @@ function ImportDialog() {
       )}
       {err && <p className="fault-text">{err}</p>}
       <div className="modal-actions">
-        <div className="edge"><button className="btn" onClick={close}>Annulla</button></div>
-        <div className="edge"><button className="btn primary" disabled={!sel.size} onClick={go}>Importa {sel.size || ""}</button></div>
+        <div className="edge"><button className="btn" onClick={close}>{tr("Annulla")}</button></div>
+        <div className="edge"><button className="btn primary" disabled={!sel.size} onClick={go}>{tr("Importa")} {sel.size || ""}</button></div>
       </div>
     </Modal>
   );
@@ -317,12 +318,12 @@ function ReplaceDialog({ preset, variante, target }: { preset: number; variante:
   return (
     <Modal title="Sostituisci catena" onClose={close}>
       <p>
-        Gli effetti {target === "take" ? "del take dell'item selezionato" : "della traccia selezionata"} verranno tolti e al loro posto si caricherà <b>{pr?.nome}{v ? ` (${v.nome})` : ""}</b>.
+        {target === "take" ? tr("Gli effetti del take dell'item selezionato verranno tolti e al loro posto si caricherà") : tr("Gli effetti della traccia selezionata verranno tolti e al loro posto si caricherà")} <b>{pr?.nome}{v ? ` (${v.nome})` : ""}</b>.
       </p>
-      <p className="ash">Si annulla con Ctrl+Z in REAPER.</p>
+      <p className="ash">{tr("Si annulla con Ctrl+Z in REAPER.")}</p>
       <div className="modal-actions">
-        <div className="edge"><button className="btn" onClick={close}>Annulla</button></div>
-        <div className="edge"><button className="btn primary" autoFocus onClick={() => loadPreset(preset, variante, "replace", true, target)}>Sostituisci</button></div>
+        <div className="edge"><button className="btn" onClick={close}>{tr("Annulla")}</button></div>
+        <div className="edge"><button className="btn primary" autoFocus onClick={() => loadPreset(preset, variante, "replace", true, target)}>{tr("Sostituisci")}</button></div>
       </div>
     </Modal>
   );

@@ -35,11 +35,11 @@ nhit = 0; lastn = -1; lastv = 0;
 // ---------------------------------------------------------------- tutorial (il libro nella testata)
 function guida() (
   tu_g >= 0 ? (
-  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak note", "Le note MIDI di batteria (una batteria elettronica, un file MIDI sulla traccia) diventano colpi per lo show, come quelli di Thak Colpo.") :
-  tu_g == 1 ? tu_passo(16, 52, tu_W - 32, 116, "gli strumenti", "Si accendono a ogni nota e contano i colpi. Le note seguono il General MIDI: 36 cassa, 38 rullante, 42 charleston...") :
-  tu_g == 2 ? tu_passo(16, 174, tu_W - 32, 26, "l'ultima nota", "Numero, strumento e forza dell'ultima nota ricevuta: per controllare che la batteria mandi le note giuste.") :
-  tu_g == 3 ? tu_passo(16, 210, tu_W - 32, 32, "passaggio e canale", "LASCIA PASSARE LE NOTE: le note proseguono verso gli strumenti della traccia. CANALE: ascolta tutti i canali o uno solo.") :
-  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak note", tu_l("Le note MIDI di batteria (una batteria elettronica, un file MIDI sulla traccia) diventano colpi per lo show, come quelli di Thak Colpo.", "Drum MIDI notes (an electronic kit, a MIDI file on the track) become hits for the show, like those of Thak Colpo.")) :
+  tu_g == 1 ? tu_passo(16, 52, tu_W - 32, 116, tu_l("gli strumenti", "the instruments"), tu_l("Si accendono a ogni nota e contano i colpi. Le note seguono il General MIDI: 36 cassa, 38 rullante, 42 charleston...", "They light up on every note and count the hits. Notes follow General MIDI: 36 kick, 38 snare, 42 hi-hat...")) :
+  tu_g == 2 ? tu_passo(16, 174, tu_W - 32, 26, tu_l("l'ultima nota", "the last note"), tu_l("Numero, strumento e forza dell'ultima nota ricevuta: per controllare che la batteria mandi le note giuste.", "Number, instrument and velocity of the last note received: to check that the kit sends the right notes.")) :
+  tu_g == 3 ? tu_passo(16, 210, tu_W - 32, 32, tu_l("passaggio e canale", "pass-through and channel"), tu_l("LASCIA PASSARE LE NOTE: le note proseguono verso gli strumenti della traccia. CANALE: ascolta tutti i canali o uno solo.", "LET NOTES THROUGH: notes go on to the track's instruments. CHANNEL: listen to all channels or just one.")) :
+  tu_passo(tu_W - 44, 8, 32, 32, tu_l("il libro resta qui", "the book stays here"), tu_l("Riaprilo quando vuoi ripassare.", "Open it again whenever you want a refresher."));
   );
 );
 @block
@@ -61,8 +61,8 @@ while (midirecv(ofs, m1, m2, m3)) (
 );
 
 @gfx 520 250
-g_nomi = "Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro";
-tu_inizio("THAK NOTE", "note di batteria come colpi");
+g_nomi = tu_l("Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro", "Snare|Kick|Hi-hat|Tom|Cymbals|Percussion|Vocals|Other");
+tu_inizio("THAK NOTE", tu_l("note di batteria come colpi", "drum notes as hits"));
 tu_guida_inizio();
 guida();
 g_tw = (tu_W - 32 - 24) / 4;
@@ -72,15 +72,15 @@ loop(8,
   tu_targa(g_px, g_py, g_tw, 54, 6, TU_PLATE, LVL[g_s] > 0.05 ? TU_SIGNAL : TU_LINEHI, 0);
   LVL[g_s] > 0.02 ? (tu_rgb(TU_SIGNALHI, min(0.8, LVL[g_s])); tu_taglio(g_px, g_py, g_tw, 54, 6));
   tu_scrivi(g_px + 10, g_py + 6, g_tw - 20, 22, tu_voce(g_nomi, g_s), 6, TU_BONE, 0);
-  sprintf(#g_t, "%d colpi", CONTA[g_s]);
+  sprintf(#g_t, tu_l("%d colpi", "%d hits"), CONTA[g_s]);
   tu_scrivi(g_px + 10, g_py + 28, g_tw - 20, 18, #g_t, 4, CONTA[g_s] ? TU_ASH : TU_DUST, 0);
   g_s += 1;
 );
-lastn < 0 ? strcpy(#g_t, "Nessuna nota ricevuta. Note General MIDI: 36 cassa, 38 rullante, 42 charleston…")
-  : sprintf(#g_t, "Ultima nota %d (%s), forza %d · %d note in tutto", lastn, tu_voce(g_nomi, MAP[lastn & 127]), lastv, nhit);
+lastn < 0 ? strcpy(#g_t, tu_l("Nessuna nota ricevuta. Note General MIDI: 36 cassa, 38 rullante, 42 charleston…", "No notes received. General MIDI notes: 36 kick, 38 snare, 42 hi-hat…"))
+  : sprintf(#g_t, tu_l("Ultima nota %d (%s), forza %d · %d note in tutto", "Last note %d (%s), velocity %d · %d notes in all"), lastn, tu_voce(g_nomi, MAP[lastn & 127]), lastv, nhit);
 tu_scrivi(16, 178, tu_W - 32, 18, #g_t, 4, TU_ASH, 0);
-tu_interruttore(1, 1, 16, 212, 230, "LASCIA PASSARE LE NOTE");
-tu_scrivi(262, 212, 60, 26, "CANALE", 2, TU_ASH, 0);
-tu_scelta(2, 2, "Tutti|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", 316, 213, 100, "");
+tu_interruttore(1, 1, 16, 212, 230, tu_l("LASCIA PASSARE LE NOTE", "LET NOTES THROUGH"));
+tu_scrivi(262, 212, 60, 26, tu_l("CANALE", "CHANNEL"), 2, TU_ASH, 0);
+tu_scelta(2, 2, tu_l("Tutti|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", "All|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16"), 316, 213, 100, "");
 tu_guida_disegna();
 tu_fine();

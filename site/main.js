@@ -18,6 +18,8 @@
   // ---------------------------------------------------------------- lingua: italiano, o inglese se il browser non è in italiano
   const texts = $$("[data-en]");
   texts.forEach((el) => { el.dataset.it = el.innerHTML; });
+  const titles = $$("[data-en-title]");
+  titles.forEach((el) => { el.dataset.itTitle = el.title; });
   const arias = $$("[data-en-aria]");
   arias.forEach((el) => { el.dataset.itAria = el.getAttribute("aria-label") || ""; });
   const meta = {
@@ -31,9 +33,12 @@
     document.documentElement.lang = l;
     texts.forEach((el) => { el.innerHTML = l === "en" ? el.dataset.en : el.dataset.it; });
     arias.forEach((el) => el.setAttribute("aria-label", l === "en" ? el.dataset.enAria : el.dataset.itAria));
+    titles.forEach((el) => { el.title = l === "en" ? el.dataset.enTitle : el.dataset.itTitle; });
+    $$(".js-manual").forEach((a) => { a.href = l === "en" ? "manuale/en.html" : "manuale/"; });
     document.title = meta[l].title;
     $('meta[name="description"]').content = meta[l].desc;
     try { localStorage.setItem("thak.lang", l); } catch {}
+    document.dispatchEvent(new Event("thak:lang"));
     updateKofi();
   }
   let saved = null;
@@ -94,8 +99,17 @@
   });
   const direct = $(".js-direct");
   if (direct && C.download) direct.href = C.download;
-  $(".close-modal").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  // chiusura con la stessa strada dell'entrata
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  function closeDlg() {
+    if (!dlg.open || dlg.classList.contains("closing")) return;
+    if (reduce.matches) { dlg.close(); return; }
+    dlg.classList.add("closing");
+    setTimeout(() => { dlg.classList.remove("closing"); dlg.close(); }, 180);
+  }
+  $(".close-modal").addEventListener("click", closeDlg);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) closeDlg(); });
+  dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeDlg(); });
 
   // ---------------------------------------------------------------- manopole della console: si girano trascinando o con la rotella
   $$(".knob").forEach((k) => {
@@ -110,6 +124,67 @@
     });
     k.addEventListener("wheel", (e) => { e.preventDefault(); set(f - Math.sign(e.deltaY) * 2); }, { passive: false });
   });
+
+  // ---------------------------------------------------------------- scene: girano solo quando si vedono
+  const timers = new Map();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      e.target.classList.toggle("play", e.isIntersecting);
+      const start = e.target.__scene;
+      if (!start) continue;
+      if (e.isIntersecting && !timers.has(e.target)) timers.set(e.target, start());
+      if (!e.isIntersecting && timers.has(e.target)) { timers.get(e.target)(); timers.delete(e.target); }
+    }
+  }, { threshold: 0.25 });
+
+  // schermo live: Strofa → Ritornello → Assolo, il pad corrispondente si preme
+  const stage = $("#stage");
+  if (stage) {
+    const songs = { it: ["Strofa", "Ritornello", "Assolo", "Finale"], en: ["Verse", "Chorus", "Solo", "Outro"] };
+    const pads = $$(".pad");
+    let i = 1;
+    const paint = () => {
+      const L = songs[document.documentElement.lang === "en" ? "en" : "it"], n = L.length;
+      $(".prev", stage).textContent = L[(i + n - 1) % n];
+      $(".now b", stage).textContent = L[i];
+      $(".next", stage).textContent = L[(i + 1) % n];
+      $(".now small", stage).textContent = (document.documentElement.lang === "en" ? "GUITAR" : "CHITARRA") + ` · ${i + 2} / 16`;
+      pads.forEach((p, k) => p.classList.toggle("on", k === i + 1));
+    };
+    stage.closest(".scene").__scene = () => {
+      const t = setInterval(() => {
+        if (reduce.matches) return;
+        const pad = pads[((i + 1) % 4) + 1];
+        pad && pad.classList.add("hit");
+        setTimeout(() => pad && pad.classList.remove("hit"), 90);
+        stage.classList.add("swap");
+        setTimeout(() => { i = (i + 1) % 4; paint(); }, 150);
+        setTimeout(() => stage.classList.remove("swap"), 440);
+      }, 3200);
+      return () => clearInterval(t);
+    };
+    document.addEventListener("thak:lang", paint);
+  }
+
+  // telefono: ascolta (1,8 s) → frase riconosciuta → carica, poi una pausa
+  const phone = $("#phone");
+  if (phone) {
+    phone.closest(".scene").__scene = () => {
+      if (reduce.matches) { phone.classList.add("heard", "done"); return () => {}; }
+      const ts = [];
+      const cycle = () => {
+        phone.classList.remove("heard", "done");
+        phone.classList.add("listen");
+        ts.push(setTimeout(() => { phone.classList.remove("listen"); phone.classList.add("heard"); }, 1800));
+        ts.push(setTimeout(() => phone.classList.add("done"), 2400));
+      };
+      cycle();
+      const t = setInterval(cycle, 6500);
+      return () => { clearInterval(t); ts.forEach(clearTimeout); };
+    };
+  }
+
+  $$(".scene").forEach((s) => io.observe(s));
 
   setLang(lang0);
 })();

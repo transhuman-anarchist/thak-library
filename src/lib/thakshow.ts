@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // Thak Show (iterazione 24): tutto lo show in un plugin solo, in REAPER. L'app lo legge e lo comanda
 // attraverso il ponte (show_ts_*), che parla col plugin nella memoria condivisa "ThakShow".
 
@@ -31,7 +32,7 @@ export interface TsStato {
   aperto?: boolean; reastream?: boolean; armata?: boolean; cursore?: number;
 }
 
-export const nomeScena = (s: Pick<TsScena, "n" | "nome">) => s.nome?.trim() || `Scena ${s.n}`;
+export const nomeScena = (s: Pick<TsScena, "n" | "nome">) => s.nome?.trim() || `${tr("Scena")} ${s.n}`;
 
 /** Scene che hanno almeno un cue sulla timeline. */
 export function sceneInTimeline(cue: TsCue[] | undefined): Set<number> {

@@ -8,6 +8,7 @@ local core = dofile(dir .. "thak_skin_core.lua")
 -- ------------------------------------------------------------------ stile
 local ui = dofile(dir .. "thak_skin_ui.lua")
 local C, col, cut_rect, text = ui.C, ui.col, ui.cut_rect, ui.text
+local T = core.T
 
 -- Font propri (più piccoli di quelli di ui.fonts: qui la finestra è fitta), con i nomi GDI giusti.
 local function fonts()
@@ -99,8 +100,8 @@ local function engine_running()
 end
 
 local function edit_exclusions()
-  local ok, v = reaper.GetUserInputs("Thak Skin — parole escluse", 1,
-    "Parole separate da virgola:,extrawidth=320", core.get("escludi"))
+  local ok, v = reaper.GetUserInputs(T("Thak Skin — parole escluse", "Thak Skin — excluded words"), 1,
+    T("Parole separate da virgola:", "Comma-separated words:") .. ",extrawidth=320", core.get("escludi"))
   if ok then core.set("escludi", v) end
 end
 
@@ -127,24 +128,24 @@ local function draw()
   -- intestazione
   text("thak skin", pad, 14, 1, C.bone)
   local running = engine_running()
-  local status = running and "MOTORE · ACCESO" or "MOTORE · SPENTO"
+  local status = running and T("MOTORE · ACCESO", "ENGINE · ON") or T("MOTORE · SPENTO", "ENGINE · OFF")
   gfx.setfont(4); local sw = gfx.measurestr(status)
   col(running and C.signal or C.dust); gfx.circle(W - pad - sw - 12, 30, 4, 1)
   text(status, W - pad - sw, 23, 4, running and C.signal or C.dust)
 
   -- colonna 1: colori
-  local y = section("colori", x1, 62, colw)
-  y = toggle("col_cartelle", "Colore per cartella", x1, y, colw)
-  y = toggle("col_nomi", "Colore dal nome", x1, y, colw)
-  y = toggle("nomi_su_figlie", "Il nome vince anche nelle cartelle", x1, y, colw)
-  y = slider("scurisci", "Scurimento per livello", x1, y + 4, colw, 0, 50, "%")
-  y = slider("gradiente", "Gradiente tra sorelle", x1, y, colw, 0, 30, "%")
+  local y = section(T("colori", "colours"), x1, 62, colw)
+  y = toggle("col_cartelle", T("Colore per cartella", "Colour by folder"), x1, y, colw)
+  y = toggle("col_nomi", T("Colore dal nome", "Colour from name"), x1, y, colw)
+  y = toggle("nomi_su_figlie", T("Il nome vince anche nelle cartelle", "Name wins inside folders too"), x1, y, colw)
+  y = slider("scurisci", T("Scurimento per livello", "Darkening per level"), x1, y + 4, colw, 0, 50, "%")
+  y = slider("gradiente", T("Gradiente tra sorelle", "Gradient between siblings"), x1, y, colw, 0, 30, "%")
   local ex = core.get("escludi")
-  if button(ex == "" and "Parole escluse…" or ("Escluse: " .. ex):sub(1, 32), x1, y, colw) then edit_exclusions() end
+  if button(ex == "" and T("Parole escluse…", "Excluded words…") or (T("Escluse: ", "Excluded: ") .. ex):sub(1, 32), x1, y, colw) then edit_exclusions() end
   y = y + 44
 
   -- palette: clic su un colore per cambiare le sue parole
-  text("GRUPPI · CLIC PER CAMBIARE NOMI, COLORI E PAROLE", x1, y, 4, C.ash); y = y + 18
+  text(T("GRUPPI · CLIC PER CAMBIARE NOMI, COLORI E PAROLE", "GROUPS · CLICK TO CHANGE NAMES, COLOURS AND WORDS"), x1, y, 4, C.ash); y = y + 18
   local sw2 = math.floor(colw / 7)
   for i, c in ipairs(core.gruppi()) do
     local cx = x1 + ((i - 1) % 7) * sw2
@@ -158,32 +159,32 @@ local function draw()
       if clicked then reaper.Main_OnCommand(script_cmd("Thak Skin - colori delle tracce.lua"), 0) end
     end
   end
-  if button("Colori delle tracce…", x1, y + 96, colw, true) then
+  if button(T("Colori delle tracce…", "Track colours…"), x1, y + 96, colw, true) then
     reaper.Main_OnCommand(script_cmd("Thak Skin - colori delle tracce.lua"), 0)
   end
 
   -- colonna 2: spazio
-  y = section("spazio", x2, 62, colw)
-  y = toggle("separatori", "Separatore tra i gruppi", x2, y, colw)
-  y = toggle("altezze", "Altezze automatiche", x2, y, colw)
-  y = slider("h_cartella", "Altezza cartella", x2, y + 4, colw, 24, 120, " px")
-  y = slider("h_figlia", "Altezza figlia", x2, y, colw, 20, 100, " px")
-  y = slider("h_compatta", "Altezza compatta", x2, y, colw, 18, 60, " px")
-  y = slider("soglia_compatta", "Compatta oltre", x2, y, colw, 8, 80, " tracce")
+  y = section(T("spazio", "spacing"), x2, 62, colw)
+  y = toggle("separatori", T("Separatore tra i gruppi", "Separator between groups"), x2, y, colw)
+  y = toggle("altezze", T("Altezze automatiche", "Automatic heights"), x2, y, colw)
+  y = slider("h_cartella", T("Altezza cartella", "Folder height"), x2, y + 4, colw, 24, 120, " px")
+  y = slider("h_figlia", T("Altezza figlia", "Child height"), x2, y, colw, 20, 100, " px")
+  y = slider("h_compatta", T("Altezza compatta", "Compact height"), x2, y, colw, 18, 60, " px")
+  y = slider("soglia_compatta", T("Compatta oltre", "Compact above"), x2, y, colw, 8, 80, T(" tracce", " tracks"))
 
-  y = section("segni thak", x2, y + 4, colw)
-  y = toggle("segni", "Numero in ottone (tono) e in fuoco (mancante)", x2, y, colw)
+  y = section(T("segni thak", "thak marks"), x2, y + 4, colw)
+  y = toggle("segni", T("Numero in ottone (tono) e in fuoco (mancante)", "Number in brass (tone) and fire (missing)"), x2, y, colw)
 
   -- tracce nuove al posto giusto (le stesse azioni si possono mettere su un tasto)
-  y = section("tracce", x2, y + 4, colw)
+  y = section(T("tracce", "tracks"), x2, y + 4, colw)
   local b3 = math.floor((colw - 16) / 3)
-  if button("Isolata", x2, y, b3) then
+  if button(T("Isolata", "Standalone"), x2, y, b3) then
     reaper.Main_OnCommand(script_cmd("Thak Skin - nuova traccia isolata.lua"), 0)
   end
-  if button("In cartella", x2 + b3 + 8, y, b3) then
+  if button(T("In cartella", "In folder"), x2 + b3 + 8, y, b3) then
     reaper.Main_OnCommand(script_cmd("Thak Skin - nuova traccia nella cartella.lua"), 0)
   end
-  if button("Cartella", x2 + (b3 + 8) * 2, y, b3) then
+  if button(T("Cartella", "Folder"), x2 + (b3 + 8) * 2, y, b3) then
     reaper.Main_OnCommand(script_cmd("Thak Skin - nuova cartella.lua"), 0)
   end
 
@@ -191,23 +192,23 @@ local function draw()
   local by = H - 92
   col(C.line); gfx.line(pad, by - 14, W - pad, by - 14)
   local bw = math.floor((W - pad * 2 - 3 * 12) / 4)
-  if button(running and "Spegni motore" or "Accendi motore", pad, by, bw, false, running) then
+  if button(running and T("Spegni motore", "Stop engine") or T("Accendi motore", "Start engine"), pad, by, bw, false, running) then
     reaper.Main_OnCommand(script_cmd("Thak Skin - automatico (on-off).lua"), 0)
   end
-  if button("Applica ora", pad + (bw + 12), by, bw, true) then
+  if button(T("Applica ora", "Apply now"), pad + (bw + 12), by, bw, true) then
     reaper.Main_OnCommand(script_cmd("Thak Skin - applica ora.lua"), 0)
   end
-  if button("Togli tutto", pad + (bw + 12) * 2, by, bw) then
+  if button(T("Togli tutto", "Remove all"), pad + (bw + 12) * 2, by, bw) then
     reaper.Main_OnCommand(script_cmd("Thak Skin - togli tutto.lua"), 0)
   end
-  if button("Aggancia", pad + (bw + 12) * 3, by, bw) then
+  if button(T("Aggancia", "Dock"), pad + (bw + 12) * 3, by, bw) then
     local d = gfx.dock(-1)
     gfx.dock(d & 1 == 1 and 0 or 1)
   end
   local ty = by + 40
   local tw2 = math.floor((W - pad * 2 - 12) / 2)
-  if button("Tema Thak", pad, ty, tw2) then reaper.OpenColorThemeFile(theme_path("Thak")) end
-  if button("Tema Thak Live", pad + tw2 + 12, ty, tw2) then reaper.OpenColorThemeFile(theme_path("Thak Live")) end
+  if button(T("Tema Thak", "Thak theme"), pad, ty, tw2) then reaper.OpenColorThemeFile(theme_path("Thak")) end
+  if button(T("Tema Thak Live", "Thak Live theme"), pad + tw2 + 12, ty, tw2) then reaper.OpenColorThemeFile(theme_path("Thak Live")) end
 
   gfx.setcursor(hover_any and 32649 or 32512)
 end

@@ -6,6 +6,7 @@ import type { KeyFired } from "../../lib/keys";
 import { useStore } from "../../store";
 import { Card, PresetCard } from "../Card";
 import { Monogram } from "../icons";
+import { tr } from "../../lib/i18n";
 
 /**
  * Sidecar (design §6): colonna larga 320, alta quanto lo schermo, sempre in primo piano sul
@@ -45,15 +46,15 @@ export function Sidecar() {
         <span className="sc-mark"><Monogram size={20} spines={false} /></span>
         <span className="title">Sidecar</span>
         <span className="spacer" />
-        <button className="icon-btn" title="Chiudi (o premi di nuovo il tasto della Sidecar)" onClick={() => formsApi.hide("sidecar")}>×</button>
+        <button className="icon-btn" title={tr("Chiudi (o premi di nuovo il tasto della Sidecar)")} onClick={() => formsApi.hide("sidecar")}>×</button>
       </div>
       <div className="sc-tools">
-        <div className="edge"><input className="field" placeholder="Cerca" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQ("")} /></div>
+        <div className="edge"><input className="field" placeholder={tr("Cerca")} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQ("")} /></div>
         <div className="edge sel">
           <select className="field" value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="preferiti">Preferiti</option>
-            <option value="tutti">Tutti i plugin</option>
-            <option value="preset">Preset di tono</option>
+            <option value="preferiti">{tr("Preferiti")}</option>
+            <option value="tutti">{tr("Tutti i plugin")}</option>
+            <option value="preset">{tr("Preset di tono")}</option>
             {lib.deck.map((d) => <option key={d.id} value={`deck:${d.id}`}>Deck · {d.nome}</option>)}
           </select>
         </div>
@@ -62,7 +63,7 @@ export function Sidecar() {
         {presets.map((pr) => <PresetCard key={`p${pr.id}`} pr={pr} />)}
         {shown.map((i) => <Card key={i.p.id} p={i.p} />)}
         {loaded && !shown.length && !presets.length && (
-          <p className="dust sc-empty">{scope === "preferiti" ? "Nessun preferito: segna le carte con la stella" : "Nessuna carta"}</p>
+          <p className="dust sc-empty">{scope === "preferiti" ? tr("Nessun preferito: segna le carte con la stella") : tr("Nessuna carta")}</p>
         )}
       </div>
     </div>

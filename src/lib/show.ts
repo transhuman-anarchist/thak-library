@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { FxNome } from "./jsfx";
 import type { Analisi } from "./base";
+import { tr } from "./i18n";
 
 /**
  * Console live (iterazione 21): tipi speculari a `src-tauri/src/show`, comandi e il motore delle
@@ -282,7 +283,7 @@ export function nuovaReazione(p: Partial<Reazione> = {}): Reazione {
 export function nuovoLivello(tipo: Livello["tipo"], p: Partial<Livello> = {}): Livello {
   return {
     id: uid(),
-    nome: tipo === "media" ? "Immagini" : tipo === "colore" ? "Colore" : "Testo",
+    nome: tr(tipo === "media" ? "Immagini" : tipo === "colore" ? "Colore" : "Testo"),
     tipo,
     media: [],
     colore: tipo === "colore" ? "#e3122d" : "#ffffff",

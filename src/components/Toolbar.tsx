@@ -3,6 +3,7 @@ import { facets, NO_FILTERS, type Filters } from "../lib/filter";
 import { FORMATI } from "../lib/library";
 import { useStore, type View } from "../store";
 import { StarIcon, UiIcon } from "./icons";
+import { tr } from "../lib/i18n";
 
 const VIEWS = [
   { id: "griglia", label: "Griglia" },
@@ -28,13 +29,13 @@ export const Toolbar = forwardRef<HTMLInputElement, { shown: number }>(function 
             <input
               ref={searchRef}
               className="field"
-              placeholder="Cerca"
-              aria-label="Cerca nome, marca, categoria, tag"
+              placeholder={tr("Cerca")}
+              aria-label={tr("Cerca nome, marca, categoria, tag")}
               value={query}
               onChange={(e) => set({ query: e.target.value })}
               onKeyDown={(e) => e.key === "Escape" && set({ query: "" })}
             />
-            <button className="kbd" title="Palette dei comandi" onClick={() => useStore.setState({ paletteOpen: true })}>
+            <button className="kbd" title={tr("Palette dei comandi")} onClick={() => useStore.setState({ paletteOpen: true })}>
               Ctrl K
             </button>
           </label>
@@ -46,7 +47,7 @@ export const Toolbar = forwardRef<HTMLInputElement, { shown: number }>(function 
           {VIEWS.map((v) => (
             <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => set({ view: v.id as View })}>
               <UiIcon name={v.id} />
-              {v.label}
+              {tr(v.label)}
             </button>
           ))}
         </div>
@@ -64,14 +65,14 @@ export const Toolbar = forwardRef<HTMLInputElement, { shown: number }>(function 
         ))}
         <span className="tb-sep" />
         <div className="edge sel">
-          <select className="field" aria-label="Categoria" value={filters.categoria ?? ""} onChange={(e) => upd({ categoria: e.target.value || null })}>
-            <option value="">Categoria</option>
+          <select className="field" aria-label={tr("Categoria")} value={filters.categoria ?? ""} onChange={(e) => upd({ categoria: e.target.value || null })}>
+            <option value="">{tr("Categoria")}</option>
             {f.categorie.map(([c]) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <div className="edge sel">
-          <select className="field" aria-label="Marca" value={filters.marca ?? ""} onChange={(e) => upd({ marca: e.target.value || null })}>
-            <option value="">Marca</option>
+          <select className="field" aria-label={tr("Marca")} value={filters.marca ?? ""} onChange={(e) => upd({ marca: e.target.value || null })}>
+            <option value="">{tr("Marca")}</option>
             {f.marche.map(([m]) => <option key={m} value={m}>{m}</option>)}
           </select>
         </div>
@@ -83,7 +84,7 @@ export const Toolbar = forwardRef<HTMLInputElement, { shown: number }>(function 
             </select>
           </div>
         )}
-        <button className="chip" aria-pressed={filters.soloPreferiti} title="Solo preferiti" onClick={() => upd({ soloPreferiti: !filters.soloPreferiti })}>
+        <button className="chip" aria-pressed={filters.soloPreferiti} title={tr("Solo preferiti")} onClick={() => upd({ soloPreferiti: !filters.soloPreferiti })}>
           <StarIcon size={12} filled={filters.soloPreferiti} />
         </button>
         {active && (
@@ -91,7 +92,7 @@ export const Toolbar = forwardRef<HTMLInputElement, { shown: number }>(function 
             className="chip clear"
             onClick={() => set({ filters: NO_FILTERS })}
           >
-            Azzera
+            {tr("Azzera")}
           </button>
         )}
       </div>

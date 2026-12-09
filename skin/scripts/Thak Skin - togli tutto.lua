@@ -12,4 +12,5 @@ if reaper.GetExtState(core.SECTION, "running") == "1" then
 end
 reaper.Undo_BeginBlock2(0)
 core.reset(0)
-reaper.Undo_EndBlock2(0, "Thak Skin: togli colori e spazi automatici", -1)
+reaper.Undo_EndBlock2(0, core.T("Thak Skin: togli colori e spazi automatici",
+  "Thak Skin: remove automatic colours and spacing"), -1)

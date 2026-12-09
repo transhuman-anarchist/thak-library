@@ -14,6 +14,7 @@ local core = dofile(dir .. "thak_skin_core.lua")
 local ui = dofile(dir .. "thak_skin_ui.lua")
 local C, col, cut_rect, text, tw = ui.C, ui.col, ui.cut_rect, ui.text, ui.tw
 local K = ui.K
+local T = core.T
 
 -- ------------------------------------------------------------------ stato
 local scroll, content_h = 0, 0
@@ -68,17 +69,17 @@ local function riapplica(tr)
     core.ext_set(tr, "col", nil)
   end
   core.apply(0)
-  reaper.Undo_EndBlock("Thak Skin: colori delle tracce", -1)
+  reaper.Undo_EndBlock(T("Thak Skin: colori delle tracce", "Thak Skin: track colours"), -1)
 end
 
 local function rinomina(t, after)
   ui.prompt_open {
-    title = "Rinomina la traccia " .. t.num, label = "Nome della traccia", value = t.name,
-    placeholder = "Nome della traccia",
+    title = T("Rinomina la traccia ", "Rename track ") .. t.num, label = T("Nome della traccia", "Track name"), value = t.name,
+    placeholder = T("Nome della traccia", "Track name"),
     on_ok = function(v)
       reaper.GetSetMediaTrackInfo_String(t.tr, "P_NAME", v, true)
       riapplica(t.tr)
-      say("Traccia rinominata: " .. (v ~= "" and v or "(senza nome)"))
+      say(T("Traccia rinominata: ", "Track renamed: ") .. (v ~= "" and v or T("(senza nome)", "(no name)")))
       if after then after(v) end
     end,
   }
@@ -89,7 +90,7 @@ local function usa_gruppo(t, g)
     if not tt or tt.parola == "" then return end
     core.scegli_nome(tt.parola, g and g.id or "nessuno")
     riapplica(tt.tr)
-    say("«" .. tt.name .. "» ora è nel gruppo " .. (g and g.nome or "nessuno"))
+    say("«" .. tt.name .. T("» ora è nel gruppo ", "» is now in group ") .. (g and g.nome or T("nessuno", "none")))
   end
   if t.parola == "" then
     rinomina(t, function() assegna(sel_track()) end) -- senza nome non c'è una parola da ricordare
@@ -157,7 +158,7 @@ local function card(g, idx, x, y, w, t)
     pos[i] = { cx, cy }
     cx = cx + cw + GAP
   end
-  local add_w = tw("+ PAROLA", 5) + 24
+  local add_w = tw(T("+ PAROLA", "+ WORD"), 5) + 24
   if cx + add_w > max_x then cx = left; cy = cy + 32 end
   local add_pos = { cx, cy + 1 }
   local h = cy + 30 + 14 - y
@@ -196,18 +197,18 @@ local function card(g, idx, x, y, w, t)
   if nhov then ui.hover_any = true end
   local nact = list_focusable(nid, left - 4, y + 10, nw + 8, 34)
   text(nome, left, y + 12, 7, (nhov or nfoc) and C.signalHi or C.bone)
-  if nhov or nfoc then text("rinomina", left + nw + 14, y + 18, 4, C.ash) end
+  if nhov or nfoc then text(T("rinomina", "rename"), left + nw + 14, y + 18, 4, C.ash) end
   if (nhov and ui.clicked) or nact then
     ui.prompt_open {
-      title = "Nome del gruppo", label = "Come si chiama questo gruppo", value = g.nome,
-      on_ok = function(v) if v ~= "" then core.set_nome_gruppo(g, v); say("Gruppo rinominato: " .. v) end end,
+      title = T("Nome del gruppo", "Group name"), label = T("Come si chiama questo gruppo", "What this group is called"), value = g.nome,
+      on_ok = function(v) if v ~= "" then core.set_nome_gruppo(g, v); say(T("Gruppo rinominato: ", "Group renamed: ") .. v) end end,
     }
   end
 
   -- a destra: usa per la traccia selezionata (acceso = è il suo gruppo), togli il gruppo
   local bx = x + w - 18 - 30
   if t then
-    local label = assegnata and "Gruppo della traccia" or "Usa per la traccia"
+    local label = assegnata and T("Gruppo della traccia", "Track's group") or T("Usa per la traccia", "Use for the track")
     local uw = tw(label:upper(), 5) + 28
     if ui.button(g.id .. ":usa", label, bx - uw - 8, y + 12, uw, assegnata and "primary" or nil, hit_list, 30)
       and not assegnata then
@@ -225,9 +226,9 @@ local function card(g, idx, x, y, w, t)
   gfx.setfont(3); local xw, xh = gfx.measurestr("×")
   text("×", bx + (30 - xw) / 2, y + 12 + (30 - xh) / 2, 3, (xhov or xfoc) and C.signalHi or C.ash)
   if (xhov and ui.clicked) or xact then
-    if reaper.MB("Togliere il gruppo «" .. g.nome .. "»? Le tracce con quelle parole non prenderanno più il suo colore.",
+    if reaper.MB(T("Togliere il gruppo «", "Remove the group «") .. g.nome .. T("»? Le tracce con quelle parole non prenderanno più il suo colore.", "»? Tracks with those words will no longer take its colour."),
       "Thak Skin", 4) == 6 then
-      core.togli_gruppo(g); riapplica(); say("Gruppo tolto: " .. g.nome)
+      core.togli_gruppo(g); riapplica(); say(T("Gruppo tolto: ", "Group removed: ") .. g.nome)
     end
     ui.swallow_click()
   end
@@ -240,21 +241,21 @@ local function card(g, idx, x, y, w, t)
     if del then
       local list = {}
       for j, x2 in ipairs(words) do if j ~= i then list[#list + 1] = x2 end end
-      core.set_parole(g, list); riapplica(); say("Parola tolta: " .. wd)
+      core.set_parole(g, list); riapplica(); say(T("Parola tolta: ", "Word removed: ") .. wd)
     end
   end
-  if #words == 0 then text("nessuna parola", left, add_pos[2] + 1, 3, C.dust) end
-  local _, add = ghost(g.id .. ":aggiungi", "+ parola", #words == 0 and left + tw("nessuna parola", 3) + 18 or add_pos[1], add_pos[2])
+  if #words == 0 then text(T("nessuna parola", "no words"), left, add_pos[2] + 1, 3, C.dust) end
+  local _, add = ghost(g.id .. ":aggiungi", T("+ parola", "+ word"), #words == 0 and left + tw(T("nessuna parola", "no words"), 3) + 18 or add_pos[1], add_pos[2])
   if add then
     ui.prompt_open {
-      title = "Parole per «" .. g.nome .. "»", label = "Anche più di una, separate da virgola",
-      placeholder = "es. kick, cassa, bd",
+      title = T("Parole per «", "Words for «") .. g.nome .. "»", label = T("Anche più di una, separate da virgola", "One or more, comma-separated"),
+      placeholder = T("es. kick, cassa, bd", "e.g. kick, bd, bass drum"),
       on_ok = function(v)
         if v == "" then return end
         local list = {}
         for _, x2 in ipairs(words) do list[#list + 1] = x2 end
         for _, x2 in ipairs(split_words(v)) do list[#list + 1] = x2 end
-        core.set_parole(g, list); riapplica(); say("Parole aggiunte a " .. g.nome)
+        core.set_parole(g, list); riapplica(); say(T("Parole aggiunte a ", "Words added to ") .. g.nome)
       end,
     }
   end
@@ -273,7 +274,7 @@ local function card(g, idx, x, y, w, t)
       if hex:upper() == g.col:upper() then col(C.bone); cut_rect(px - 3, py - 3, 34, 34, 7, false)
       elseif ph or pf then col(C.ash); cut_rect(px - 3, py - 3, 34, 34, 7, false) end
       if (ph and ui.clicked) or pact then
-        core.set_colore_gruppo(g, hex); picker = nil; riapplica(); say("Nuovo colore per " .. g.nome)
+        core.set_colore_gruppo(g, hex); picker = nil; riapplica(); say(T("Nuovo colore per ", "New colour for ") .. g.nome)
         ui.set_focus(sid)
       end
     end
@@ -296,19 +297,19 @@ local function draw()
   for i, g in ipairs(gruppi) do
     y = y + card(g, i, pad, y, W - pad * 2, t) + 8
   end
-  if ui.button("nuovo", "+ Nuovo gruppo", pad, y + 4, 220, "primary", hit_list, 36) then
+  if ui.button("nuovo", T("+ Nuovo gruppo", "+ New group"), pad, y + 4, 220, "primary", hit_list, 36) then
     ui.prompt_open {
-      title = "Nuovo gruppo", label = "Nome del gruppo", placeholder = "es. Fiati",
+      title = T("Nuovo gruppo", "New group"), label = T("Nome del gruppo", "Group name"), placeholder = T("es. Fiati", "e.g. Brass"),
       on_ok = function(nome)
         if nome == "" then return end
         local id = core.nuovo_gruppo(nome, core.TAVOLOZZA[(#gruppi % #core.TAVOLOZZA) + 1])
         riapplica()
         ui.prompt_open {
-          title = "Parole per «" .. nome .. "»", label = "Parole nel nome delle tracce, separate da virgola",
+          title = T("Parole per «", "Words for «") .. nome .. "»", label = T("Parole nel nome delle tracce, separate da virgola", "Words in track names, comma-separated"),
           value = nome:lower(),
           on_ok = function(parole)
             if parole ~= "" then core.set_parole(core.categoria_per_id(id), split_words(parole)) end
-            riapplica(); say("Gruppo creato: " .. nome)
+            riapplica(); say(T("Gruppo creato: ", "Group created: ") .. nome)
           end,
         }
       end,
@@ -320,16 +321,16 @@ local function draw()
   -- nomi scelti traccia per traccia
   local scelti = core.nomi_scelti()
   if #scelti > 0 then
-    text("NOMI SCELTI PER UNA TRACCIA", pad, y + 6, 5, C.ash)
+    text(T("NOMI SCELTI PER UNA TRACCIA", "NAMES CHOSEN FOR A TRACK"), pad, y + 6, 5, C.ash)
     y = y + 34
     local cx = pad
     for _, s in ipairs(scelti) do
       local g = core.categoria_per_id(s[2])
-      local label = s[1] .. "  →  " .. (s[2] == "nessuno" and "nessun colore" or (g and g.nome or s[2]))
+      local label = s[1] .. "  →  " .. (s[2] == "nessuno" and T("nessun colore", "no colour") or (g and g.nome or s[2]))
       local cw = tw(label, 3)
       if cx + cw > W - pad then cx = pad; y = y + 32 end
       local _, del = word("scelto:" .. s[1], label, cx, y)
-      if del then core.scegli_nome(s[1], nil); riapplica(); say("Tolto il nome scelto: " .. s[1]) end
+      if del then core.scegli_nome(s[1], nil); riapplica(); say(T("Tolto il nome scelto: ", "Chosen name removed: ") .. s[1]) end
       cx = cx + cw + GAP
     end
     y = y + 40
@@ -343,12 +344,12 @@ local function draw()
   col("#000000", 0.7); gfx.line(0, 78, W, 78)
   col("#FFFFFF", 0.06); gfx.line(0, 79, W, 79)
   col(C.signal); gfx.rect(0, 0, W, 3, 1)
-  ui.title("colori delle tracce", pad, 12)
-  text("Una traccia prende il colore del primo gruppo che trova nel suo nome.", pad, 54, 3, C.ash)
-  if ui.button("ripristina", "Ripristina", W - pad - 140, 18, 140) then
-    if reaper.MB("Rimettere nomi, colori e parole come all'inizio? Si perdono anche i gruppi nuovi e i nomi scelti.",
+  ui.title(T("colori delle tracce", "track colours"), pad, 12)
+  text(T("Una traccia prende il colore del primo gruppo che trova nel suo nome.", "A track takes the colour of the first group found in its name."), pad, 54, 3, C.ash)
+  if ui.button("ripristina", T("Ripristina", "Reset"), W - pad - 140, 18, 140) then
+    if reaper.MB(T("Rimettere nomi, colori e parole come all'inizio? Si perdono anche i gruppi nuovi e i nomi scelti.", "Restore names, colours and words to the defaults? New groups and chosen names are lost too."),
       "Thak Skin", 4) == 6 then
-      core.ripristina_gruppi(); riapplica(); say("Gruppi ripristinati")
+      core.ripristina_gruppi(); riapplica(); say(T("Gruppi ripristinati", "Groups restored"))
     end
     ui.swallow_click()
   end
@@ -359,20 +360,20 @@ local function draw()
   col(t and C.lineHi or C.line); cut_rect(pad, ty, W - pad * 2, 62, 10, false)
   if t then
     col(t.hex or C.line); gfx.rect(pad + 1, ty + 10, 5, 42, 1)
-    text("TRACCIA " .. t.num, pad + 20, ty + 7, 5, C.nebula)
-    text(t.name ~= "" and t.name or "(senza nome)", pad + 20, ty + 26, 2, t.name ~= "" and C.bone or C.ash)
+    text(T("TRACCIA ", "TRACK ") .. t.num, pad + 20, ty + 7, 5, C.nebula)
+    text(t.name ~= "" and t.name or T("(senza nome)", "(no name)"), pad + 20, ty + 26, 2, t.name ~= "" and C.bone or C.ash)
     local bw = 140
     local rx = W - pad - 14 - bw
-    local stato = t.gruppo and t.gruppo.nome:upper() or "NESSUN GRUPPO"
+    local stato = t.gruppo and t.gruppo.nome:upper() or T("NESSUN GRUPPO", "NO GROUP")
     local sw = tw(stato, 7)
     local gx = rx - sw - 22
     text(stato, gx, ty + 16, 7, t.gruppo and C.bone or C.dust)
     if t.gruppo then col(t.gruppo.col); cut_rect(gx - 26, ty + 22, 16, 16, 4, true) end
-    if ui.button("rinomina_traccia", "Rinomina", rx, ty + 15, bw, nil, nil, 32) or (ui.key == K.f2) then
+    if ui.button("rinomina_traccia", T("Rinomina", "Rename"), rx, ty + 15, bw, nil, nil, 32) or (ui.key == K.f2) then
       ui.key = 0; rinomina(t)
     end
   else
-    text("Seleziona una traccia in REAPER: qui potrai darle un gruppo con un clic.", pad + 20, ty + 18, 3, C.ash)
+    text(T("Seleziona una traccia in REAPER: qui potrai darle un gruppo con un clic.", "Select a track in REAPER: here you can give it a group with one click."), pad + 20, ty + 18, 3, C.ash)
   end
 
   ui.front(false)
@@ -382,12 +383,12 @@ local function draw()
   col(C.hull); gfx.rect(0, fy, W, FOOT_H, 1)
   col("#FFFFFF", 0.08); gfx.line(0, fy, W, fy)
   col("#000000", 0.7); gfx.line(0, fy - 1, W, fy - 1)
-  local msg = "Tab o frecce: spostati  ·  Invio: usa  ·  Canc: togli una parola  ·  Esc: chiudi"
+  local msg = T("Tab o frecce: spostati  ·  Invio: usa  ·  Canc: togli una parola  ·  Esc: chiudi", "Tab or arrows: move  ·  Enter: use  ·  Del: remove a word  ·  Esc: close")
   local mcol = C.ash
   if status_msg and reaper.time_precise() - status_t < 4 then msg, mcol = status_msg, C.nebula end
   text(msg, pad, fy + 15, 4, mcol)
   local dw = 120
-  if ui.button("dock", gfx.dock(-1) & 1 == 1 and "Sgancia" or "Aggancia", W - pad - dw, fy + 9, dw) then
+  if ui.button("dock", gfx.dock(-1) & 1 == 1 and T("Sgancia", "Undock") or T("Aggancia", "Dock"), W - pad - dw, fy + 9, dw) then
     local d = gfx.dock(-1); gfx.dock(d & 1 == 1 and 0 or 1)
   end
 

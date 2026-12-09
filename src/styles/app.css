@@ -1206,3 +1206,11 @@ button.rk-lib-row:hover { border-color: var(--line-hi); }
 .support-note p { margin: 0 0 12px; }
 .support-note strong { font-weight: 600; }
 .support-note-btns { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* Targhetta BETA della console live (Show): ambra sobria, non il cremisi delle azioni né l'ottone dei toni. */
+.beta-tag {
+  display: inline-block; align-self: center; font: 600 10px/1 var(--f-data); letter-spacing: 0.14em;
+  padding: 3px 5px 2px; border: 1px solid color-mix(in srgb, var(--warn) 70%, transparent); color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, transparent); cursor: help; text-transform: uppercase;
+}
+.beta-tag.small { font-size: 8px; padding: 2px 3px 1px; margin-left: 4px; vertical-align: 1px; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useJoyride, STATUS, type Step, type TooltipRenderProps } from "react-joyride";
 import { UiIcon } from "./icons";
+import { tr } from "../lib/i18n";
 
 /**
  * Tiene il riquadro sotto l'intestazione della vista (titolo, libro, stato): Floating UI lo
@@ -42,10 +43,10 @@ function Tip({ step, index, size, isLastStep, backProps, primaryProps, skipProps
         </div>
         <div className="tour-tip-body">{step.content}</div>
         <div className="tour-tip-foot">
-          {!isLastStep && <button className="chip" {...skipProps}>Salta</button>}
+          {!isLastStep && <button className="chip" {...skipProps}>{tr("Salta")}</button>}
           <span className="spacer" />
-          {index > 0 && <button className="chip" {...backProps}>Indietro</button>}
-          <div className="edge"><button className="btn primary" {...primaryProps}>{isLastStep ? "Fine" : "Avanti"}</button></div>
+          {index > 0 && <button className="chip" {...backProps}>{tr("Indietro")}</button>}
+          <div className="edge"><button className="btn primary" {...primaryProps}>{isLastStep ? tr("Fine") : tr("Avanti")}</button></div>
         </div>
       </div>
     </div>
@@ -89,8 +90,8 @@ export function useTour(steps: Step[], testa = ".live-bank-head") {
 /** Il libro: un clic e parte il tutorial della vista. */
 export function TourButton({ onClick, label = "Tutorial" }: { onClick: () => void; label?: string }) {
   return (
-    <button className="back tour-book" data-tour="tutorial" title="Tutorial: le funzioni principali, passo per passo" onClick={onClick}>
-      <UiIcon name="libro" size={16} />{label}
+    <button className="back tour-book" data-tour="tutorial" title={tr("Tutorial: le funzioni principali, passo per passo")} onClick={onClick}>
+      <UiIcon name="libro" size={16} />{tr(label)}
     </button>
   );
 }

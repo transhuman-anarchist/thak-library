@@ -36,6 +36,7 @@ import thak_ui.jsfx-inc
 @init
 tu_dw = 600; tu_dh = 300;   // misura della console, per adattarla alla finestra
 tu_gn = 5;   // passi del tutorial (vedi guida())
+tu_beta = 1;   // targhetta BETA: lo show non è ancora provato con fari DMX veri
 BITS = 0;            // 80 bit del fotogramma LTC
 HALF = 100;          // 160 mezzi bit: livello dell'onda (bifase)
 NOTE = 300;
@@ -143,11 +144,11 @@ function aggiorna() (
 // ---------------------------------------------------------------- tutorial (il libro nella testata)
 function guida() (
   tu_g >= 0 ? (
-  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak timecode", "Uno per progetto, sulla traccia Timecode: manda la posizione di REAPER come LTC (audio) e MTC (MIDI), e i colpi come note, verso console luci e altre macchine.") :
-  tu_g == 1 ? tu_passo(16, 50, tu_W - 32, 88, "il timecode", "Quello che esce adesso, con le spie di LTC, MTC e note, i fotogrammi al secondo e lo stato del trasporto.") :
-  tu_g == 2 ? tu_passo(12, 142, tu_W - 24, 86, "che cosa esce", "FOTOGRAMMI AL SECONDO come la macchina che riceve. LTC esce in audio dal canale 1 (con il suo LIVELLO), MTC dall'uscita MIDI della traccia; COLPI COME NOTE manda i colpi di Thak Colpo.") :
-  tu_g == 3 ? tu_passo(12, 218, tu_W - 24, tu_H - 226, "partenza e note", "Il tempo da cui parte il timecode (ore, minuti, secondi, fotogrammi) e il canale MIDI delle note dei colpi.") :
-  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak timecode", tu_l("Uno per progetto, sulla traccia Timecode: manda la posizione di REAPER come LTC (audio) e MTC (MIDI), e i colpi come note, verso console luci e altre macchine.", "One per project, on the Timecode track: sends REAPER's position as LTC (audio) and MTC (MIDI), and the hits as notes, to lighting desks and other machines.")) :
+  tu_g == 1 ? tu_passo(16, 50, tu_W - 32, 88, tu_l("il timecode", "the timecode"), tu_l("Quello che esce adesso, con le spie di LTC, MTC e note, i fotogrammi al secondo e lo stato del trasporto.", "What is going out now, with the LTC, MTC and note lights, the frames per second and the transport state.")) :
+  tu_g == 2 ? tu_passo(12, 142, tu_W - 24, 86, tu_l("che cosa esce", "what goes out"), tu_l("FOTOGRAMMI AL SECONDO come la macchina che riceve. LTC esce in audio dal canale 1 (con il suo LIVELLO), MTC dall'uscita MIDI della traccia; COLPI COME NOTE manda i colpi di Thak Colpo.", "FRAMES PER SECOND to match the receiving machine. LTC goes out as audio on channel 1 (with its LEVEL), MTC from the track's MIDI output; HITS AS NOTES sends the hits of Thak Colpo.")) :
+  tu_g == 3 ? tu_passo(12, 218, tu_W - 24, tu_H - 226, tu_l("partenza e note", "start and notes"), tu_l("Il tempo da cui parte il timecode (ore, minuti, secondi, fotogrammi) e il canale MIDI delle note dei colpi.", "The time the timecode starts from (hours, minutes, seconds, frames) and the MIDI channel of the hit notes.")) :
+  tu_passo(tu_W - 44, 8, 32, 32, tu_l("il libro resta qui", "the book stays here"), tu_l("Riaprilo quando vuoi ripassare.", "Open it again whenever you want a refresher."));
   );
 );
 @slider
@@ -227,8 +228,8 @@ spl0 = lp;
 spl1 = lp;
 
 @gfx 600 300
-g_fps = "24|25|29,97 drop frame|29,97 non drop|30";
-tu_inizio("THAK TIMECODE", "LTC, MTC e colpi come note");
+g_fps = tu_l("24|25|29,97 drop frame|29,97 non drop|30", "24|25|29.97 drop frame|29.97 non drop|30");
+tu_inizio("THAK TIMECODE", tu_l("LTC, MTC e colpi come note", "LTC, MTC and hits as notes"));
 tu_guida_inizio();
 guida();
 g_play = play_state & 1;
@@ -237,23 +238,23 @@ sprintf(#g_t, "%02d:%02d:%02d%s%02d", lh, lm, ls, dfm ? ";" : ":", lf);
 tu_scrivi(16, 50, tu_W - 32, 88, #g_t, 5, g_play ? TU_BONE : TU_ASH, 1);
 tu_led(36, 72, slider2 >= 0.5 && g_play, TU_SIGNALHI); tu_scrivi(48, 64, 50, 16, "LTC", 2, slider2 >= 0.5 ? TU_ASH : TU_LINEHI, 0);
 tu_led(36, 94, slider4 >= 0.5, TU_SIGNALHI); tu_scrivi(48, 86, 50, 16, "MTC", 2, slider4 >= 0.5 ? TU_ASH : TU_LINEHI, 0);
-tu_led(36, 116, slider9 >= 0.5, TU_SIGNALHI); tu_scrivi(48, 108, 50, 16, "NOTE", 2, slider9 >= 0.5 ? TU_ASH : TU_LINEHI, 0);
+tu_led(36, 116, slider9 >= 0.5, TU_SIGNALHI); tu_scrivi(48, 108, 50, 16, tu_l("NOTE", "NOTES"), 2, slider9 >= 0.5 ? TU_ASH : TU_LINEHI, 0);
 sprintf(#g_t, "%s FPS", tu_maiuscolo(tu_voce(g_fps, mode)));
 tu_scrivi(16, 56, tu_W - 46, 16, #g_t, 2, TU_DUST, 2);
-tu_scrivi(16, 116, tu_W - 46, 16, g_play ? "IN RIPRODUZIONE" : "FERMO", 2, g_play ? TU_SIGNALHI : TU_DUST, 2);
+tu_scrivi(16, 116, tu_W - 46, 16, g_play ? tu_l("IN RIPRODUZIONE", "PLAYING") : tu_l("FERMO", "STOPPED"), 2, g_play ? TU_SIGNALHI : TU_DUST, 2);
 
-tu_scelta(1, 1, g_fps, 16, 150, 160, "FOTOGRAMMI AL SECONDO");
+tu_scelta(1, 1, g_fps, 16, 150, 160, tu_l("FOTOGRAMMI AL SECONDO", "FRAMES PER SECOND"));
 tu_interruttore(2, 2, 192, 165, 84, "LTC");
-tu_manopola(3, 3, -40, 0, 0.5, -12, 322, 185, "LIVELLO LTC", "%.1f dB", 0);
+tu_manopola(3, 3, -40, 0, 0.5, -12, 322, 185, tu_l("LIVELLO LTC", "LTC LEVEL"), "%.1f dB", 0);
 tu_interruttore(4, 4, 368, 165, 84, "MTC");
-tu_interruttore(9, 9, 462, 165, tu_W - 478, "COLPI COME NOTE");
+tu_interruttore(9, 9, 462, 165, tu_W - 478, tu_l("COLPI COME NOTE", "HITS AS NOTES"));
 
-tu_sezione(16, 222, tu_W - 32, "PARTENZA E NOTE");
-tu_numero(5, 5, 0, 23, 1, 0, 16, 240, 60, "ORE", "%02d");
-tu_numero(6, 6, 0, 59, 1, 0, 84, 240, 60, "MINUTI", "%02d");
-tu_numero(7, 7, 0, 59, 1, 0, 152, 240, 60, "SECONDI", "%02d");
-tu_numero(8, 8, 0, 29, 1, 0, 220, 240, 80, "FOTOGRAMMI", "%02d");
-tu_numero(10, 10, 1, 16, 1, 10, 330, 240, 100, "CANALE NOTE", "%d");
+tu_sezione(16, 222, tu_W - 32, tu_l("PARTENZA E NOTE", "START AND NOTES"));
+tu_numero(5, 5, 0, 23, 1, 0, 16, 240, 60, tu_l("ORE", "HOURS"), "%02d");
+tu_numero(6, 6, 0, 59, 1, 0, 84, 240, 60, tu_l("MINUTI", "MINUTES"), "%02d");
+tu_numero(7, 7, 0, 59, 1, 0, 152, 240, 60, tu_l("SECONDI", "SECONDS"), "%02d");
+tu_numero(8, 8, 0, 29, 1, 0, 220, 240, 80, tu_l("FOTOGRAMMI", "FRAMES"), "%02d");
+tu_numero(10, 10, 1, 16, 1, 10, 330, 240, 100, tu_l("CANALE NOTE", "NOTE CHANNEL"), "%d");
 tu_cambio ? aggiorna();
 tu_guida_disegna();
 tu_fine();

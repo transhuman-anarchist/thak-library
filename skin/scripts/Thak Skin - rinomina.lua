@@ -10,6 +10,7 @@ local dir = ({ reaper.get_action_context() })[2]:match("^(.*[\\/])")
 local core = dofile(dir .. "thak_skin_core.lua")
 local ui = dofile(dir .. "thak_skin_ui.lua")
 local C, col, cut_rect, text = ui.C, ui.col, ui.cut_rect, ui.text
+local T = core.T
 
 -- ------------------------------------------------------------------ traccia
 local mx, my = reaper.GetMousePosition()
@@ -17,7 +18,7 @@ local tr = reaper.GetTrackFromPoint(mx, my)
 if not tr then tr = reaper.GetLastTouchedTrack() end
 if not tr then tr = reaper.GetSelectedTrack(0, 0) end
 if not tr then
-  reaper.MB("Seleziona una traccia da rinominare.", "Thak Skin", 0)
+  reaper.MB(T("Seleziona una traccia da rinominare.", "Select a track to rename."), "Thak Skin", 0)
   return
 end
 
@@ -47,7 +48,7 @@ local function commit()
   if new == old then return end
   reaper.Undo_BeginBlock()
   reaper.GetSetMediaTrackInfo_String(tr, "P_NAME", new, true)
-  reaper.Undo_EndBlock("Rinomina traccia " .. info.num, 1) -- 1 = impostazioni della traccia
+  reaper.Undo_EndBlock(T("Rinomina traccia ", "Rename track ") .. info.num, 1) -- 1 = impostazioni della traccia
   -- il motore automatico ricolora da solo; se è spento, il colore resta quello di prima
 end
 
@@ -103,24 +104,26 @@ local function draw()
   local hex = track_hex(tr)
   col(hex or C.hull); cut_rect(pad, 20, 30, 30, 6, true)
   if not hex then col(C.lineHi); cut_rect(pad, 20, 30, 30, 6, false) end
-  text("RINOMINA " .. (info.folder and "CARTELLA" or "TRACCIA") .. " " .. info.num, pad + 44, 14, 2, C.bone)
+  text(info.folder and T("RINOMINA CARTELLA ", "RENAME FOLDER ") .. info.num
+    or T("RINOMINA TRACCIA ", "RENAME TRACK ") .. info.num, pad + 44, 14, 2, C.bone)
   local g = core.categoria(ui.field_text(field))
-  local stato = g and ("colore: " .. g.nome) or "nessun gruppo di colore"
+  local stato = g and (T("colore: ", "colour: ") .. g.nome) or T("nessun gruppo di colore", "no colour group")
   text(stato, pad + 44, 44, 4, g and C.nebula or C.dust)
   if g then col(g.col); cut_rect(pad + 44 + ui.tw(stato, 4) + 10, 49, 12, 12, 3, true) end
 
   -- campo
   local res = ui.field_key(field, ui.key)
   ui.key = 0
-  ui.field_draw(field, pad, 80, w - pad * 2, 52, "Nome della traccia")
+  ui.field_draw(field, pad, 80, w - pad * 2, 52, T("Nome della traccia", "Track name"))
 
   -- tasti
-  text("Invio conferma  ·  Esc annulla  ·  Tab traccia dopo  ·  Maiusc+Tab traccia prima", pad, 144, 4, C.ash)
+  text(T("Invio conferma  ·  Esc annulla  ·  Tab traccia dopo  ·  Maiusc+Tab traccia prima",
+    "Enter confirms  ·  Esc cancels  ·  Tab next track  ·  Shift+Tab previous track"), pad, 144, 4, C.ash)
 
   local bw = 130
-  if ui.button("ok", "Conferma", w - pad - bw, h - 56, bw, "primary") then res = "ok" end
-  if ui.button("no", "Annulla", w - pad - bw * 2 - 10, h - 56, bw) then res = "annulla" end
-  if ui.button("next", "Traccia dopo ›", pad, h - 56, 150) then res = "tab" end
+  if ui.button("ok", T("Conferma", "Confirm"), w - pad - bw, h - 56, bw, "primary") then res = "ok" end
+  if ui.button("no", T("Annulla", "Cancel"), w - pad - bw * 2 - 10, h - 56, bw) then res = "annulla" end
+  if ui.button("next", T("Traccia dopo ›", "Next track ›"), pad, h - 56, 150) then res = "tab" end
   return res
 end
 

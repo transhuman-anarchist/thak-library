@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · Thak Library</title>
+<meta name="description" content="Thak Library 1.0 manual: installation, library, loading, keys and MIDI, tone presets, phone remote and voice, library health, Thak skin, Thak Show.">
+<meta name="theme-color" content="#080506">
+<link rel="canonical" href="https://thaklibrary.netlify.app/manuale/en.html">
+<link rel="alternate" hreflang="it" href="https://thaklibrary.netlify.app/manuale/">
+<link rel="alternate" hreflang="en" href="https://thaklibrary.netlify.app/manuale/en.html">
+<link rel="icon" href="../img/icon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../img/pwa-apple-180.png">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="manuale.css">
+<script src="manuale.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#doc">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mono" viewBox="-32 -32 64 64">
+    <g fill="none" stroke="currentColor" stroke-linecap="square">
+      <circle r="20" stroke-width="1.5"/>
+      <g stroke-width="1.2" stroke-linejoin="miter">
+        <path d="M-3 -21 L0 -30 L3 -21"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(45)"/>
+        <path d="M-3 -21 L0 -30 L3 -21" transform="rotate(90)"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(135)"/>
+        <path d="M-3 -21 L0 -30 L3 -21" transform="rotate(180)"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(225)"/>
+        <path d="M-3 -21 L0 -30 L3 -21" transform="rotate(270)"/><path d="M-3 -21 L0 -30 L3 -21" transform="rotate(315)"/>
+      </g>
+      <path d="M-11 -10 H11 M0 -10 V12" stroke-width="3"/>
+      <path d="M-6 -3 V11 H9" stroke="#080506" stroke-width="7"/>
+      <path d="M-6 -3 V11 H9" stroke-width="3"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="nav man-nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="../" aria-label="Thak Library, home page">
+      <svg class="brand-mono" aria-hidden="true"><use href="#mono"/></svg>
+      <span class="brand-name">Thak Library</span>
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="../">Home</a>
+      <a href="en.html" aria-current="page">Manual</a>
+      <a href="../#sostieni">Support</a>
+    </nav>
+    <div class="nav-act">
+      <a class="lang" href="./" hreflang="it" lang="it" aria-label="Manuale in italiano" style="display:inline-grid;place-items:center;text-decoration:none">IT</a>
+      <a class="plate plate-forge plate-sm" href="../#scarica">Download</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap man">
+  <aside class="toc" aria-label="Contents">
+    <p class="toc-h">Contents</p>
+    <ol>
+      <li><a href="#install">Installation</a></li>
+      <li><a href="#library">The library</a></li>
+      <li><a href="#loading">Loading</a></li>
+      <li><a href="#shapes">The four shapes</a></li>
+      <li><a href="#tones">Tone presets and live</a></li>
+      <li><a href="#remote">Remote and voice</a></li>
+      <li><a href="#health">Library health</a></li>
+      <li><a href="#skin">Thak skin</a></li>
+      <li><a href="#show">Thak Show <span class="beta-tag">BETA</span></a></li>
+      <li><a href="#faq">Questions and problems</a></li>
+    </ol>
+  </aside>
+
+  <main class="doc" id="doc">
+    <header class="doc-head">
+      <p class="kicker">Manual · version 1.0</p>
+      <h1>Thak Library manual</h1>
+      <p>Thak Library is a Windows app that sits next to REAPER. It indexes your installed plugins, shows each one with its own window as the cover, and loads it on the selected track with a click or a key. This manual explains how to install it and how to use every part.</p>
+      <div class="doc-meta">
+        <a class="plate plate-forge" href="../#scarica">Download Thak Library</a>
+        <a class="plate plate-iron" href="./" hreflang="it">Versione italiana</a>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section id="install">
+      <h2><span class="n">01</span>Installation and setup wizard</h2>
+      <p>You need Windows 10 or 11, 64-bit, and REAPER. The installer holds everything: the app, the script that connects it to REAPER, the Thak skin and the voice models. It installs for the current user, without administrator rights.</p>
+
+      <div class="note">
+        <span class="note-h">Windows warning</span>
+        <p>The installer isn't digitally signed yet. On first launch Windows may say "Windows protected your PC". Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+      </div>
+
+      <h3>The setup wizard</h3>
+      <p>On first launch a wizard takes you through four steps:</p>
+      <ol class="steps">
+        <li><strong>REAPER resource folder.</strong> The one containing <code>reaper.ini</code>. The wizard suggests <code>%APPDATA%\REAPER</code>. For a portable install, find it in REAPER with Options › Show REAPER resource path.</li>
+        <li><strong>Permission to start automatically.</strong> Thak writes its script in <code>Scripts\thak-library\</code> and a marked block in <code>Scripts\__startup.lua</code>, after backing it up. The script then starts with REAPER. If REAPER is already open, the script reloads at once.</li>
+        <li><strong>First connection.</strong> Thak tries loading ReaEQ on the selected track. Undo it with <kbd>Ctrl</kbd>+<kbd>Z</kbd> in REAPER.</li>
+        <li><strong>Options.</strong> Start with Windows (in the system tray, no window) and library backups.</li>
+      </ol>
+      <p>You can reopen the wizard at any time from the <code>REAPER · …</code> indicator at the bottom left, from <strong>Settings</strong> or from the <kbd>Ctrl</kbd>+<kbd>K</kbd> palette.</p>
+
+      <h3>What Thak touches, and what it doesn't</h3>
+      <ul>
+        <li>It never writes <code>reaper.ini</code>, REAPER's plugin lists or your <code>.RPP</code> projects.</li>
+        <li>It writes in its own folder, tone presets in <code>FXChains\Thak Library\</code>, and, only with your permission, the startup script, the skin and Thak's JSFX plugins.</li>
+        <li>Every action in REAPER can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li>
+        <li>It works offline. The remote and the lights use only your local network, and stay off until you turn them on.</li>
+      </ul>
+
+      <h3>Backups</h3>
+      <p>Thak backs up the library once a week and keeps the last four, in <code>%APPDATA%\app.thak.library\backup\</code>. The wizard and the <kbd>Ctrl</kbd>+<kbd>K</kbd> palette also have <strong>Back up now</strong> and <strong>Export…</strong>.</p>
+
+      <h3>Uninstalling</h3>
+      <p>From Windows Settings › Apps. The uninstaller removes the block from <code>__startup.lua</code> (deleting the file if it ends up empty), the script folder, the exchange folder and the start-with-Windows entry. A checkbox also deletes the app's data: library, covers and settings.</p>
+    </section>
+
+    <!-- 2 -->
+    <section id="library">
+      <h2><span class="n">02</span>The library</h2>
+      <p>Thak reads the plugin list from REAPER's caches: VST2, VST3, CLAP, JSFX, REAPER's stock effects and saved presets. The index updates at startup, when REAPER changes its lists, and when you choose <strong>Rescan</strong>. A plugin that disappears isn't deleted: it is marked as missing, keeping its notes, tags and cover.</p>
+
+      <h3>Views</h3>
+      <ul>
+        <li><strong>Grid</strong>: every card, side by side.</li>
+        <li><strong>Shelves</strong>: cards grouped by category.</li>
+        <li><strong>Mapping</strong>: the keyboard, to give plugins a key (see <a href="#loading">Loading</a>).</li>
+      </ul>
+
+      <h3>Search and filters</h3>
+      <p>The field at the top searches names, brands, categories and tags. Below it are filters for brand, category, format and source; a clear button appears when a filter is on. The sidebar lists Favourites, All plugins, decks, tags, categories and brands.</p>
+
+      <h3>Favourites, decks and tags</h3>
+      <ul>
+        <li><strong>Favourites</strong>: click a card's star, or press <kbd>Ctrl</kbd>+<kbd>D</kbd>. They work for plugins and tone presets, and come first in the default order.</li>
+        <li><strong>Decks</strong>: hand-made collections. Create one with <strong>+</strong> in the sidebar, then add cards from their menu (<strong>Add to deck</strong>).</li>
+        <li><strong>Tags</strong>: your own labels, set from the card menu; they appear in the sidebar.</li>
+      </ul>
+
+      <h3>Covers</h3>
+      <p>Each plugin's cover is its own window. The <strong>Covers</strong> button starts the capture:</p>
+      <ol class="steps">
+        <li>Save and close your project: capture won't start while one of your projects is open.</li>
+        <li>Thak opens a dedicated empty project in REAPER, loads each plugin, photographs its window and removes it.</li>
+        <li>Stop whenever you like. The capture resumes where it stopped.</li>
+      </ol>
+      <p>If a plugin can't be captured, a nameplate takes the place of the cover. <strong>Retry failed</strong> tries only those again. If a plugin needs longer to open, increase the wait before the capture, in milliseconds.</p>
+      <p>To use your own picture, drag it onto the card, or pick <strong>Choose image…</strong> from the card menu.</p>
+
+      <h3>Command palette</h3>
+      <p><kbd>Ctrl</kbd>+<kbd>K</kbd> opens the palette: search plugins, tone presets, REAPER actions and app commands from the keyboard.</p>
+    </section>
+
+    <!-- 3 -->
+    <section id="loading">
+      <h2><span class="n">03</span>Loading</h2>
+      <table class="tbl">
+        <thead><tr><th>Gesture</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Click a card</td><td>Loads the plugin on the selected track, at the end of the chain. With no track selected, it creates a new one.</td></tr>
+          <tr><td><kbd>Alt</kbd>+click</td><td>Loads on the selected item, as take FX. The card menu has the same entry.</td></tr>
+          <tr><td>Mapped key</td><td>Loads the plugin or tone preset, or runs the REAPER action, assigned to it.</td></tr>
+          <tr><td>MIDI note</td><td>Same as a key, from a controller.</td></tr>
+        </tbody>
+      </table>
+      <p>Every load is one <kbd>Ctrl</kbd>+<kbd>Z</kbd> step in REAPER. A notice at the bottom right confirms where the plugin went and how long it took.</p>
+
+      <h3>Keys</h3>
+      <ol class="steps">
+        <li>Open the <strong>Mapping</strong> view.</li>
+        <li>Drag a card onto a key, or select a key and choose what to assign. <strong>Assign key…</strong> in the card menu works too.</li>
+        <li>If REAPER already uses that shortcut, the key lights up amber and names the action. You can assign it anyway.</li>
+      </ol>
+      <p>A key can also run any REAPER action, and you choose its target: TRACK or ITEM (take FX).</p>
+      <div class="note">
+        <span class="note-h">When keys work</span>
+        <p>Thak's keys are active only while REAPER or Thak Library is in the foreground. In other apps (browser, chat) those keys stay free. They pause while you type in a text field.</p>
+      </div>
+
+      <h3>MIDI</h3>
+      <p>In a card's menu choose <strong>Assign MIDI…</strong>, then press the note, pad or control to use. The MIDI panel in the Mapping view shows ports, the last message received and the mappings.</p>
+
+      <h3>Variants</h3>
+      <p><strong>Variants (presets)…</strong> in the card menu creates several versions of the same plugin, each with a different preset: REAPER presets, factory presets, JSFX <code>.rpl</code> files or <code>.vstpreset</code> files. The first variant is the one that loads by default.</p>
+    </section>
+
+    <!-- 4 -->
+    <section id="shapes">
+      <h2><span class="n">04</span>The four shapes</h2>
+      <p>Besides the main window, Thak has three small shapes for working without leaving REAPER. They open with a key: in the Mapping view, select a key and choose <strong>Open a shape</strong>.</p>
+      <table class="tbl">
+        <thead><tr><th>Shape</th><th>How to use it</th></tr></thead>
+        <tbody>
+          <tr><td>Full window</td><td>Grid, shelves, mapping, health, live. To explore and tidy up.</td></tr>
+          <tr><td>Sidecar</td><td>A column docked to the right edge of the screen, always on top. Stays open after each load.</td></tr>
+          <tr><td>Mini</td><td>Appears under the cursor: a search field and the last 9 loads, numbered. <kbd>Enter</kbd> or a number from <kbd>1</kbd> to <kbd>9</kbd> loads, and the window disappears. <kbd>Esc</kbd> closes it.</td></tr>
+          <tr><td>Ring</td><td>Hold the key: eight entries around the cursor. Pick with the mouse or the arrows, release to load.</td></tr>
+        </tbody>
+      </table>
+      <p>Ring entries are pinned from the card menu (Ring position). Until you pin any, the Ring shows your first 8 favourites.</p>
+
+      <h3>FX box</h3>
+      <p>When REAPER opens its "Add FX" browser (also with REAPER in Italian), Thak closes it and appears in the same spot, with search, categories and favourites. Hold <kbd>Shift</kbd> to get REAPER's own browser.</p>
+    </section>
+
+    <!-- 5 -->
+    <section id="tones">
+      <h2><span class="n">05</span>Tone presets and live mode</h2>
+      <p>A tone preset is a whole effect chain with a name, an instrument (bass, guitar, vocals, drums, bus, master, other), tags, notes and a cover. It is saved as a standard <code>.RfxChain</code> file in <code>FXChains\Thak Library\</code>, so REAPER sees it even without Thak.</p>
+      <ul>
+        <li><strong>Save</strong>: build the chain on the selected track, then save it from the track. Thak asks for a name and an instrument.</li>
+        <li><strong>Load</strong>: a click appends the chain. <strong>Replace the chain…</strong> swaps it, after a confirmation.</li>
+        <li><strong>Variants</strong>: several chains under one preset, for example "clean", "pushed", "solo".</li>
+        <li><strong>Cover</strong>: the window of one plugin in the chain, chosen by you.</li>
+        <li><strong>Import</strong>: chains already in your <code>FXChains</code> folder can become presets.</li>
+      </ul>
+
+      <h3>Live bank</h3>
+      <p>In the <strong>Live</strong> view, the tone bank switch opens the bank: 16 slots for the presets you use on stage.</p>
+      <ul>
+        <li>MIDI recalls them by slot (note or CC), with notes in sequence, with Program Change, or with next and previous.</li>
+        <li>A change replaces the chain on the selected track.</li>
+        <li>A double hit within 300 ms is ignored, so a bouncing pedal doesn't skip two presets.</li>
+        <li>The <strong>live screen</strong> shows the active tone full screen, readable from a distance, with the previous and next ones at the sides. Change with the arrows or <kbd>PgUp</kbd> / <kbd>PgDn</kbd>, leave with <kbd>Esc</kbd>.</li>
+      </ul>
+    </section>
+
+    <!-- 6 -->
+    <section id="remote">
+      <h2><span class="n">06</span>Remote and voice</h2>
+      <p>Your phone becomes a remote for Thak, over the local network or the PC's own hotspot. Nothing goes through the internet.</p>
+
+      <h3>Connecting the phone</h3>
+      <ol class="steps">
+        <li>Press <strong>Remote</strong> in the sidebar. The remote and the PC's hotspot turn on, also at the next launches.</li>
+        <li>Scan the first QR code, "1 · Join the network": the phone joins the PC's hotspot.</li>
+        <li>Scan the second, "2 · Open the remote": the phone pairs by itself. The second code works only after the first.</li>
+      </ol>
+      <p>The phone stays paired until you revoke it. Port, paired devices (revoke) and turning off the remote and hotspot are under <strong>Advanced</strong>.</p>
+      <p>The hotspot is Windows' own, with the name and password set in Settings › Network &amp; Internet › Mobile hotspot. The PC's Wi-Fi must be on. With the option to turn the hotspot on at startup, Thak switches it on by itself and back on if Windows turns it off.</p>
+
+      <h3>On the phone</h3>
+      <ul>
+        <li><strong>Effects</strong> and <strong>Tones</strong>: like Thak's FX box, with search, categories or instruments, favourites first. A tap loads on the selected track.</li>
+        <li><strong>Live</strong>: the 16 presets of the bank. A tap recalls the slot, ◀ ▶ step through them.</li>
+      </ul>
+
+      <h3>Phone app</h3>
+      <p><strong>Install</strong>, in the page's ⋯ menu, guides you in two steps:</p>
+      <ol class="steps">
+        <li>Install Thak's certificate once. From then on the connection is trusted, with no warnings, and the microphone permission stays.</li>
+        <li>Add the app to the home screen: "Install app" in Chrome, "Add to Home Screen" in Safari.</li>
+      </ol>
+      <p>If the PC doesn't answer, the app says so instead of showing a browser error.</p>
+
+      <h3>Voice</h3>
+      <p>Press <strong>Voice</strong> on the remote page. The voice commands are in Italian. Start the phrase with "Thak", for example:</p>
+      <ul>
+        <li>"Thak, apri Plate Reverb" ("Thak, open Plate Reverb") loads the card with the closest name. If two names are too similar, nothing loads.</li>
+        <li>Mute, solo and opening a track's effects work by voice. Tracks are named by number or by name.</li>
+        <li>The phrase goes when you say "vai" ("go") or after a short silence. "Reset" or "cancella" ("delete") throws it away.</li>
+      </ul>
+      <p>If the PC has a suitable graphics card, the PC recognises the voice, much more robust to noise. Otherwise the phone does it.</p>
+      <p><strong>Voice names.</strong> Some plugin names are hard to say or recognise. Long-press a card on the phone to give it an easy voice name.</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="health">
+      <h2><span class="n">07</span>Library health</h2>
+      <p>The <strong>Health</strong> view checks the library and shows:</p>
+      <ul>
+        <li><strong>Duplicates</strong>: the same plugin in several formats or folders.</li>
+        <li><strong>Recoverable space</strong>: how much the extra copies take.</li>
+        <li><strong>Plugins that won't load</strong>: the ones REAPER can't open.</li>
+        <li><strong>Plugins and projects</strong>: which plugins the projects in the folders you choose use, and which are missing.</li>
+      </ul>
+      <p>The check runs by itself once a month, shortly after startup, or with <strong>Check now</strong>. Drop an <code>.RPP</code> file onto the view to see its plugins before opening it: missing ones are in red.</p>
+      <div class="note">
+        <span class="note-h">Nothing is deleted</span>
+        <p>Thak never deletes plugin files. The show button opens the folder in File Explorer: you decide what to remove.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="skin">
+      <h2><span class="n">08</span>Thak skin for REAPER</h2>
+      <p>The app installs two REAPER themes in the same style, with scripts that colour and space tracks by themselves.</p>
+      <ul>
+        <li><strong>Thak</strong>: the studio theme.</li>
+        <li><strong>Thak Live</strong>: a theme for the stage. No routing, pan, phase or automation; monitoring and input always visible, wide meters with dB, a mixer with large names, a large timer.</li>
+      </ul>
+
+      <h3>Track colours</h3>
+      <p>A track takes the colour of the first group it finds in its name, also plural or with a number (<code>Kick 2</code>, <code>Guitars</code>). The track colours window (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) shows one group per tab: click the colour to change it, the name to rename it, add words, create new groups or restore the palette. You can also give the selected track's name a group, for all projects.</p>
+
+      <h3>Actions and keys</h3>
+      <table class="tbl">
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td><td>New standalone track</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>New track in the folder</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td><td>New folder</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td>Rename (also by double-clicking the track name)</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Thak Skin menu, with every command</td></tr>
+        </tbody>
+      </table>
+      <p>The Thak Skin menu is also under Extensions › Thak Skin… and on the "T" button of REAPER's main toolbar. Applying and removing the skin's colours can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+      <div class="note">
+        <span class="note-h">The toolbar button</span>
+        <p>If you've never customised REAPER's main toolbar, add the button once by hand: right-click the toolbar › Customize toolbar… › Add… › "Thak Skin - menu" › Icon… › <code>thak_skin</code>.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="show">
+      <h2><span class="n">09</span>Thak Show, the live console <span class="beta-tag">BETA</span></h2>
+      <div class="beta">
+        <span class="note-h">Beta feature</span>
+        <p>Thak Show hasn't been tested with real lights and DMX interfaces yet. Always try it at home or in the rehearsal room, calmly, before using it in front of an audience. Please report any problem: it helps bring it out of beta.</p>
+      </div>
+      <p>Thak Show turns REAPER into the show console. The timeline carries the scenes, tracks carry the hit detectors and the lights, and REAPER's automation moves intensity and colour. Thak receives it all, sends DMX and OSC, and draws the visuals on the projector.</p>
+
+      <h3>Preparing the project</h3>
+      <ol class="steps">
+        <li>In REAPER, select the instrument tracks and run the action <strong>Thak Show - prepara</strong>, or use the prepare button in the Lights panel of Thak's Live view. Thak creates the "THAK SHOW" track and connects the selected tracks to free inputs, guessing the instrument from the name.</li>
+        <li>Open the Thak Show plugin on that track: set the inputs (up to four), add fixtures (up to 16) and free channels.</li>
+        <li>In the outputs panel choose Art-Net, sACN or Enttec DMX USB Pro (up to 4 universes) and, if needed, OSC destinations.</li>
+      </ol>
+
+      <h3>Hits</h3>
+      <p>A detector recognises the hits on a track (snare, kick, hi-hat or a manual band) and rejects the kick bleeding into the snare mic. Alternatives: a trained kit (play each drum and Thak learns to tell them apart), MIDI notes from an electronic kit, or the analysis of a backing track, which writes kick, snare and hi-hat as notes under it.</p>
+
+      <h3>Fixtures and scenes</h3>
+      <ul>
+        <li>Each fixture can react to hits, to the beat or to MIDI notes: flash, colour, blackout, strobe, chases across fixtures.</li>
+        <li>The look of the lights lives in 32 scenes, with fade times and "follow after N seconds" for chains.</li>
+        <li>The <strong>CUE</strong> page works like a lighting desk: current and next scene, <strong>GO</strong> and back, plus a MIDI remote with learnable GO and back notes.</li>
+        <li>The action <strong>Thak Show - cue al cursore</strong> places the active scene on the timeline, with a marker.</li>
+        <li>The fixture library has generic models, your own fixtures and profiles imported from Open Fixture Library.</li>
+        <li>Blackout turns everything off, always one click away.</li>
+      </ul>
+
+      <h3>Visuals and timecode</h3>
+      <p>Visual scenes are made of layers (images, video, colour, text) that react to hits, shown full screen on the monitor you pick, in the Stage window. A marker or region named after a scene triggers it during playback. Thak Timecode sends LTC as audio and MTC to the track's MIDI output.</p>
+
+      <h3>Safety</h3>
+      <p>The show runs in a separate process: if the app closes, lights and OSC carry on. If REAPER stops sending data, you choose whether the lights hold, fade to a base look or go to black.</p>
+    </section>
+
+    <!-- 10 -->
+    <section id="faq">
+      <h2><span class="n">10</span>Questions and problems</h2>
+      <dl class="faq-man">
+        <dt>The bottom left says REAPER is not connected.</dt>
+        <dd>Thak's script starts with REAPER. Open REAPER, or close and reopen it. If that's not enough, click the indicator: the setup wizard opens and you can reinstall the script.</dd>
+
+        <dt>A Thak key does nothing.</dt>
+        <dd>Keys work only with REAPER or Thak in the foreground, and pause while you type in a text field. Check in the Mapping view that the key is assigned.</dd>
+
+        <dt>A plugin has no cover.</dt>
+        <dd>Run <strong>Covers</strong>, then <strong>Retry failed</strong>, perhaps with a longer wait. Or drag your own picture onto the card.</dd>
+
+        <dt>The phone won't connect.</dt>
+        <dd>Scan the network QR code first, then the remote one. On your home router, it helps to give the PC a fixed IP address. The first time on a new address, the phone app has to be opened and paired again.</dd>
+
+        <dt>Voice doesn't recognise a plugin.</dt>
+        <dd>Give it an easy voice name: long-press its card on the phone.</dd>
+
+        <dt>Why is the installer so big?</dt>
+        <dd>Almost all of it is the models that recognise speech without the internet.</dd>
+
+        <dt>I found a bug.</dt>
+        <dd>Report it on GitHub with your Windows and REAPER versions, what you did and the exact error text: <a href="https://github.com/transhuman-anarchist/thak-library/issues" target="_blank" rel="noopener">github.com/transhuman-anarchist/thak-library/issues</a>.</dd>
+      </dl>
+
+      <div class="doc-end">
+        <a class="plate plate-forge" href="../#scarica">Download Thak Library</a>
+        <a class="plate plate-iron" href="../#sostieni">Support Thak</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg aria-hidden="true"><use href="#mono"/></svg><span>Thak Library</span></div>
+    <nav class="foot-links" aria-label="Links">
+      <a href="../">Home</a>
+      <a href="./" hreflang="it">Manuale in italiano</a>
+      <a href="../#sostieni">Support</a>
+    </nav>
+    <div class="legal">
+      <p>© 2026 Thak. Software provided "as is", without warranty of any kind, under the MIT licence.</p>
+      <p>REAPER is a trademark of Cockos Incorporated. Windows is a trademark of Microsoft Corporation. Thak Library is an independent project, not affiliated with or endorsed by them. Plugin names in the examples are fictional.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

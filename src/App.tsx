@@ -23,6 +23,7 @@ import { filterItems, filterPresets } from "./lib/filter";
 import { comboFromEvent, keysApi, mappingLabel, type KeyFired, type Mapping } from "./lib/keys";
 import { api } from "./lib/library";
 import { useStore } from "./store";
+import { tr } from "./lib/i18n";
 
 /** Attende che il backend risponda ai comandi ("state not managed" durante l'avvio). */
 async function backendReady() {
@@ -42,8 +43,8 @@ function Empty() {
   return (
     <div className="empty">
       <RadialOrnament />
-      <p>Nessun plugin indicizzato</p>
-      <div className="edge"><button className="btn" onClick={() => run(api.rescan)}>Scansiona</button></div>
+      <p>{tr("Nessun plugin indicizzato")}</p>
+      <div className="edge"><button className="btn" onClick={() => run(api.rescan)}>{tr("Scansiona")}</button></div>
     </div>
   );
 }
@@ -151,22 +152,22 @@ export default function App() {
       {(s.bridgeError || s.error) && (
         <div className="banner" role="alert">
           <span style={{ flex: 1 }}>{s.bridgeError ?? s.error}</span>
-          <button className="btn" onClick={() => useStore.setState({ bridgeError: null, error: null })}>Chiudi</button>
+          <button className="btn" onClick={() => useStore.setState({ bridgeError: null, error: null })}>{tr("Chiudi")}</button>
         </div>
       )}
-      {s.pendingLoad && !s.bridgeError && <div className="toast" key={`p${s.pendingLoad}`}>CARICAMENTO · {s.pendingLoad}…</div>}
+      {s.pendingLoad && !s.bridgeError && <div className="toast" key={`p${s.pendingLoad}`}>{tr("CARICAMENTO")} · {s.pendingLoad}…</div>}
       {s.lastAction && !s.bridgeError && !s.pendingLoad && (
-        <div className="toast" key={`a${s.lastAction.nome}${s.lastAction.ms}`}>AZIONE · {s.lastAction.nome} · {s.lastAction.ms.toFixed(0)} ms</div>
+        <div className="toast" key={`a${s.lastAction.nome}${s.lastAction.ms}`}>{tr("AZIONE")} · {s.lastAction.nome} · {s.lastAction.ms.toFixed(0)} ms</div>
       )}
       {s.lastLoad && !s.lastAction && !s.bridgeError && !s.pendingLoad && (
         <div className="toast" key={`l${s.lastLoad.nome}${s.lastLoad.ms}`}>
-          {s.loading > 0 ? "CARICAMENTO… · " : ""}
+          {s.loading > 0 ? `${tr("CARICAMENTO")}… · ` : ""}
           {s.lastLoad.nome} → {s.lastLoad.target === "take"
-            ? `take ${s.lastLoad.take_name ?? ""} (traccia ${s.lastLoad.track_name})`
-            : `${s.lastLoad.track_created ? "traccia nuova" : "traccia"} ${s.lastLoad.track_name}`} · {s.lastLoad.ms.toFixed(0)} ms
+            ? tr("take {take} (traccia {traccia})", { take: s.lastLoad.take_name ?? "", traccia: s.lastLoad.track_name })
+            : `${s.lastLoad.track_created ? tr("traccia nuova") : tr("traccia")} ${s.lastLoad.track_name}`} · {s.lastLoad.ms.toFixed(0)} ms
         </div>
       )}
-      {s.stress && <div className="mono" style={{ position: "fixed", right: 12, bottom: 8, color: "var(--warn)" }}>PROVA DI CARICO · +2000 CARTE FINTE</div>}
+      {s.stress && <div className="mono" style={{ position: "fixed", right: 12, bottom: 8, color: "var(--warn)" }}>{tr("PROVA DI CARICO · +2000 CARTE FINTE")}</div>}
     </div>
   );
 }

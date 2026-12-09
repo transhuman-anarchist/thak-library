@@ -27,6 +27,14 @@ for i, name in ipairs(scripts) do
   ids[name] = reaper.AddRemoveReaScript(true, 0, dir .. name, i == #scripts)
 end
 
+-- Lingua delle finestre dei JSFX di Thak Show (thak_ui.jsfx-inc, tu_l): gmem[30] di "ThakShow"
+-- vale 2 se REAPER è in italiano, 1 se no. I JSFX non sanno leggere la lingua di REAPER da soli.
+-- Lo stesso spazio "ThakShow" lo usa il ponte, che parte anche lui da __startup.lua.
+if reaper.gmem_attach then
+  reaper.gmem_attach("ThakShow")
+  reaper.gmem_write(30, core.L.IT and 2 or 1)
+end
+
 -- lo stato "running" della sessione precedente non vale più
 reaper.SetExtState(core.SECTION, "running", "0", false)
 reaper.SetExtState(core.SECTION, "stop", "0", false)

@@ -36,6 +36,7 @@ Dopo l'installazione: ricaricare il tema in REAPER (Options > Themes, o il panne
 | `scripts/thak_skin_ui.lua` | pezzi comuni delle finestre: stile, font, pulsanti, campo di testo, Tab e fuoco |
 | `scripts/Thak Skin - *.lua` | azioni di REAPER (vedi sotto) |
 | `scripts/thak_skin_startup.lua` | all'avvio registra le azioni e riaccende il motore |
+| `scripts/thak_skin_lang.lua` | lingua dei testi (italiano o inglese), vedi «Lingua» |
 | `dist/` | generato, ignorato da git |
 
 ## Azioni in REAPER
@@ -80,6 +81,24 @@ Da lì `python skin/tools/accesso.py` (a REAPER chiuso) lo rimette in fondo se m
 
 **Spacer.** Ogni traccia nuova fuori dalle cartelle ha il suo separatore sopra; le figlie restano
 attaccate alla cartella; le tracce che c'erano già non cambiano.
+
+## Lingua
+
+Gli script e le finestre dei JSFX di Thak Show parlano italiano se REAPER è in italiano, inglese
+negli altri casi. I nomi dei file, gli ExtState e i nomi che l'app cerca (la traccia «THAK SHOW», i
+marker «Luci · 03 Nome», i nomi dei JSFX) restano gli stessi in ogni lingua.
+
+- **Script Lua** — `thak_skin_lang.lua` legge il language pack di REAPER (`langpack` in
+  `reaper.ini`): un nome che contiene «ital» o comincia con «it» vale italiano, il resto inglese.
+  Per forzare la lingua: `reaper.SetExtState("ThakSkin", "lang", "it", true)` (oppure `"en"`);
+  vuoto torna all'automatico.
+- **JSFX** (`show/jsfx/thak_ui.jsfx-inc`, `tu_l("italiano", "english")`) — un JSFX non sa leggere
+  la lingua di REAPER. La scrive `thak_skin_startup.lua` all'avvio (e «Thak Show - prepara»)
+  in `gmem[30]` della memoria `ThakShow`: 2 italiano, 1 inglese. Senza (skin non installata), le
+  finestre sono in inglese. Le descrizioni degli slider (nascoste) restano in italiano.
+
+Le finestre di Thak Show, Luce, Canali, Colpo, Timecode e Uscita hanno la targhetta **BETA** in
+ottone accanto al titolo (`tu_beta = 1`): lo show non è ancora stato provato con fari DMX veri.
 
 ## Provare
 

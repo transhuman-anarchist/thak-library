@@ -5,10 +5,11 @@ import { splitCats } from "../lib/filter";
 import { formatCombo } from "../lib/keys";
 import { useStore } from "../store";
 import { InstrumentIcon, StarIcon } from "./icons";
+import { tr } from "../lib/i18n";
 
 /** Lapide: compare finché non c'è la GUI catturata del plugin; se la cattura è fallita, il motivo è nel tooltip. */
 export const Tombstone = ({ p }: { p: Plugin }) => (
-  <div className="tomb" title={p.motivo ? `Cattura fallita: ${p.motivo}` : undefined}>
+  <div className="tomb" title={p.motivo ? tr("Cattura fallita: {m}", { m: p.motivo }) : undefined}>
     <div className="tomb-name">{p.nome}</div>
     <div className="tomb-cat">{splitCats(p.categoria).join(" · ") || p.formato}</div>
   </div>
@@ -57,7 +58,7 @@ export const Card = memo(function Card({ p }: { p: Plugin }) {
       tabIndex={0}
       role="gridcell"
       aria-selected={selected}
-      title={`${p.chiave}\nClic: traccia selezionata · Alt+clic: item selezionato (take FX)`}
+      title={`${p.chiave}\n${tr("Clic: traccia selezionata · Alt+clic: item selezionato (take FX)")}`}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData(PLUGIN_MIME, String(p.id));
@@ -103,7 +104,7 @@ export const Card = memo(function Card({ p }: { p: Plugin }) {
         </div>
         <button
           className={`star${p.preferito ? " on" : ""}`}
-          aria-label={p.preferito ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
+          aria-label={p.preferito ? tr("Togli dai preferiti") : tr("Aggiungi ai preferiti")}
           onClick={(e) => {
             e.stopPropagation();
             toggleFavorite(p.id);
@@ -111,13 +112,13 @@ export const Card = memo(function Card({ p }: { p: Plugin }) {
         >
           <StarIcon filled={p.preferito} />
         </button>
-        {key && <span className="badge tr" title={`Tasto: ${formatCombo(key)}`}>{formatCombo(key)}</span>}
+        {key && <span className="badge tr" title={tr("Tasto: {k}", { k: formatCombo(key) })}>{formatCombo(key)}</span>}
         <div className="card-txt">
           <div className="card-name">{p.nome}</div>
           <div className="card-sub">
             {p.marca ?? "—"} · {p.formato}
             {nVar > 0 ? ` · ${nVar} VAR` : ""}
-            {p.stato === "mancante" ? " · MANCANTE" : ""}
+            {p.stato === "mancante" ? ` · ${tr("MANCANTE")}` : ""}
           </div>
         </div>
       </div>
@@ -179,7 +180,7 @@ export const PresetCard = memo(function PresetCard({ pr }: { pr: Preset }) {
         </div>
         <button
           className={`star${pr.preferito ? " on" : ""}`}
-          aria-label={pr.preferito ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
+          aria-label={pr.preferito ? tr("Togli dai preferiti") : tr("Aggiungi ai preferiti")}
           onClick={(e) => {
             e.stopPropagation();
             toggle(pr.id);
@@ -187,12 +188,12 @@ export const PresetCard = memo(function PresetCard({ pr }: { pr: Preset }) {
         >
           <StarIcon filled={pr.preferito} />
         </button>
-        {key && <span className="badge tr" title={`Tasto: ${formatCombo(key)}`}>{formatCombo(key)}</span>}
+        {key && <span className="badge tr" title={tr("Tasto: {k}", { k: formatCombo(key) })}>{formatCombo(key)}</span>}
         <div className="card-txt">
           <div className="card-name">{pr.nome}</div>
           <div className="card-sub preset-sub">
             <InstrumentIcon strumento={pr.strumento} size={11} />
-            {pr.strumento} · {pr.varianti.length} VAR{missing ? " · FILE MANCANTE" : ""}
+            {tr(pr.strumento[0].toUpperCase() + pr.strumento.slice(1))} · {pr.varianti.length} VAR{missing ? ` · ${tr("FILE MANCANTE")}` : ""}
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { liveApi } from "../lib/live";
 import { useStore } from "../store";
 import { setPluginImage } from "./Card";
 import { formsApi, RING_POS, type Voce } from "../lib/forms";
+import { tr } from "../lib/i18n";
 
 /** Sottomenu dell'Anello: le 8 posizioni con l'occupante attuale; la voce si sposta, non si duplica. */
 function RingMenu({ tipo, id, done }: { tipo: Voce["tipo"]; id: number; done: (op: () => Promise<unknown>) => void }) {
@@ -17,14 +18,14 @@ function RingMenu({ tipo, id, done }: { tipo: Voce["tipo"]; id: number; done: (o
   return (
     <>
       <div className="menu-sep" />
-      <div className="menu-head title">Anello · posizione</div>
+      <div className="menu-head title">{tr("Anello · posizione")}</div>
       <div className="menu-ring">
         {RING_POS.map((pos, i) => (
           <button
             key={i}
             className="chip"
             aria-pressed={at === i}
-            title={`${i + 1} · ${pos}${ring[i] && at !== i ? ` (ora: ${ring[i]!.nome})` : ""}`}
+            title={`${i + 1} · ${tr(pos)}${ring[i] && at !== i ? ` (${tr("ora")}: ${ring[i]!.nome})` : ""}`}
             onClick={() => done(() => formsApi.ringSet(i, tipo, id))}
           >
             {i + 1}
@@ -32,8 +33,8 @@ function RingMenu({ tipo, id, done }: { tipo: Voce["tipo"]; id: number; done: (o
           </button>
         ))}
       </div>
-      {at >= 0 && <button className="menu-item" onClick={() => done(() => formsApi.ringClear(at))}>Togli dall'Anello</button>}
-      <button className="menu-item" title="Nessuna posizione fissata: l'Anello mostra i primi 8 preferiti" onClick={() => done(() => formsApi.ringReset())}>Anello dai preferiti</button>
+      {at >= 0 && <button className="menu-item" onClick={() => done(() => formsApi.ringClear(at))}>{tr("Togli dall'Anello")}</button>}
+      <button className="menu-item" title={tr("Nessuna posizione fissata: l'Anello mostra i primi 8 preferiti")} onClick={() => done(() => formsApi.ringReset())}>{tr("Anello dai preferiti")}</button>
     </>
   );
 }
@@ -90,12 +91,12 @@ export function ContextMenu() {
       <>
         <div className="menu-head mono">{p.nome}</div>
         <button className="menu-item" onClick={() => { set({ menu: null }); loadPlugin(p.id, "take"); }}>
-          Carica sull'item selezionato (take FX) <span className="mono dust" style={{ marginLeft: "auto" }}>Alt+clic</span>
+          {tr("Carica sull'item selezionato (take FX)")} <span className="mono dust" style={{ marginLeft: "auto" }}>{tr("Alt+clic")}</span>
         </button>
         {lib.varianti.some((v) => v.plugin_id === p.id) && (
           <>
             <div className="menu-sep" />
-            <div className="menu-head title">Varianti <span className="mono dust">· Alt: take</span></div>
+            <div className="menu-head title">{tr("Varianti")} <span className="mono dust">· Alt: take</span></div>
             {lib.varianti.filter((v) => v.plugin_id === p.id).map((v) => (
               <button key={v.id} className="menu-item" title={v.preset} onClick={(e) => { set({ menu: null }); loadVariant(v.id, e.altKey ? "take" : "track"); }}>
                 {v.nome}
@@ -106,38 +107,38 @@ export function ContextMenu() {
             ))}
           </>
         )}
-        <button className="menu-item" onClick={() => set({ menu: null, dialog: { kind: "varianti_plugin", id: p.id } })}>Varianti (preset)…</button>
+        <button className="menu-item" onClick={() => set({ menu: null, dialog: { kind: "varianti_plugin", id: p.id } })}>{tr("Varianti (preset)…")}</button>
         <div className="menu-sep" />
         <button className="menu-item" onClick={() => { set({ menu: null }); toggleFavorite(p.id); }}>
-          {p.preferito ? "Togli dai preferiti" : "Aggiungi ai preferiti"} <span className="mono dust" style={{ marginLeft: "auto" }}>Ctrl+D</span>
+          {p.preferito ? tr("Togli dai preferiti") : tr("Aggiungi ai preferiti")} <span className="mono dust" style={{ marginLeft: "auto" }}>Ctrl+D</span>
         </button>
         <button className="menu-item" onClick={() => set({ menu: null, assigning: { target: { tipo: "plugin", id: p.id, nome: p.nome } } })}>
-          Assegna tasto…
+          {tr("Assegna tasto…")}
         </button>
         <button className="menu-item" onClick={() => { set({ menu: null }); useStore.setState({ midiAssigning: { tipo: "plugin", id: p.id, nome: p.nome } }); }}>
-          Assegna MIDI…
+          {tr("Assegna MIDI…")}
         </button>
         {keymap.filter((m) => m.tipo === "plugin" && m.ref === String(p.id)).map((m) => (
           <button key={m.codice} className="menu-item" onClick={() => { set({ menu: null }); unassign(m.codice); }}>
-            Togli tasto <span className="mono ash" style={{ marginLeft: "auto" }}>{formatCombo(m.codice)}</span>
+            {tr("Togli tasto")} <span className="mono ash" style={{ marginLeft: "auto" }}>{formatCombo(m.codice)}</span>
           </button>
         ))}
         {scope.kind === "deck" && (
-          <button className="menu-item" onClick={() => done(() => api.deckRemove(scope.id, p.id))}>Togli da questo deck</button>
+          <button className="menu-item" onClick={() => done(() => api.deckRemove(scope.id, p.id))}>{tr("Togli da questo deck")}</button>
         )}
         <div className="menu-sep" />
         <button className="menu-item" onClick={() => { set({ menu: null }); pickImage(p.id); }}>
-          Scegli immagine… <span className="mono dust" style={{ marginLeft: "auto" }}>o trascinala</span>
+          {tr("Scegli immagine…")} <span className="mono dust" style={{ marginLeft: "auto" }}>{tr("o trascinala")}</span>
         </button>
         {p.immagine && (
           <button className="menu-item" onClick={() => done(() => captureApi.imageClear(p.id))}>
-            {p.immagine_manuale ? "Togli l'immagine scelta" : "Togli l'immagine catturata"}
+            {p.immagine_manuale ? tr("Togli l'immagine scelta") : tr("Togli l'immagine catturata")}
           </button>
         )}
         <RingMenu tipo="plugin" id={p.id} done={done} />
         <div className="menu-sep" />
-        <div className="menu-head title">Aggiungi a deck</div>
-        {lib.deck.length === 0 && <div className="menu-head mono">Nessun deck: crealo con + nella barra laterale</div>}
+        <div className="menu-head title">{tr("Aggiungi a deck")}</div>
+        {lib.deck.length === 0 && <div className="menu-head mono">{tr("Nessun deck: crealo con + nella barra laterale")}</div>}
         {lib.deck.map((d) => {
           const inDeck = d.plugin.includes(p.id);
           return (
@@ -157,7 +158,7 @@ export function ContextMenu() {
           );
         })}
         <input
-          placeholder="Nuovo tag… (Invio)"
+          placeholder={tr("Nuovo tag… (Invio)")}
           onKeyDown={(e) => {
             const nome = e.currentTarget.value.trim();
             if (e.key === "Enter" && nome) done(async () => api.tagAssign(p.id, await api.tagCreate(nome), true));
@@ -172,15 +173,15 @@ export function ContextMenu() {
     body = (
       <>
         <div className="menu-head mono">{pr.nome}</div>
-        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id); }}>Carica in coda alla catena</button>
-        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id, null, "replace"); }}>Sostituisci la catena…</button>
+        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id); }}>{tr("Carica in coda alla catena")}</button>
+        <button className="menu-item" onClick={() => { close(); loadPreset(pr.id, null, "replace"); }}>{tr("Sostituisci la catena…")}</button>
         <button className="menu-item" onClick={() => { close(); loadPreset(pr.id, null, "append", false, "take"); }}>
-          Carica sull'item selezionato (take FX) <span className="mono dust" style={{ marginLeft: "auto" }}>Alt+clic</span>
+          {tr("Carica sull'item selezionato (take FX)")} <span className="mono dust" style={{ marginLeft: "auto" }}>{tr("Alt+clic")}</span>
         </button>
         {pr.varianti.length > 1 && (
           <>
             <div className="menu-sep" />
-            <div className="menu-head title">Varianti</div>
+            <div className="menu-head title">{tr("Varianti")}</div>
             {pr.varianti.map((v, i) => (
               <button key={v.id} className="menu-item" onClick={(e) => { close(); loadPreset(pr.id, v.id, "append", false, e.altKey ? "take" : "track"); }}>
                 {v.nome} <span className="mono dust" style={{ marginLeft: "auto" }}>{i === 0 ? "DEFAULT · " : ""}{v.fx.length} FX</span>
@@ -189,23 +190,23 @@ export function ContextMenu() {
           </>
         )}
         <div className="menu-sep" />
-        <button className="menu-item" onClick={() => set({ menu: null, dialog: { kind: "modifica", id: pr.id } })}>Modifica, varianti, copertina…</button>
-        <button className="menu-item" onClick={() => { close(); togglePresetFavorite(pr.id); }}>{pr.preferito ? "Togli dai preferiti" : "Aggiungi ai preferiti"}</button>
-        <button className="menu-item" onClick={() => set({ menu: null, assigning: { target: { tipo: "preset", id: pr.id, nome: pr.nome } } })}>Assegna tasto…</button>
-        <button className="menu-item" onClick={() => { close(); useStore.setState({ midiAssigning: { tipo: "preset", id: pr.id, nome: pr.nome } }); }}>Assegna MIDI…</button>
+        <button className="menu-item" onClick={() => set({ menu: null, dialog: { kind: "modifica", id: pr.id } })}>{tr("Modifica, varianti, copertina…")}</button>
+        <button className="menu-item" onClick={() => { close(); togglePresetFavorite(pr.id); }}>{pr.preferito ? tr("Togli dai preferiti") : tr("Aggiungi ai preferiti")}</button>
+        <button className="menu-item" onClick={() => set({ menu: null, assigning: { target: { tipo: "preset", id: pr.id, nome: pr.nome } } })}>{tr("Assegna tasto…")}</button>
+        <button className="menu-item" onClick={() => { close(); useStore.setState({ midiAssigning: { tipo: "preset", id: pr.id, nome: pr.nome } }); }}>{tr("Assegna MIDI…")}</button>
         <button
           className="menu-item"
           onClick={() => done(async () => {
             const pos = await liveApi.add(pr.id, null);
-            useStore.setState({ lastAction: { nome: `${pr.nome} → banco live, posizione ${pos}`, ms: 0 } });
+            useStore.setState({ lastAction: { nome: tr("{nome} → banco live, posizione {pos}", { nome: pr.nome, pos }), ms: 0 } });
           })}
         >
-          Aggiungi al banco live
+          {tr("Aggiungi al banco live")}
         </button>
         <RingMenu tipo="preset" id={pr.id} done={done} />
         {keymap.filter((m) => m.tipo === "preset" && m.ref === String(pr.id)).map((m) => (
           <button key={m.codice} className="menu-item" onClick={() => { close(); unassign(m.codice); }}>
-            Togli tasto <span className="mono ash" style={{ marginLeft: "auto" }}>{formatCombo(m.codice)}</span>
+            {tr("Togli tasto")} <span className="mono ash" style={{ marginLeft: "auto" }}>{formatCombo(m.codice)}</span>
           </button>
         ))}
       </>
@@ -216,7 +217,7 @@ export function ContextMenu() {
     body = (
       <>
         <div className="menu-head mono">{d.nome}</div>
-        <button className="menu-item" onClick={() => done(() => api.deckSetPinned(d.id, !d.fissato))}>{d.fissato ? "Sblocca" : "Fissa in cima"}</button>
+        <button className="menu-item" onClick={() => done(() => api.deckSetPinned(d.id, !d.fissato))}>{d.fissato ? tr("Sblocca") : tr("Fissa in cima")}</button>
         <button
           className="menu-item danger"
           onClick={() => {
@@ -224,7 +225,7 @@ export function ContextMenu() {
             done(() => api.deckDelete(d.id));
           }}
         >
-          Elimina deck (i plugin restano)
+          {tr("Elimina deck (i plugin restano)")}
         </button>
       </>
     );
@@ -241,7 +242,7 @@ export function ContextMenu() {
             done(() => api.tagDelete(t.id));
           }}
         >
-          Elimina tag
+          {tr("Elimina tag")}
         </button>
       </>
     );

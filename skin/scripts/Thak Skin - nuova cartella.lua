@@ -8,5 +8,5 @@ reaper.Undo_BeginBlock2(0)
 reaper.PreventUIRefresh(1)
 local tr = T.new_folder()
 reaper.PreventUIRefresh(-1)
-reaper.Undo_EndBlock2(0, "Thak Skin: nuova cartella", -1)
-if tr then T.focus_rename(tr, "Cartella") end
+reaper.Undo_EndBlock2(0, T.tr("Thak Skin: nuova cartella", "Thak Skin: new folder"), -1)
+if tr then T.focus_rename(tr, T.tr("Cartella", "Folder")) end

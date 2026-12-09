@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useStore } from "../store";
+import { tr } from "../lib/i18n";
 
 /** Thak Library è gratuita: un tasto apre la pagina «Sostieni» del sito nel browser. */
 export function openSupport() {
@@ -34,14 +35,13 @@ export function SupportReminder() {
   };
 
   return (
-    <div className="support-note" role="dialog" aria-label="Sostieni Thak Library">
+    <div className="support-note" role="dialog" aria-label={tr("Sostieni Thak Library")}>
       <p>
-        <strong>Un mese con Thak Library.</strong> È gratuita e lo resterà. Se ti è utile, puoi offrire un contributo, della cifra che vuoi.
-        Questo avviso non tornerà.
+        <strong>{tr("Un mese con Thak Library.")}</strong> {tr("È gratuita e lo resterà. Se ti è utile, puoi offrire un contributo, della cifra che vuoi. Questo avviso non tornerà.")}
       </p>
       <div className="support-note-btns">
-        <button className="btn primary" onClick={() => { openSupport(); close(); }}>Sostieni</button>
-        <button className="btn" onClick={close}>No, grazie</button>
+        <button className="btn primary" onClick={() => { openSupport(); close(); }}>{tr("Sostieni")}</button>
+        <button className="btn" onClick={close}>{tr("No, grazie")}</button>
       </div>
     </div>
   );

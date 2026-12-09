@@ -10,6 +10,7 @@
 -- Tutto annullabile con Ctrl+Z.
 
 local NOME = "THAK SHOW"
+local L = dofile(({ reaper.get_action_context() })[2]:match("^(.*[\\/])") .. "thak_skin_lang.lua")
 
 local function trova_show()
   for i = 0, reaper.CountTracks(0) - 1 do
@@ -67,6 +68,10 @@ local function strumento(nome)
   return 7
 end
 
+-- lingua delle finestre dei JSFX (vedi thak_skin_startup.lua): 2 italiano, 1 inglese
+reaper.gmem_attach("ThakShow")
+reaper.gmem_write(30, L.IT and 2 or 1)
+
 reaper.Undo_BeginBlock2(0)
 reaper.PreventUIRefresh(1)
 local show, fx = trova_show()
@@ -112,4 +117,4 @@ if fx >= 0 then
 end
 reaper.PreventUIRefresh(-1)
 reaper.TrackList_AdjustWindows(false)
-reaper.Undo_EndBlock2(0, "Thak Show: prepara lo show", -1)
+reaper.Undo_EndBlock2(0, L.T("Thak Show: prepara lo show", "Thak Show: prepare the show"), -1)

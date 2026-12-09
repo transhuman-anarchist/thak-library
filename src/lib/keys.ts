@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { lang, tr } from "./i18n";
 
 /**
  * Tasti (descrizione §6.3). Una combinazione si scrive `Ctrl+Alt+Shift+<codice>`, con i
@@ -131,9 +132,13 @@ export function comboFromEvent(e: Pick<KeyboardEvent, "code" | "ctrlKey" | "altK
   return combo(e.code, { ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey });
 }
 
+/** Nomi dei tasti della tastiera italiana, in inglese quando l'interfaccia è in inglese. */
+const KEY_EN: Record<string, string> = { Invio: "Enter", Bloc: "Caps", Spazio: "Space", Canc: "Del", Fine: "End", PgSu: "PgUp", "PgGiù": "PgDn", Inv: "Ent" };
+export const keyText = (label: string) => (lang() === "en" ? KEY_EN[label] ?? label : label);
+
 export function keyLabel(code: string): string {
-  const l = LABEL.get(code) ?? code;
-  return code.startsWith("Numpad") ? `Tn ${l}` : l;
+  const l = keyText(LABEL.get(code) ?? code);
+  return code.startsWith("Numpad") ? `${lang() === "en" ? "Num" : "Tn"} ${l}` : l;
 }
 
 /** Forma breve per il badge della carta (design §5: `⇧F`). */
@@ -181,19 +186,19 @@ function mappingBase(m: Mapping, lib: import("./library").Library): string {
     case "variante_plugin": {
       const v = lib.varianti.find((x) => String(x.id) === m.ref);
       const p = v ? lib.plugin.find((x) => x.id === v.plugin_id) : null;
-      return v ? `${p?.nome ?? "plugin"} · ${v.nome}` : `variante ${m.ref}`;
+      return v ? `${p?.nome ?? "plugin"} · ${v.nome}` : `${tr("variante")} ${m.ref}`;
     }
     case "plugin":
       return lib.plugin.find((p) => String(p.id) === m.ref)?.nome ?? `plugin ${m.ref}`;
     case "preset":
-      return lib.preset.find((p) => String(p.id) === m.ref)?.nome ?? `tono ${m.ref}`;
+      return lib.preset.find((p) => String(p.id) === m.ref)?.nome ?? `${tr("tono")} ${m.ref}`;
     case "variante": {
       const p = lib.preset.find((x) => x.varianti.some((v) => String(v.id) === m.ref));
       const v = p?.varianti.find((x) => String(x.id) === m.ref);
-      return p && v ? `${p.nome} · ${v.nome}` : `variante ${m.ref}`;
+      return p && v ? `${p.nome} · ${v.nome}` : `${tr("variante")} ${m.ref}`;
     }
     case "forma":
-      return `Forma: ${{ sidecar: "Sidecar", mini: "Mini", anello: "Anello", finestra: "Finestra" }[m.ref] ?? m.ref}`;
+      return `${tr("Forma")}: ${tr({ sidecar: "Sidecar", mini: "Mini", anello: "Anello", finestra: "Finestra" }[m.ref] ?? m.ref)}`;
     default:
       return m.nome ?? m.ref;
   }

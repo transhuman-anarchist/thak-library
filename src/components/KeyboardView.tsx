@@ -6,6 +6,7 @@ import {
   combo,
   comboFromEvent,
   formatCombo,
+  keyText,
   LOADS,
   keysApi,
   mappingLabel,
@@ -24,6 +25,7 @@ import { useStore } from "../store";
 import { PLUGIN_MIME, PRESET_MIME } from "./Card";
 import type { Preset } from "../lib/library";
 import { Grid, useWidth } from "./Grid";
+import { tr } from "../lib/i18n";
 
 const MOD_KEYS: Record<string, keyof Mods> = {
   ControlLeft: "ctrl", ControlRight: "ctrl", AltLeft: "alt", ShiftLeft: "shift", ShiftRight: "shift",
@@ -48,7 +50,7 @@ function Key({ d, u, mods, sel, onSelect }: { d: KeyDef; u: number; mods: Mods; 
         disabled={!mod}
         data-mod={mod /* Ctrl, Alt e Shift cambiano livello: clic gestito dalla tastiera */}
       >
-        <span className="key-label">{d.label}</span>
+        <span className="key-label">{keyText(d.label)}</span>
       </button>
     );
   }
@@ -96,7 +98,7 @@ function Key({ d, u, mods, sel, onSelect }: { d: KeyDef; u: number; mods: Mods; 
         }
       }}
     >
-      <span className="key-label">{d.label}</span>
+      <span className="key-label">{keyText(d.label)}</span>
       {name && (
         <span className="key-name">
           {m!.tipo === "azione" && <span className="glyph">▸</span>}
@@ -130,8 +132,8 @@ function Detail({ sel }: { sel: string | null }) {
   if (!sel) {
     return (
       <div className="kb-detail">
-        <div className="title ash">Tasto</div>
-        <p className="ash">Trascina una carta su un tasto o selezionane uno.</p>
+        <div className="title ash">{tr("Tasto")}</div>
+        <p className="ash">{tr("Trascina una carta su un tasto o selezionane uno.")}</p>
       </div>
     );
   }
@@ -145,29 +147,29 @@ function Detail({ sel }: { sel: string | null }) {
       {m ? (
         <div className="kb-line">
           <span style={{ flex: 1 }}>
-            {m.tipo === "azione" && <span className="mono dust">AZIONE · </span>}
-            {m.tipo === "forma" && <span className="mono dust">FORMA · </span>}
-            {(m.tipo === "preset" || m.tipo === "variante") && <span className="mono dust">TONO · </span>}
-            {m.tipo === "variante_plugin" && <span className="mono dust">VARIANTE · </span>}
+            {m.tipo === "azione" && <span className="mono dust">{tr("AZIONE")} · </span>}
+            {m.tipo === "forma" && <span className="mono dust">{tr("FORMA")} · </span>}
+            {(m.tipo === "preset" || m.tipo === "variante") && <span className="mono dust">{tr("TONO")} · </span>}
+            {m.tipo === "variante_plugin" && <span className="mono dust">{tr("VARIANTE")} · </span>}
             {name}
           </span>
-          <button className="chip" onClick={() => unassign(sel)}>Togli</button>
+          <button className="chip" onClick={() => unassign(sel)}>{tr("Togli")}</button>
         </div>
       ) : (
-        <p className="dust">Libero</p>
+        <p className="dust">{tr("Libero")}</p>
       )}
       {m && (LOADS as readonly string[]).includes(m.tipo) ? (
         <div className="kb-line">
-          <span className="mono dust" style={{ flex: 1 }}>CARICA SU</span>
+          <span className="mono dust" style={{ flex: 1 }}>{tr("CARICA SU")}</span>
           {(["track", "take"] as const).map((t) => (
             <button
               key={t}
               className="chip"
               aria-pressed={(m.contesto === "take" ? "take" : "track") === t}
-              title={t === "take" ? "Item selezionato: take FX, come AudioSuite" : "Traccia selezionata (o una nuova)"}
+              title={t === "take" ? tr("Item selezionato: take FX, come AudioSuite") : tr("Traccia selezionata (o una nuova)")}
               onClick={() => assign(sel, { tipo: m.tipo as "plugin", id: Number(m.ref), nome: name ?? "", contesto: t === "take" ? "take" : null })}
             >
-              {t === "take" ? "ITEM (TAKE FX)" : "TRACCIA"}
+              {t === "take" ? "ITEM (TAKE FX)" : tr("TRACCIA")}
             </button>
           ))}
         </div>
@@ -178,19 +180,19 @@ function Detail({ sel }: { sel: string | null }) {
           {reaper.map((r) => <li key={r.command} className="warn">{r.name} <span className="mono dust">{r.command}</span></li>)}
         </ul>
       ) : (
-        <p className="dust">{actions.length ? "Nessuna azione di REAPER" : "Nessuna azione nota: collega REAPER e premi AGGIORNA"}</p>
+        <p className="dust">{actions.length ? tr("Nessuna azione di REAPER") : tr("Nessuna azione nota: collega REAPER e premi AGGIORNA")}</p>
       )}
-      {writesText(sel) && <p className="mono dust">Sospeso in REAPER mentre scrivi in un campo.</p>}
-      <div className="title ash">Apri una forma</div>
+      {writesText(sel) && <p className="mono dust">{tr("Sospeso in REAPER mentre scrivi in un campo.")}</p>}
+      <div className="title ash">{tr("Apri una forma")}</div>
       <div className="kb-forms">
         {FORMS.map((f) => (
-          <button key={f.form} className="chip" title={f.desc} aria-pressed={m?.tipo === "forma" && m.ref === f.form} onClick={() => requestAssign(sel, { tipo: "forma", form: f.form, nome: `Forma: ${f.nome}` })}>
-            {f.nome}
+          <button key={f.form} className="chip" title={tr(f.desc)} aria-pressed={m?.tipo === "forma" && m.ref === f.form} onClick={() => requestAssign(sel, { tipo: "forma", form: f.form, nome: `${tr("Forma")}: ${tr(f.nome)}` })}>
+            {tr(f.nome)}
           </button>
         ))}
       </div>
-      <div className="title ash">Assegna un'azione di REAPER</div>
-      <div className="edge"><input className="field" placeholder="Nome o ID di comando" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      <div className="title ash">{tr("Assegna un'azione di REAPER")}</div>
+      <div className="edge"><input className="field" placeholder={tr("Nome o ID di comando")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
       <div className="kb-results">
         {results.map((a) => (
           <button key={a.id} className="menu-item" title={a.name} onClick={() => { requestAssign(sel, { tipo: "azione", command: actionCommand(a), nome: a.name }); setQ(""); }}>
@@ -198,7 +200,7 @@ function Detail({ sel }: { sel: string | null }) {
             <span className="mono dust">{a.named ?? a.id}</span>
           </button>
         ))}
-        {q && !results.length && <p className="dust">Nessuna azione trovata</p>}
+        {q && !results.length && <p className="dust">{tr("Nessuna azione trovata")}</p>}
       </div>
     </div>
   );
@@ -245,26 +247,26 @@ export function KeyboardView({ items, presets }: { items: Item[]; presets: Prese
   const toggle = (k: keyof Mods) => setMods((m) => ({ ...m, [k]: !m[k] }));
 
   const hkText = !hk
-    ? "SCORCIATOIE · —"
+    ? `${tr("SCORCIATOIE")} · —`
     : hk.active
-      ? `SCORCIATOIE · ATTIVE IN REAPER · ${hk.registered.length}${hk.typing ? " · CAMPO DI TESTO: SOLO CTRL/ALT" : ""}`
-      : `SCORCIATOIE · IN ATTESA DI REAPER · ${hk.foreground || "—"}`;
+      ? `${tr("SCORCIATOIE")} · ${tr("ATTIVE IN REAPER")} · ${hk.registered.length}${hk.typing ? ` · ${tr("CAMPO DI TESTO: SOLO CTRL/ALT")}` : ""}`
+      : `${tr("SCORCIATOIE")} · ${tr("IN ATTESA DI REAPER")} · ${hk.foreground || "—"}`;
 
   return (
     <div className="kb-view">
       <div className="kb-panel" ref={ref}>
         <div className="kb-head">
-          <span className="title">Mappatura</span>
+          <span className="title">{tr("Mappatura")}</span>
           {(["ctrl", "alt", "shift"] as const).map((k) => (
             <button key={k} className="chip" aria-pressed={mods[k]} onClick={() => toggle(k)}>{k === "ctrl" ? "CTRL" : k === "alt" ? "ALT" : "SHIFT"}</button>
           ))}
-          <span className={`mono ${hk?.active ? "signal" : "dust"}`} title={hk?.failed.length ? `Rifiutate da Windows: ${hk.failed.join(", ")}` : undefined}>
+          <span className={`mono ${hk?.active ? "signal" : "dust"}`} title={hk?.failed.length ? tr("Rifiutate da Windows: {k}", { k: hk.failed.join(", ") }) : undefined}>
             {hkText}
-            {hk?.failed.length ? <span className="warn"> · {hk.failed.length} RIFIUTATE</span> : null}
+            {hk?.failed.length ? <span className="warn"> · {hk.failed.length} {tr("RIFIUTATE")}</span> : null}
           </span>
           <span className="spacer" />
-          <span className="mono dust">{actions.length ? `${actions.length} AZIONI` : "AZIONI NON LETTE"}</span>
-          <div className="edge"><button className="btn" disabled={!connected} onClick={() => refreshReaper()}>Aggiorna da REAPER</button></div>
+          <span className="mono dust">{actions.length ? `${actions.length} ${tr("AZIONI")}` : tr("AZIONI NON LETTE")}</span>
+          <div className="edge"><button className="btn" disabled={!connected} onClick={() => refreshReaper()}>{tr("Aggiorna da REAPER")}</button></div>
         </div>
         {width > 0 && (
           <div
@@ -282,8 +284,8 @@ export function KeyboardView({ items, presets }: { items: Item[]; presets: Prese
           </div>
         )}
         <div className="kb-legend mono dust">
-          <span><i className="lg mapped" /> ASSEGNATO</span>
-          <span><i className="lg used" /> USATO IN REAPER</span>
+          <span><i className="lg mapped" /> {tr("ASSEGNATO")}</span>
+          <span><i className="lg used" /> {tr("USATO IN REAPER")}</span>
         </div>
       </div>
       <MidiPanel />

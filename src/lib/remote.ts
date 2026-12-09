@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Mapping } from "./keys";
+import { tr } from "./i18n";
 
 /** Telecomando sulla LAN e ingresso MIDI (iterazione 10). Tipi speculari a `lib.rs`. */
 
@@ -77,7 +78,7 @@ const NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 export function formatMidi(code: string): string {
   const [kind, ch, n] = code.split(":");
   const num = Number(n);
-  if (kind === "nota") return `NOTA ${NOTE[num % 12]}${Math.floor(num / 12) - 1} · CH ${ch}`;
+  if (kind === "nota") return `${tr("NOTA")} ${NOTE[num % 12]}${Math.floor(num / 12) - 1} · CH ${ch}`;
   if (kind === "cc") return `CC ${num} · CH ${ch}`;
   if (kind === "pc") return `PC ${num} · CH ${ch}`;
   return code;

@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { tr } from "./lib/i18n";
 
 export interface BridgeStatus {
   connected: boolean;
@@ -33,11 +34,11 @@ export const bridgeSend = <T,>(cmd: string, args: Record<string, unknown> = {}) 
   invoke<Reply<T>>("bridge_send", { cmd, args });
 
 export const statusLabel = (s: BridgeStatus | null) =>
-  s?.connected ? "REAPER · COLLEGATO" : "REAPER · NON COLLEGATO";
+  s?.connected ? tr("REAPER · COLLEGATO") : tr("REAPER · NON COLLEGATO");
 
 /** Testo di esito di un caricamento, con il messaggio d'errore esatto del ponte. */
 export function describeAddFx(r: Reply<AddFxData>): string {
-  if (!r.resp.ok || !r.resp.data) return `Errore: ${r.resp.error ?? "risposta vuota"}`;
+  if (!r.resp.ok || !r.resp.data) return tr("Errore: {e}", { e: r.resp.error ?? tr("risposta vuota") });
   const d = r.resp.data;
-  return `Caricato ${d.added.map((a) => a.name).join(", ")} · ${d.fx_count} FX sulla traccia · ${r.ms.toFixed(0)} ms`;
+  return tr("Caricato {nomi} · {n} FX sulla traccia · {ms} ms", { nomi: d.added.map((a) => a.name).join(", "), n: d.fx_count, ms: r.ms.toFixed(0) });
 }

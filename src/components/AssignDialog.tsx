@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { comboFromEvent, formatCombo, mappingLabel } from "../lib/keys";
 import { conflictsOf, useStore } from "../store";
+import { tr } from "../lib/i18n";
 
 /**
  * Assegnazione di un tasto (descrizione §6.3): attende la pressione della combinazione, poi,
@@ -38,25 +39,25 @@ export function AssignDialog() {
 
   return (
     <div className="modal-back" onMouseDown={() => set({ assigning: null })}>
-      <div className="modal" role="dialog" aria-label="Assegna tasto" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="modal" role="dialog" aria-label={tr("Assegna tasto")} onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-in">
-          <div className="title ash">Assegna tasto</div>
+          <div className="title ash">{tr("Assegna tasto")}</div>
           <div className="modal-target">
-            {a.target.tipo === "azione" && <span className="mono dust">AZIONE · </span>}
-            {(a.target.tipo === "preset" || a.target.tipo === "variante") && <span className="mono dust">TONO · </span>}
+            {a.target.tipo === "azione" && <span className="mono dust">{tr("AZIONE")} · </span>}
+            {(a.target.tipo === "preset" || a.target.tipo === "variante") && <span className="mono dust">{tr("TONO")} · </span>}
             {a.target.nome}
           </div>
           {!a.codice ? (
             <>
-              <div className="capture mono">PREMI LA COMBINAZIONE</div>
-              <p className="ash">Ctrl, Alt e Shift si possono combinare. Esc annulla.</p>
+              <div className="capture mono">{tr("PREMI LA COMBINAZIONE")}</div>
+              <p className="ash">{tr("Ctrl, Alt e Shift si possono combinare. Esc annulla.")}</p>
             </>
           ) : (
             <>
               <div className="capture mono warn">{formatCombo(a.codice)}</div>
               {c!.reaper.length > 0 && (
                 <div className="conflict">
-                  <div className="title warn">Già usato in REAPER</div>
+                  <div className="title warn">{tr("Già usato in REAPER")}</div>
                   <ul>
                     {c!.reaper.map((r) => (
                       <li key={r.command}>
@@ -64,20 +65,20 @@ export function AssignDialog() {
                       </li>
                     ))}
                   </ul>
-                  <p className="ash">Con REAPER davanti, sostituisce questa azione.</p>
+                  <p className="ash">{tr("Con REAPER davanti, sostituisce questa azione.")}</p>
                 </div>
               )}
               {c!.mine && (
                 <div className="conflict">
-                  <div className="title warn">Già assegnato in Thak Library</div>
+                  <div className="title warn">{tr("Già assegnato in Thak Library")}</div>
                   <p>
-                    {mineName(c!.mine)} <span className="ash">· verrà sostituito.</span>
+                    {mineName(c!.mine)} <span className="ash">· {tr("verrà sostituito.")}</span>
                   </p>
                 </div>
               )}
               <div className="modal-actions">
-                <div className="edge"><button className="btn" onClick={() => set({ assigning: null })}>Annulla</button></div>
-                <div className="edge"><button className="btn primary" autoFocus onClick={() => assign(a.codice!, a.target)}>Assegna comunque</button></div>
+                <div className="edge"><button className="btn" onClick={() => set({ assigning: null })}>{tr("Annulla")}</button></div>
+                <div className="edge"><button className="btn primary" autoFocus onClick={() => assign(a.codice!, a.target)}>{tr("Assegna comunque")}</button></div>
               </div>
             </>
           )}

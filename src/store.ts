@@ -4,6 +4,7 @@ import { NO_FILTERS, prepare, type Filters, type Item, type Scope } from "./lib/
 import { keysApi, type Action, type ActionRef, type KeyFired, type Mapping } from "./lib/keys";
 import { api, toneApi, type Library, type Loaded, type LoadMode, type Target } from "./lib/library";
 import { synthetic } from "./lib/synthetic";
+import { tr } from "./lib/i18n";
 
 export type View = "griglia" | "scaffali" | "mappatura" | "salute" | "live";
 
@@ -228,7 +229,7 @@ export const useStore = create<State>((set, get) => ({
         flashPreset: { id: preset, n: (get().flashPreset?.n ?? 0) + 1 },
         bridgeError: null,
         lastAction: null,
-        lastLoad: { ...r, nome: `${pr?.nome ?? "tono"}${v ? ` (${v.nome})` : ""}${mode === "replace" ? " · sostituita" : ""}` },
+        lastLoad: { ...r, nome: `${pr?.nome ?? tr("tono")}${v ? ` (${v.nome})` : ""}${mode === "replace" ? ` · ${tr("sostituita")}` : ""}` },
       });
     } catch (e) {
       set({ bridgeError: String(e) });
@@ -290,7 +291,7 @@ export const useStore = create<State>((set, get) => ({
   onKeyFired: (ev) => {
     set({ pendingLoad: null });
     if (!ev.ok) {
-      set({ bridgeError: ev.error ?? `${ev.codice}: errore` });
+      set({ bridgeError: ev.error ?? `${ev.codice}: ${tr("errore")}` });
       return;
     }
     const m = ev.mapping;
@@ -305,7 +306,7 @@ export const useStore = create<State>((set, get) => ({
       const pr = m.tipo === "preset" ? lib.preset.find((x) => String(x.id) === m.ref) : lib.preset.find((x) => x.varianti.some((v) => String(v.id) === m.ref));
       const v = m.tipo === "variante" ? pr?.varianti.find((x) => String(x.id) === m.ref) : null;
       if (pr) set({ flashPreset: { id: pr.id, n: (get().flashPreset?.n ?? 0) + 1 } });
-      set({ bridgeError: null, lastAction: null, lastLoad: { ...ev.loaded, nome: `${pr?.nome ?? "tono"}${v ? ` (${v.nome})` : ""}` } });
+      set({ bridgeError: null, lastAction: null, lastLoad: { ...ev.loaded, nome: `${pr?.nome ?? tr("tono")}${v ? ` (${v.nome})` : ""}` } });
     } else if (m?.tipo === "azione") {
       set({ bridgeError: null, lastAction: { nome: m.nome ?? m.ref, ms: ev.ms } });
     }

@@ -9,6 +9,7 @@ import { PLUGIN_MIME } from "./Card";
 import { InstrumentIcon, Monogram, PinIcon, PlusIcon, StarIcon, UiIcon, type UiIconName } from "./icons";
 import { STRUMENTI } from "../lib/library";
 import { openSupport } from "./Support";
+import { tr } from "../lib/i18n";
 
 const same = (a: Scope, b: Scope) => JSON.stringify(a) === JSON.stringify(b);
 const DECK_MIME = "application/x-thak-deck";
@@ -43,7 +44,7 @@ function Decks() {
     <div className="side-sec">
       <div className="side-sec-head">
         <span className="title">Deck</span>
-        <button className="icon-btn" title="Nuovo deck" onClick={() => setCreating(true)}>
+        <button className="icon-btn" title={tr("Nuovo deck")} onClick={() => setCreating(true)}>
           <PlusIcon />
         </button>
       </div>
@@ -103,7 +104,7 @@ function Decks() {
             <button
               className="icon-btn"
               aria-pressed={d.fissato}
-              title={d.fissato ? "Sblocca" : "Fissa in cima"}
+              title={d.fissato ? tr("Sblocca") : tr("Fissa in cima")}
               onClick={(e) => {
                 e.stopPropagation();
                 commit(() => api.deckSetPinned(d.id, !d.fissato));
@@ -118,7 +119,7 @@ function Decks() {
         <div className="side-item">
           <input
             autoFocus
-            placeholder="Nome del deck"
+            placeholder={tr("Nome del deck")}
             onBlur={(e) => {
               setCreating(false);
               if (e.target.value.trim()) commit(() => api.deckCreate(e.target.value));
@@ -135,7 +136,7 @@ function Decks() {
       )}
       {!lib.deck.length && !creating && (
         <button className="side-item ghost" onClick={() => setCreating(true)}>
-          <PlusIcon /> <span className="label">Nuovo deck</span>
+          <PlusIcon /> <span className="label">{tr("Nuovo deck")}</span>
         </button>
       )}
     </div>
@@ -192,35 +193,35 @@ export function Sidebar() {
         <span className="steel">Thak Library</span>
       </div>
       <nav className="side-scroll">
-        <Item scope={{ kind: "preferiti" }} label="Preferiti" count={fav} icon={<StarIcon filled size={12} />} />
-        <Item scope={{ kind: "tutti" }} label="Tutti i plugin" count={total} icon={<UiIcon name="griglia" size={12} />} />
+        <Item scope={{ kind: "preferiti" }} label={tr("Preferiti")} count={fav} icon={<StarIcon filled size={12} />} />
+        <Item scope={{ kind: "tutti" }} label={tr("Tutti i plugin")} count={total} icon={<UiIcon name="griglia" size={12} />} />
         <ViewItem view="live" label="Live" icon="live" />
-        <ViewItem view="salute" label="Salute" icon="salute" badge={health} />
+        <ViewItem view="salute" label={tr("Salute")} icon="salute" badge={health} />
         <div className="side-sec">
           <div className="side-sec-head">
-            <span className="title">Preset di tono</span>
+            <span className="title">{tr("Preset di tono")}</span>
             <span>
-              <button className="icon-btn" title="Importa catene da FXChains" onClick={() => set({ dialog: { kind: "importa" } })}>
+              <button className="icon-btn" title={tr("Importa catene da FXChains")} onClick={() => set({ dialog: { kind: "importa" } })}>
                 <span className="mono">↓</span>
               </button>
-              <button className="icon-btn" title="Salva tono dalla traccia selezionata" onClick={() => set({ dialog: { kind: "salva" } })}>
+              <button className="icon-btn" title={tr("Salva tono dalla traccia selezionata")} onClick={() => set({ dialog: { kind: "salva" } })}>
                 <PlusIcon />
               </button>
             </span>
           </div>
-          <Item scope={{ kind: "preset", strumento: null }} label="Tutti i preset" count={lib.preset.length} />
+          <Item scope={{ kind: "preset", strumento: null }} label={tr("Tutti i preset")} count={lib.preset.length} />
           {STRUMENTI.filter((st) => lib.preset.some((p) => p.strumento === st)).map((st) => (
             <Item
               key={st}
               scope={{ kind: "preset", strumento: st }}
-              label={st[0].toUpperCase() + st.slice(1)}
+              label={tr(st[0].toUpperCase() + st.slice(1))}
               count={lib.preset.filter((p) => p.strumento === st).length}
               icon={<InstrumentIcon strumento={st} size={12} />}
             />
           ))}
           {!lib.preset.length && (
             <button className="side-item ghost" onClick={() => set({ dialog: { kind: "salva" } })}>
-              <PlusIcon /> <span className="label">Salva dalla traccia</span>
+              <PlusIcon /> <span className="label">{tr("Salva dalla traccia")}</span>
             </button>
           )}
         </div>
@@ -242,28 +243,28 @@ export function Sidebar() {
           </div>
         )}
         <div className="side-sec">
-          <div className="side-sec-head"><span className="title">Categorie</span></div>
+          <div className="side-sec-head"><span className="title">{tr("Categorie")}</span></div>
           {f.categorie.map(([c, n]) => <Item key={c} scope={{ kind: "categoria", nome: c }} label={c} count={n} />)}
-          {f.senzaCategoria > 0 && <Item scope={{ kind: "categoria", nome: SENZA_CATEGORIA }} label={SENZA_CATEGORIA} count={f.senzaCategoria} />}
+          {f.senzaCategoria > 0 && <Item scope={{ kind: "categoria", nome: SENZA_CATEGORIA }} label={tr(SENZA_CATEGORIA)} count={f.senzaCategoria} />}
         </div>
         <div className="side-sec">
-          <div className="side-sec-head"><span className="title">Marche</span></div>
+          <div className="side-sec-head"><span className="title">{tr("Marche")}</span></div>
           {f.marche.map(([m, n]) => <Item key={m} scope={{ kind: "marca", nome: m }} label={m} count={n} />)}
         </div>
       </nav>
       <div className="side-tools">
-        <Tool icon="telecomando" label="Telecomando" onClick={() => useStore.setState({ remoteOpen: true })} />
-        <Tool icon="copertine" label="Copertine" onClick={() => useStore.setState({ coversOpen: true })} />
-        <Tool icon="impostazioni" label="Impostazioni" onClick={() => useStore.setState({ setupOpen: true })} />
+        <Tool icon="telecomando" label={tr("Telecomando")} onClick={() => useStore.setState({ remoteOpen: true })} />
+        <Tool icon="copertine" label={tr("Copertine")} onClick={() => useStore.setState({ coversOpen: true })} />
+        <Tool icon="impostazioni" label={tr("Impostazioni")} onClick={() => useStore.setState({ setupOpen: true })} />
       </div>
-      <button className="side-support" onClick={openSupport} title="Thak Library è gratuita: contributo volontario, della cifra che vuoi">
+      <button className="side-support" onClick={openSupport} title={tr("Thak Library è gratuita: contributo volontario, della cifra che vuoi")}>
         <UiIcon name="sostieni" size={12} />
-        Sostieni Thak
+        {tr("Sostieni Thak")}
       </button>
       <div
         className={`status ${status?.connected ? "on" : "off"}`}
         role="button"
-        title={status?.connected ? `${status.reaper ?? ""} · procedura guidata` : "Apri la procedura guidata"}
+        title={status?.connected ? `${status.reaper ?? ""} · ${tr("procedura guidata")}` : tr("Apri la procedura guidata")}
         onClick={() => useStore.setState({ setupOpen: true })}
       >
         <span className="dot" />

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Motore, adatta, parseDoc, showApi, type Livello, type Scena, type ShowDoc, type Sorgente } from "../lib/show";
+import { tr } from "../lib/i18n";
 
 /**
  * Palco: le grafiche dello show in WebGL2. Ogni livello è un quadrato a schermo intero con la sua
@@ -71,7 +72,7 @@ class Renderer {
 
   constructor(private canvas: HTMLCanvasElement, private mediaDir: string) {
     const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
-    if (!gl) throw new Error("WebGL2 non disponibile");
+    if (!gl) throw new Error(tr("WebGL2 non disponibile"));
     this.gl = gl;
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!;

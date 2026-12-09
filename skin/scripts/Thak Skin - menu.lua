@@ -35,24 +35,26 @@ end
 local acceso = motore_acceso()
 
 -- testo, azione; "" = separatore, "#" davanti = spenta, "!" davanti = spuntata
+local T = core.T
+local SH = T("Maiusc", "Shift")
 local voci = {
-  { "Impostazioni…", script("Thak Skin - impostazioni.lua") },
-  { "Colori delle tracce…\tAlt+Maiusc+C", script("Thak Skin - colori delle tracce.lua") },
+  { T("Impostazioni…", "Settings…"), script("Thak Skin - impostazioni.lua") },
+  { T("Colori delle tracce…", "Track colours…") .. "\tAlt+" .. SH .. "+C", script("Thak Skin - colori delle tracce.lua") },
   { "" },
-  { "Nuova traccia isolata\tAlt+Maiusc+N", script("Thak Skin - nuova traccia isolata.lua") },
-  { "Nuova traccia nella cartella\tAlt+Maiusc+D", script("Thak Skin - nuova traccia nella cartella.lua") },
-  { "Nuova cartella\tAlt+Maiusc+F", script("Thak Skin - nuova cartella.lua") },
+  { T("Nuova traccia isolata", "New standalone track") .. "\tAlt+" .. SH .. "+N", script("Thak Skin - nuova traccia isolata.lua") },
+  { T("Nuova traccia nella cartella", "New track in the folder") .. "\tAlt+" .. SH .. "+D", script("Thak Skin - nuova traccia nella cartella.lua") },
+  { T("Nuova cartella", "New folder") .. "\tAlt+" .. SH .. "+F", script("Thak Skin - nuova cartella.lua") },
   { "" },
-  { "Rinomina la traccia…", script("Thak Skin - rinomina.lua") },
-  { (dbl_on and "!" or "") .. "Doppio clic sul nome: rinomina Thak", dbl_toggle },
-  { (sel and "" or "#") .. "Apri Thak sulla traccia", script("Thak Skin - apri Thak sulla traccia.lua") },
+  { T("Rinomina la traccia…", "Rename track…"), script("Thak Skin - rinomina.lua") },
+  { (dbl_on and "!" or "") .. T("Doppio clic sul nome: rinomina Thak", "Double-click on name: Thak rename"), dbl_toggle },
+  { (sel and "" or "#") .. T("Apri Thak sulla traccia", "Open Thak on the track"), script("Thak Skin - apri Thak sulla traccia.lua") },
   { "" },
-  { (acceso and "!" or "") .. "Colori e spazi automatici", script("Thak Skin - automatico (on-off).lua") },
-  { "Applica ora", script("Thak Skin - applica ora.lua") },
-  { "Togli tutto", script("Thak Skin - togli tutto.lua") },
+  { (acceso and "!" or "") .. T("Colori e spazi automatici", "Automatic colours and spacing"), script("Thak Skin - automatico (on-off).lua") },
+  { T("Applica ora", "Apply now"), script("Thak Skin - applica ora.lua") },
+  { T("Togli tutto", "Remove all"), script("Thak Skin - togli tutto.lua") },
   { "" },
-  { "Tema Thak", tema("Thak") },
-  { "Tema Thak Live", tema("Thak Live") },
+  { T("Tema Thak", "Thak theme"), tema("Thak") },
+  { T("Tema Thak Live", "Thak Live theme"), tema("Thak Live") },
 }
 
 -- gfx.showmenu conta le voci (anche spente), non i separatori

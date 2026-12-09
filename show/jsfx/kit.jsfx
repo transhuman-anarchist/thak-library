@@ -173,13 +173,13 @@ function aggiorna() (
 // ---------------------------------------------------------------- tutorial (il libro nella testata)
 function guida() (
   tu_g >= 0 ? (
-  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak kit", "Un solo microfono (o il mix) per tutta la batteria: Thak Kit impara a riconoscere gli strumenti dagli esempi che gli suoni.") :
-  tu_g == 1 ? tu_passo(16, 46, tu_W - 32, 30, "stato", "Che cosa sta facendo: da allenare, in ascolto per uno strumento, o pronto a riconoscere.") :
-  tu_g == 2 ? tu_passo(16, 84, 340, 124, "allenare", "Tocca uno strumento e suonalo qualche volta, piano e forte: ogni colpo diventa un esempio (fino a 24). Un altro tocco per smettere. Le spie si accendono a ogni colpo riconosciuto.") :
-  tu_g == 3 ? tu_passo(372, 84, tu_W - 388, 124, "impronta", "L'energia dell'ultimo colpo nelle bande di frequenza: è quello che il kit confronta con gli esempi.") :
-  tu_g == 4 ? tu_passo(16, 220, 388, 88, "quando è un colpo", "SALTO, SOGLIA e BLOCCO come in Thak Colpo. DISTANZA MAX: un colpo più lontano di così da ogni esempio viene scartato. GUADAGNO vale solo per l'analisi.") :
-  tu_g == 5 ? tu_passo(408, 228, tu_W - 420, 104, "nota e dimentica", "NOTA MIDI manda una nota a ogni colpo riconosciuto. DIMENTICA cancella gli esempi dello strumento che stai allenando, o di tutti.") :
-  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui", "Riaprilo quando vuoi ripassare.");
+  tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak kit", tu_l("Un solo microfono (o il mix) per tutta la batteria: Thak Kit impara a riconoscere gli strumenti dagli esempi che gli suoni.", "A single mic (or the mix) for the whole kit: Thak Kit learns to recognise the instruments from the examples you play it.")) :
+  tu_g == 1 ? tu_passo(16, 46, tu_W - 32, 30, tu_l("stato", "status"), tu_l("Che cosa sta facendo: da allenare, in ascolto per uno strumento, o pronto a riconoscere.", "What it is doing: untrained, listening for one instrument, or ready to recognise.")) :
+  tu_g == 2 ? tu_passo(16, 84, 340, 124, tu_l("allenare", "training"), tu_l("Tocca uno strumento e suonalo qualche volta, piano e forte: ogni colpo diventa un esempio (fino a 24). Un altro tocco per smettere. Le spie si accendono a ogni colpo riconosciuto.", "Tap an instrument and play it a few times, soft and hard: each hit becomes an example (up to 24). Tap again to stop. The lights flash on every recognised hit.")) :
+  tu_g == 3 ? tu_passo(372, 84, tu_W - 388, 124, tu_l("impronta", "fingerprint"), tu_l("L'energia dell'ultimo colpo nelle bande di frequenza: è quello che il kit confronta con gli esempi.", "The energy of the last hit across the frequency bands: this is what the kit compares with the examples.")) :
+  tu_g == 4 ? tu_passo(16, 220, 388, 88, tu_l("quando è un colpo", "when it is a hit"), tu_l("SALTO, SOGLIA e BLOCCO come in Thak Colpo. DISTANZA MAX: un colpo più lontano di così da ogni esempio viene scartato. GUADAGNO vale solo per l'analisi.", "JUMP, THRESHOLD and HOLD as in Thak Colpo. MAX DISTANCE: a hit further than this from every example is rejected. GAIN only affects the analysis.")) :
+  tu_g == 5 ? tu_passo(408, 228, tu_W - 420, 104, tu_l("nota e dimentica", "note and forget"), tu_l("NOTA MIDI manda una nota a ogni colpo riconosciuto. DIMENTICA cancella gli esempi dello strumento che stai allenando, o di tutti.", "MIDI NOTE sends a note on every recognised hit. FORGET erases the examples of the instrument you are training, or of all of them.")) :
+  tu_passo(tu_W - 44, 8, 32, 32, tu_l("il libro resta qui", "the book stays here"), tu_l("Riaprilo quando vuoi ripassare.", "Open it again whenever you want a refresher."));
   );
 );
 @serialize
@@ -256,22 +256,22 @@ listen > 0 ? (
 spl_i += 1;
 
 @gfx 640 340
-g_nomi = "Rullante|Cassa|Charleston|Tom|Piatti|Percussioni";
+g_nomi = tu_l("Rullante|Cassa|Charleston|Tom|Piatti|Percussioni", "Snare|Kick|Hi-hat|Tom|Cymbals|Percussion");
 g_learn = (slider1 | 0) - 1;
-tu_inizio("THAK KIT", "kit allenato");
+tu_inizio("THAK KIT", tu_l("kit allenato", "trained kit"));
 tu_guida_inizio();
 guida();
 g_tot = 0; g_c = 0; loop(NC, g_tot += CNT[g_c]; g_c += 1);
 
 // stato
 g_learn >= 0 ? (
-  sprintf(#g_t, "Impara %s: suonalo qualche volta, piano e forte. Ogni colpo è un esempio.", tu_voce(g_nomi, g_learn));
+  sprintf(#g_t, tu_l("Impara %s: suonalo qualche volta, piano e forte. Ogni colpo è un esempio.", "Learning %s: play it a few times, soft and hard. Each hit is an example."), tu_voce(g_nomi, g_learn));
   g_col = TU_SIGNALHI;
 ) : g_tot == 0 ? (
-  strcpy(#g_t, "Da allenare: tocca uno strumento e suonalo.");
+  strcpy(#g_t, tu_l("Da allenare: tocca uno strumento e suonalo.", "Untrained: tap an instrument and play it."));
   g_col = TU_WARN;
 ) : (
-  strcpy(#g_t, "Pronto: ogni colpo prende lo strumento degli esempi più simili.");
+  strcpy(#g_t, tu_l("Pronto: ogni colpo prende lo strumento degli esempi più simili.", "Ready: each hit takes the instrument of the closest examples."));
   g_col = TU_ASH;
 );
 tu_scrivi(16, 46, tu_W - 32, 30, #g_t, 3, g_col, 0);
@@ -286,7 +286,7 @@ loop(NC,
   tu_targa(g_px, g_py, 108, 58, 6, g_on ? TU_BLOOD : TU_PLATE, g_on ? TU_SIGNALHI : g_st ? TU_SIGNAL : TU_LINEHI, g_st);
   LVL[g_c] > 0.02 ? (tu_rgb(TU_SIGNALHI, min(0.8, LVL[g_c])); tu_taglio(g_px, g_py, 108, 58, 6));
   tu_scrivi(g_px + 10, g_py + 6 + (g_st == 2), 92, 22, tu_voce(g_nomi, g_c), 6, TU_BONE, 0);
-  CNT[g_c] ? sprintf(#g_t, "%d esempi", CNT[g_c]) : strcpy(#g_t, g_on ? "suonalo ora" : "nessun esempio");
+  CNT[g_c] ? sprintf(#g_t, tu_l("%d esempi", "%d examples"), CNT[g_c]) : strcpy(#g_t, g_on ? tu_l("suonalo ora", "play it now") : tu_l("nessun esempio", "no examples"));
   tu_scrivi(g_px + 10, g_py + 28 + (g_st == 2), 92, 18, #g_t, 4, CNT[g_c] || g_on ? TU_ASH : TU_DUST, 0);
   tu_c(TU_LINE); tu_rett(g_px + 10, g_py + 48, 88, 3);
   tu_c(g_on ? TU_SIGNALHI : TU_BRASS); tu_rett(g_px + 10, g_py + 48, 88 * CNT[g_c] / MAXEX, 3);
@@ -297,7 +297,7 @@ loop(NC,
 // impronta dell'ultimo colpo: energia nuova in 8 bande e lo spegnimento
 g_x = 372; g_y = 84; g_w = tu_W - 388; g_h = 124;
 tu_pannello(g_x, g_y, g_w, g_h);
-tu_scrivi(g_x + 10, g_y + 4, g_w - 20, 16, "IMPRONTA DELL'ULTIMO COLPO", 2, TU_DUST, 0);
+tu_scrivi(g_x + 10, g_y + 4, g_w - 20, 16, tu_l("IMPRONTA DELL'ULTIMO COLPO", "LAST HIT FINGERPRINT"), 2, TU_DUST, 0);
 g_bw = (g_w - 20) / NF;
 g_b = 0;
 loop(NF,
@@ -305,26 +305,26 @@ loop(NF,
   g_hv = nhit + scartati ? max(0, min(1, g_hv)) : 0;
   tu_c(TU_LINE); tu_rett(g_x + 10 + g_b * g_bw + 2, g_y + 24, g_bw - 4, 70);
   tu_c(g_b < NB ? TU_SIGNAL : TU_BRASS); tu_rett(g_x + 10 + g_b * g_bw + 2, g_y + 24 + 70 * (1 - g_hv), g_bw - 4, 70 * g_hv);
-  tu_scrivi(g_x + 10 + g_b * g_bw, g_y + 98, g_bw, 14, tu_voce("60|120|250|500|1K|2,5K|6K|12K|CODA", g_b), 2, TU_DUST, 1);
+  tu_scrivi(g_x + 10 + g_b * g_bw, g_y + 98, g_bw, 14, tu_voce(tu_l("60|120|250|500|1K|2,5K|6K|12K|CODA", "60|120|250|500|1K|2.5K|6K|12K|TAIL"), g_b), 2, TU_DUST, 1);
   g_b += 1;
 );
-nhit + scartati == 0 ? strcpy(#g_t, "Nessun colpo ancora.") :
-  slider15 >= 1 ? sprintf(#g_t, "Ultimo: %s · forza %d · distanza %.1f dB", tu_voce(g_nomi, lastc), lastvel, lastd)
-  : sprintf(#g_t, "Ultimo colpo scartato: distanza %.1f dB, oltre il massimo", lastd);
+nhit + scartati == 0 ? strcpy(#g_t, tu_l("Nessun colpo ancora.", "No hits yet.")) :
+  slider15 >= 1 ? sprintf(#g_t, tu_l("Ultimo: %s · forza %d · distanza %.1f dB", "Last: %s · velocity %d · distance %.1f dB"), tu_voce(g_nomi, lastc), lastvel, lastd)
+  : sprintf(#g_t, tu_l("Ultimo colpo scartato: distanza %.1f dB, oltre il massimo", "Last hit rejected: distance %.1f dB, over the maximum"), lastd);
 tu_scrivi(g_x, g_y + g_h + 4, g_w, 18, #g_t, 4, slider15 >= 1 || nhit + scartati == 0 ? TU_ASH : TU_FAULT, 0);
 
 // regolazioni
-tu_manopola(2, 2, 3, 24, 0.5, 7, 56, 263, "SALTO", "%.1f dB", 0);
-tu_manopola(3, 3, -70, -6, 1, -45, 132, 263, "SOGLIA", "%d dB", 0);
-tu_manopola(4, 4, 15, 400, 1, 70, 208, 263, "BLOCCO", "%d ms", 0);
-tu_manopola(7, 7, 2, 40, 0.5, 15, 284, 263, "DISTANZA MAX", "%.1f dB", 0);
-tu_manopola(6, 6, -24, 24, 0.5, 0, 360, 263, "GUADAGNO", "%.1f dB", 0);
-tu_interruttore(5, 5, 412, 232, tu_W - 428, "NOTA MIDI");
+tu_manopola(2, 2, 3, 24, 0.5, 7, 56, 263, tu_l("SALTO", "JUMP"), "%.1f dB", 0);
+tu_manopola(3, 3, -70, -6, 1, -45, 132, 263, tu_l("SOGLIA", "THRESHOLD"), "%d dB", 0);
+tu_manopola(4, 4, 15, 400, 1, 70, 208, 263, tu_l("BLOCCO", "HOLD"), "%d ms", 0);
+tu_manopola(7, 7, 2, 40, 0.5, 15, 284, 263, tu_l("DISTANZA MAX", "MAX DISTANCE"), "%.1f dB", 0);
+tu_manopola(6, 6, -24, 24, 0.5, 0, 360, 263, tu_l("GUADAGNO", "GAIN"), "%.1f dB", 0);
+tu_interruttore(5, 5, 412, 232, tu_W - 428, tu_l("NOTA MIDI", "MIDI NOTE"));
 g_learn >= 0 ? (
-  sprintf(#g_t, "DIMENTICA %s", tu_maiuscolo(tu_voce(g_nomi, g_learn)));
+  sprintf(#g_t, tu_l("DIMENTICA %s", "FORGET %s"), tu_maiuscolo(tu_voce(g_nomi, g_learn)));
   tu_pericolo(30, 412, 266, tu_W - 428, 26, #g_t) ? tu_metti(8, 1);
-) : tu_pulsante(30, 412, 266, tu_W - 428, 26, "DIMENTICA LO STRUMENTO", 3);
-tu_pericolo(31, 412, 300, tu_W - 428, 26, "DIMENTICA TUTTO") ? tu_metti(8, 2);
+) : tu_pulsante(30, 412, 266, tu_W - 428, 26, tu_l("DIMENTICA LO STRUMENTO", "FORGET THE INSTRUMENT"), 3);
+tu_pericolo(31, 412, 300, tu_W - 428, 26, tu_l("DIMENTICA TUTTO", "FORGET ALL")) ? tu_metti(8, 2);
 tu_cambio ? aggiorna();
 tu_guida_disegna();
 tu_fine();

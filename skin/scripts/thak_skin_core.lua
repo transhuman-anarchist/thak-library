@@ -16,6 +16,10 @@
 
 local M = {}
 
+-- lingua dei testi (italiano se REAPER è in italiano, altrimenti inglese)
+local L = dofile((debug.getinfo(1, "S").source:match("^@?(.*[\\/])") or "") .. "thak_skin_lang.lua")
+M.L, M.T = L, L.T
+
 M.SECTION = "ThakSkin"
 M.VERSION = "1.1.0"
 
@@ -40,10 +44,14 @@ M.CATEGORIE = {
 
 -- Nomi in italiano dei gruppi, come li mostra la finestra "Colori delle tracce" (l'utente li
 -- può cambiare: ExtState "nome_<id>").
-M.NOMI = {
+M.NOMI = L.IT and {
   batteria = "Batteria", percussioni = "Percussioni", basso = "Basso", chitarre = "Chitarre",
   tastiere = "Tastiere", synth = "Synth", voci = "Voci", cori = "Cori", fiati = "Fiati",
   archi = "Archi", fx = "Effetti", bus = "Bus e gruppi", riferimenti = "Riferimenti", click = "Click",
+} or {
+  batteria = "Drums", percussioni = "Percussion", basso = "Bass", chitarre = "Guitars",
+  tastiere = "Keys", synth = "Synth", voci = "Vocals", cori = "Backing vocals", fiati = "Brass and winds",
+  archi = "Strings", fx = "Effects", bus = "Buses and groups", riferimenti = "References", click = "Click",
 }
 
 -- Colori fra cui scegliere nella finestra: metalli e sangue, come la palette (mai arcobaleno).

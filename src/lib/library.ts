@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { tr } from "./i18n";
 
 export type Formato = "VST2" | "VST3" | "CLAP" | "JSFX";
 export const FORMATI: Formato[] = ["VST2", "VST3", "CLAP", "JSFX"];
@@ -206,7 +207,7 @@ const MAX_W = 800;
 
 /** Converte un'immagine trascinata (PNG, JPG, WebP, GIF…) in WebP con il canvas di WebView2. */
 export async function imageFileToWebp(file: File): Promise<number[]> {
-  if (!file.type.startsWith("image/")) throw new Error(`${file.name} non è un'immagine`);
+  if (!file.type.startsWith("image/")) throw new Error(tr("{f} non è un'immagine", { f: file.name }));
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, MAX_W / bmp.width);
   const c = document.createElement("canvas");
@@ -215,6 +216,6 @@ export async function imageFileToWebp(file: File): Promise<number[]> {
   c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close();
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/webp", 0.85));
-  if (!blob || blob.type !== "image/webp") throw new Error("conversione in WebP non riuscita");
+  if (!blob || blob.type !== "image/webp") throw new Error(tr("conversione in WebP non riuscita"));
   return Array.from(new Uint8Array(await blob.arrayBuffer()));
 }

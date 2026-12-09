@@ -4,6 +4,7 @@ import { shelves, type Item } from "../lib/filter";
 import { useStore } from "../store";
 import { Card } from "./Card";
 import { cardSize, TEXT_H, useWidth } from "./Grid";
+import { tr } from "../lib/i18n";
 
 const PER_SHELF = 24; // carte per riga; il resto si vede con TUTTI
 const HEAD = 28;
@@ -30,14 +31,14 @@ export function Shelves({ items }: { items: Item[] }) {
             return (
               <section key={s.nome} className="shelf" style={{ top: r.start, height: rowH - GAP, left: 0, right: 0 }}>
                 <div className="shelf-head">
-                  <span className="title">{s.nome}</span>
+                  <span className="title">{tr(s.nome)}</span>
                   <span className="mono dust">{s.items.length}</span>
                   {s.items.length > PER_SHELF && (
                     <button
                       className="chip more"
                       onClick={() => set({ scope: { kind: "categoria", nome: s.nome }, view: "griglia" })}
                     >
-                      TUTTI {s.items.length} →
+                      {tr("TUTTI")} {s.items.length} →
                     </button>
                   )}
                 </div>

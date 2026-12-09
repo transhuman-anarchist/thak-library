@@ -6,6 +6,8 @@
 -- Un cue già lì viene sostituito. La corsia si mostra da sola. Annullabile con Ctrl+Z.
 
 local PARAM_SCENA = 3   -- slider4 di thak_show.jsfx
+local L = dofile(({ reaper.get_action_context() })[2]:match("^(.*[\\/])") .. "thak_skin_lang.lua")
+local T = L.T
 
 local function trova_show()
   for i = 0, reaper.CountTracks(0) - 1 do
@@ -19,7 +21,8 @@ end
 
 local tr, fx = trova_show()
 if not tr then
-  reaper.MB("Nel progetto non c'è Thak Show. Prima: azione «Thak Show - prepara».", "Thak Show", 0)
+  reaper.MB(T("Nel progetto non c'è Thak Show. Prima: azione «Thak Show - prepara».",
+    "There is no Thak Show in this project. First run the action «Thak Show - prepara»."), "Thak Show", 0)
   return
 end
 local pos = (reaper.GetPlayState() & 1) == 1 and reaper.GetPlayPosition() or reaper.GetCursorPosition()
@@ -27,7 +30,7 @@ local scena = math.floor(reaper.TrackFX_GetParam(tr, fx, PARAM_SCENA) + 0.5)
 
 -- nome della scena: il plugin lo pubblica nella memoria condivisa (gmem 38 scena, 39 lunghezza, 40.. lettere)
 reaper.gmem_attach("ThakShow")
-local nome = "Scena " .. scena
+local nome = T("Scena ", "Scene ") .. scena
 if math.floor(reaper.gmem_read(38) + 0.5) == scena then
   local t = {}
   for i = 0, math.floor(reaper.gmem_read(39)) - 1 do t[#t + 1] = string.char(math.floor(reaper.gmem_read(40 + i))) end
@@ -49,14 +52,15 @@ reaper.GetSetEnvelopeInfo_String(env, "VISIBLE", "1", true)
 reaper.GetSetEnvelopeInfo_String(env, "SHOWLANE", "1", true)
 reaper.GetSetEnvelopeInfo_String(env, "ACTIVE", "1", true)
 
--- marker in ottone col nome della scena (uno già lì si rinomina)
+-- marker in ottone col nome della scena (uno già lì si rinomina). Il prefisso «Luci ·» resta in
+-- italiano in ogni lingua: il ponte (bridge.lua) ritrova i cue da lì.
 local testo = string.format("Luci · %02d %s", scena, nome)
 local colore = reaper.ColorToNative(201, 164, 92) | 0x1000000
 local fatto = false
 local _, nm, nr = reaper.CountProjectMarkers(0)
 for i = 0, nm + nr - 1 do
   local _, rgn, p, _, n, idx = reaper.EnumProjectMarkers(i)
-  if not rgn and math.abs(p - pos) < 0.0005 and n:find("^Luci ·") then
+  if not rgn and math.abs(p - pos) < 0.0005 and (n:find("^Luci ·") or n:find("^Lights ·")) then
     reaper.SetProjectMarker3(0, idx, false, p, 0, testo, colore)
     fatto = true
   end

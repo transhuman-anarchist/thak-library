@@ -181,6 +181,7 @@ import thak_ui.jsfx-inc
 @init
 tu_dw = 1000; tu_dh = 860;   // misura della console, per adattarla alla finestra
 tu_gn = 16;                  // passi del tutorial (il libro nella testata, vedi guida())
+tu_beta = 1;   // targhetta BETA: lo show non è ancora provato con fari DMX veri
 ext_noinit = 1;      // la memoria (scene, esempi del kit) resta anche quando si ferma e riparte
 NSC = 32; NF = 16; SCS = 512; FP = 24;
 CO = NF * FP;        // canali liberi nella scena
@@ -640,7 +641,7 @@ function cella(id idx lo hi passo def x y w modo) local(st v) (
   tu_c(st || tu_ed == id ? TU_SIGNALHI : TU_LINEHI); tu_telaio(x, y, w, 28, 4);
   v = tu_leggi(idx);
   tu_ed == id ? strcpy(#ce_t, tu_testo_campo(id, "", 0)) :
-  modo == 0 ? (v < 0 ? strcpy(#ce_t, "gen.") : sprintf(#ce_t, "%.1f s", v)) : (v <= 0 ? strcpy(#ce_t, "no") : sprintf(#ce_t, "%.1f s", v));
+  modo == 0 ? (v < 0 ? strcpy(#ce_t, tu_l("gen.", "def.")) : sprintf(#ce_t, "%.1f s", v)) : (v <= 0 ? strcpy(#ce_t, "no") : sprintf(#ce_t, "%.1f s", v));
   tu_scrivi(x, y, w, 28, #ce_t, 3, tu_ed != id && (v < 0 || (modo && v <= 0)) ? TU_DUST : TU_BONE, 1);
 );
 function nota_nome(n) (
@@ -674,37 +675,37 @@ function guida() (
   ) : (
   g_in_guida = 1;
   tu_g == 0 ? tu_passo(0, 0, 0, 0, "thak show",
-    "Un solo plugin per lo show: ascolta la batteria, accende le luci a scene e manda tutto all'app Thak Library. Ti mostro i pezzi principali, una pagina alla volta. Frecce per scorrere, Esc per chiudere.") :
-  tu_g == 1 ? tu_passo(12, 54, tu_W - 24, 64, "la barra della scena",
-    "Sempre in vista. < e > cambiano scena, un clic sul nome la rinomina, COPIA DA ci copia un'altra scena. SFUMATURA è il tempo del passaggio, MASTER l'intensità di tutte le luci, BUIO TOTALE spegne tutto.") :
-  tu_g == 2 ? tu_passo(12, 130, tu_W - 24, 36, "le pagine",
-    "Sei pagine, nell'ordine in cui si prepara uno show: dai colpi che entrano fino all'uscita verso l'app.") :
-  tu_g == 3 ? (g_pag = 0; tu_passo(12, 184, 830, tu_H - 224, "ingressi",
-    "Quattro coppie di ingressi, una per strumento: manda qui le tracce della batteria. Per ognuna scegli lo strumento, la soglia e il filtro; il meter mostra il livello e i colpi contati.")) :
-  tu_g == 4 ? (g_pag = 0; tu_passo(852, 184, tu_W - 864, tu_H - 224, "note midi",
-    "Una batteria elettronica o un file MIDI sulla traccia: le note di batteria diventano colpi anche loro. Le spie si accendono a ogni nota.")) :
-  tu_g == 5 ? (g_pag = 1; tu_passo(12, 184, 300, tu_H - 196, "kit allenato",
-    "Un solo microfono (o il mix) per tutta la batteria. Accendi il kit, scegli l'ingresso, poi in IMPARA tocca uno strumento e suonalo: ogni colpo è un esempio.")) :
-  tu_g == 6 ? (g_pag = 1; tu_passo(324, 184, tu_W - 336, tu_H - 196, "riconoscimento",
-    "L'impronta dell'ultimo colpo e lo strumento che il kit ci ha sentito. Se scarta colpi buoni alza DISTANZA MAX; se ne prende di falsi alza la SOGLIA.")) :
-  tu_g == 7 ? (g_pag = 2; tu_passo(12, 184, 560, 292, "il faro",
-    "Fino a 16 fari. Qui quello scelto: universo, indirizzo e tipo, e il suo aspetto nella scena attuale (colori, e posizione per le teste mobili).")) :
-  tu_g == 8 ? (g_pag = 2; tu_passo(584, 184, tu_W - 596, 292, "reazione",
-    "Come il faro risponde alla musica: a quale colpo reagisce, con che effetto (lampo, strobo, passo di colore, rincorsa...), quanto e per quanto.")) :
-  tu_g == 9 ? (g_pag = 2; tu_passo(12, 488, tu_W - 24, tu_H - 500, "console dei fari",
-    "Un fader per faro, otto alla volta. SCEGLI apre il faro qui sopra; l'ultima colonna cambia banco e ha il BUIO.")) :
-  tu_g == 10 ? (g_pag = 3; tu_passo(12, 184, tu_W - 24, tu_H - 196, "canali",
-    "Fumo, effetti, tutto quello che non è un faro: un fader per canale DMX, con i valori salvati in ogni scena. Il master non li tocca.")) :
+    tu_l("Un solo plugin per lo show: ascolta la batteria, accende le luci a scene e manda tutto all'app Thak Library. Ti mostro i pezzi principali, una pagina alla volta. Frecce per scorrere, Esc per chiudere.", "One plugin for the whole show: it listens to the drums, runs the lights in scenes and sends everything to the Thak Library app. Here are the main parts, one page at a time. Arrows to move, Esc to close.")) :
+  tu_g == 1 ? tu_passo(12, 54, tu_W - 24, 64, tu_l("la barra della scena", "the scene bar"),
+    tu_l("Sempre in vista. < e > cambiano scena, un clic sul nome la rinomina, COPIA DA ci copia un'altra scena. SFUMATURA è il tempo del passaggio, MASTER l'intensità di tutte le luci, BUIO TOTALE spegne tutto.", "Always in view. < and > change scene, a click on the name renames it, COPY FROM copies another scene into it. FADE is the transition time, MASTER the intensity of all the lights, BLACKOUT turns everything off.")) :
+  tu_g == 2 ? tu_passo(12, 130, tu_W - 24, 36, tu_l("le pagine", "the pages"),
+    tu_l("Sei pagine, nell'ordine in cui si prepara uno show: dai colpi che entrano fino all'uscita verso l'app.", "Six pages, in the order you prepare a show: from the incoming hits to the output to the app.")) :
+  tu_g == 3 ? (g_pag = 0; tu_passo(12, 184, 830, tu_H - 224, tu_l("ingressi", "inputs"),
+    tu_l("Quattro coppie di ingressi, una per strumento: manda qui le tracce della batteria. Per ognuna scegli lo strumento, la soglia e il filtro; il meter mostra il livello e i colpi contati.", "Four input pairs, one per instrument: send the drum tracks here. For each one pick the instrument, the threshold and the filter; the meter shows the level and the hit count."))) :
+  tu_g == 4 ? (g_pag = 0; tu_passo(852, 184, tu_W - 864, tu_H - 224, tu_l("note midi", "midi notes"),
+    tu_l("Una batteria elettronica o un file MIDI sulla traccia: le note di batteria diventano colpi anche loro. Le spie si accendono a ogni nota.", "An electronic kit or a MIDI file on the track: drum notes become hits too. The lights flash on every note."))) :
+  tu_g == 5 ? (g_pag = 1; tu_passo(12, 184, 300, tu_H - 196, tu_l("kit allenato", "trained kit"),
+    tu_l("Un solo microfono (o il mix) per tutta la batteria. Accendi il kit, scegli l'ingresso, poi in IMPARA tocca uno strumento e suonalo: ogni colpo è un esempio.", "A single mic (or the mix) for the whole kit. Switch the kit on, pick the input, then in LEARN tap an instrument and play it: each hit is an example."))) :
+  tu_g == 6 ? (g_pag = 1; tu_passo(324, 184, tu_W - 336, tu_H - 196, tu_l("riconoscimento", "recognition"),
+    tu_l("L'impronta dell'ultimo colpo e lo strumento che il kit ci ha sentito. Se scarta colpi buoni alza DISTANZA MAX; se ne prende di falsi alza la SOGLIA.", "The fingerprint of the last hit and the instrument the kit heard in it. If it rejects good hits raise MAX DISTANCE; if it takes false ones raise the THRESHOLD."))) :
+  tu_g == 7 ? (g_pag = 2; tu_passo(12, 184, 560, 292, tu_l("il faro", "the fixture"),
+    tu_l("Fino a 16 fari. Qui quello scelto: universo, indirizzo e tipo, e il suo aspetto nella scena attuale (colori, e posizione per le teste mobili).", "Up to 16 fixtures. Here the selected one: universe, address and type, and its look in the current scene (colours, and position for moving heads)."))) :
+  tu_g == 8 ? (g_pag = 2; tu_passo(584, 184, tu_W - 596, 292, tu_l("reazione", "reaction"),
+    tu_l("Come il faro risponde alla musica: a quale colpo reagisce, con che effetto (lampo, strobo, passo di colore, rincorsa...), quanto e per quanto.", "How the fixture responds to the music: which hit it reacts to, with what effect (flash, strobe, colour step, chase...), how much and for how long."))) :
+  tu_g == 9 ? (g_pag = 2; tu_passo(12, 488, tu_W - 24, tu_H - 500, tu_l("console dei fari", "fixture console"),
+    tu_l("Un fader per faro, otto alla volta. SCEGLI apre il faro qui sopra; l'ultima colonna cambia banco e ha il BUIO.", "One fader per fixture, eight at a time. SELECT opens the fixture above; the last column switches bank and has the BLACKOUT."))) :
+  tu_g == 10 ? (g_pag = 3; tu_passo(12, 184, tu_W - 24, tu_H - 196, tu_l("canali", "channels"),
+    tu_l("Fumo, effetti, tutto quello che non è un faro: un fader per canale DMX, con i valori salvati in ogni scena. Il master non li tocca.", "Smoke, effects, anything that is not a fixture: one fader per DMX channel, with the values saved in every scene. The master does not touch them."))) :
   tu_g == 11 ? (g_pag = 4; tu_passo(324, 184, tu_W - 336, tu_H - 196, "cue",
-    "Le scene come la lista dei cue di un banco luci: un clic per andarci, TEMPO è la sua sfumatura, SEGUE la fa partire da sola dopo un'attesa.")) :
-  tu_g == 12 ? (g_pag = 4; tu_passo(12, 184, 300, tu_H - 196, "go e telecomando",
-    "Il tasto grande è GO: la scena successiva. Sotto, il telecomando MIDI: tocca NOTA GO o NOTA INDIETRO e suona la nota sul tuo controller. I Program Change 1-32 scelgono la scena.")) :
-  tu_g == 13 ? (g_pag = 5; tu_passo(12, 184, tu_W - 24, 220, "uscita",
-    "Master, invii al secondo e buio del DMX; a destra il trasporto di REAPER come lo vede il plugin.")) :
-  tu_g == 14 ? (g_pag = 5; tu_passo(12, 416, 420, tu_H - 428, "collegamento con l'app",
-    "Quattro spie: il ponte, ReaStream, la traccia armata, i pacchetti. Se una è rossa, RIPARA rimette tutto a posto (il ponte lo fa anche da solo, ogni secondo).")) :
-  tu_passo(tu_W - 44, 8, 32, 32, "il libro resta qui",
-    "Riaprilo quando vuoi ripassare. Tutto quello che hai visto si regola anche dalla vista Live dell'app.");
+    tu_l("Le scene come la lista dei cue di un banco luci: un clic per andarci, TEMPO è la sua sfumatura, SEGUE la fa partire da sola dopo un'attesa.", "The scenes as a lighting desk's cue list: one click to go there, TIME is its fade, FOLLOW starts it on its own after a wait."))) :
+  tu_g == 12 ? (g_pag = 4; tu_passo(12, 184, 300, tu_H - 196, tu_l("go e telecomando", "go and remote"),
+    tu_l("Il tasto grande è GO: la scena successiva. Sotto, il telecomando MIDI: tocca NOTA GO o NOTA INDIETRO e suona la nota sul tuo controller. I Program Change 1-32 scelgono la scena.", "The big button is GO: the next scene. Below, the MIDI remote: tap GO NOTE or BACK NOTE and play the note on your controller. Program Changes 1-32 pick the scene."))) :
+  tu_g == 13 ? (g_pag = 5; tu_passo(12, 184, tu_W - 24, 220, tu_l("uscita", "output"),
+    tu_l("Master, invii al secondo e buio del DMX; a destra il trasporto di REAPER come lo vede il plugin.", "Master, sends per second and DMX blackout; on the right REAPER's transport as the plugin sees it."))) :
+  tu_g == 14 ? (g_pag = 5; tu_passo(12, 416, 420, tu_H - 428, tu_l("collegamento con l'app", "link to the app"),
+    tu_l("Quattro spie: il ponte, ReaStream, la traccia armata, i pacchetti. Se una è rossa, RIPARA rimette tutto a posto (il ponte lo fa anche da solo, ogni secondo).", "Four lights: the bridge, ReaStream, the armed track, the packets. If one is red, REPAIR puts everything right (the bridge also does it on its own, every second)."))) :
+  tu_passo(tu_W - 44, 8, 32, 32, tu_l("il libro resta qui", "the book stays here"),
+    tu_l("Riaprilo quando vuoi ripassare. Tutto quello che hai visto si regola anche dalla vista Live dell'app.", "Open it again whenever you want a refresher. Everything you have seen can also be set from the app's Live view."));
   );
 );
 
@@ -912,16 +913,16 @@ slider80 >= 0.5 ? (
 spl0 = spl1 = spl2 = spl3 = spl4 = spl5 = spl6 = spl7 = 0;
 
 @gfx 1000 860
-g_nomi = "Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro";
-g_tipi = "Dimmer|RGB|RGBW|RGBA|RGBWA|RGBWA+UV|Dimmer+RGB|Dimmer+RGBW|RGB+Dimmer|Dimmer+RGB+Strobo|Dimmer+Strobo+RGB|Dimmer+RGBWA+UV|Dimmer+RGBW+Strobo|Testa mobile: Pan Tilt Dimmer RGB|Testa mobile 16 bit: Pan Tilt Dimmer RGBW|Dalla libreria";
-g_reag = "Niente|Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro|Qualsiasi colpo|Battito|Inizio della misura|Note MIDI";
-g_eff = "Lampo|Lampo colorato|Buio|Strobo|Passo di colore|Segui il suono|Accendi e spegni|Rincorsa";
+g_nomi = tu_l("Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro", "Snare|Kick|Hi-hat|Tom|Cymbals|Percussion|Vocals|Other");
+g_tipi = tu_l("Dimmer|RGB|RGBW|RGBA|RGBWA|RGBWA+UV|Dimmer+RGB|Dimmer+RGBW|RGB+Dimmer|Dimmer+RGB+Strobo|Dimmer+Strobo+RGB|Dimmer+RGBWA+UV|Dimmer+RGBW+Strobo|Testa mobile: Pan Tilt Dimmer RGB|Testa mobile 16 bit: Pan Tilt Dimmer RGBW|Dalla libreria", "Dimmer|RGB|RGBW|RGBA|RGBWA|RGBWA+UV|Dimmer+RGB|Dimmer+RGBW|RGB+Dimmer|Dimmer+RGB+Strobe|Dimmer+Strobe+RGB|Dimmer+RGBWA+UV|Dimmer+RGBW+Strobe|Moving head: Pan Tilt Dimmer RGB|Moving head 16 bit: Pan Tilt Dimmer RGBW|From the library");
+g_reag = tu_l("Niente|Rullante|Cassa|Charleston|Tom|Piatti|Percussioni|Voce|Altro|Qualsiasi colpo|Battito|Inizio della misura|Note MIDI", "Nothing|Snare|Kick|Hi-hat|Tom|Cymbals|Percussion|Vocals|Other|Any hit|Beat|Start of bar|MIDI notes");
+g_eff = tu_l("Lampo|Lampo colorato|Buio|Strobo|Passo di colore|Segui il suono|Accendi e spegni|Rincorsa", "Flash|Colour flash|Blackout|Strobe|Colour step|Follow the sound|On and off|Chase");
 k_mod ? (k_mod = 0; tu_modificato());
 
 // pagina e faro chiesti da fuori (script, app): gmem 36 = pagina + 1, gmem 35 = faro + 1
 gmem[36] > 0 ? (g_pag = max(0, min(5, gmem[36] - 1)); gmem[36] = 0);
 gmem[35] > 0 ? (g_fsel = max(0, min(NF - 1, gmem[35] - 1)); g_banco = g_fsel >= 8; gmem[35] = 0);
-tu_inizio("THAK SHOW", "colpi · luci a scene · uscita verso l'app");
+tu_inizio("THAK SHOW", tu_l("colpi · luci a scene · uscita verso l'app", "hits · lights in scenes · output to the app"));
 tu_guida_inizio();
 guida();
 g_sc = max(0, min(NSC - 1, (slider4 | 0) - 1));
@@ -932,7 +933,7 @@ g_req_t > 0 && time_precise() - g_req_t > 0.35 ? (
 );
 time_precise() - g_avv_t < 4 ? (
   tu_c(0x6A3410); tu_taglio(420, 8, tu_W - 474, 30, 5);
-  tu_scrivi(430, 8, tu_W - 494, 30, "IN RIPRODUZIONE COMANDANO I CUE DELLA TIMELINE: FERMA PER CAMBIARE SCENA", 2, TU_BONE, 1);
+  tu_scrivi(430, 8, tu_W - 494, 30, tu_l("IN RIPRODUZIONE COMANDANO I CUE DELLA TIMELINE: FERMA PER CAMBIARE SCENA", "WHILE PLAYING THE TIMELINE CUES ARE IN CHARGE: STOP TO CHANGE SCENE"), 2, TU_BONE, 1);
 );
 
 // ---------------------------------------------------------------- barra della scena (sempre)
@@ -960,7 +961,7 @@ g_edit ? (
   tu_clic && tu_dentro(72, 66, 300, 40) ? (g_edit = 1; strcpy(#g_nome, 100 + g_sc));
 );
 tu_pulsante(9002, 380, 66, 40, 40, ">", 0) ? (vai_gui(min(NSC, g_sc + 2)); g_edit = 0);
-tu_pulsante(9003, 430, 66, 110, 40, "COPIA DA", 0) ? (
+tu_pulsante(9003, 430, 66, 110, 40, tu_l("COPIA DA", "COPY FROM"), 0) ? (
   strcpy(#g_m, ""); g_k = 0;
   loop(NSC, g_k > 0 ? strcat(#g_m, "|"); g_k == g_sc ? strcat(#g_m, "#"); sprintf(#g_c, "%d  %s", g_k + 1, sc_nome(g_k)); strcat(#g_m, #g_c); g_k += 1);
   gfx_x = tu_px(430); gfx_y = tu_px(108);
@@ -969,18 +970,18 @@ tu_pulsante(9003, 430, 66, 110, 40, "COPIA DA", 0) ? (
   tu_era = 0; tu_attivo = 0;
 );
 // sfumatura e stato della sfumatura
-tu_numero(5, 5, 0, 10, 0.1, 1, 552, 62, 92, "SFUMATURA", "%.1f s");
+tu_numero(5, 5, 0, 10, 0.1, 1, 552, 62, 92, tu_l("SFUMATURA", "FADE"), "%.1f s");
 g_pp = slider5 <= 0 ? 1 : min(1, sc_t / slider5);
 tu_misura(552, 110, 92, 4, g_pp, g_pp < 1 ? TU_BRASS : TU_LINEHI);
 tu_numero(1, 1, 0, 100, 1, 100, 660, 62, 92, "MASTER", "%d %%");
 g_buio = slider2 >= 0.5;
-tu_pulsante(9004, 768, 66, tu_W - 792, 40, g_buio ? "BUIO ACCESO" : "BUIO TOTALE", g_buio ? 1 : 0) ? tu_metti(2, g_buio ? 0 : 1);
+tu_pulsante(9004, 768, 66, tu_W - 792, 40, g_buio ? tu_l("BUIO ACCESO", "BLACKOUT ON") : tu_l("BUIO TOTALE", "BLACKOUT"), g_buio ? 1 : 0) ? tu_metti(2, g_buio ? 0 : 1);
 
 // ---------------------------------------------------------------- linguette
 g_tw = (tu_W - 24 - 5 * 8) / 6;
 g_k = 0;
 loop(6,
-  tu_voce("INGRESSI|KIT|LUCI|CANALI|CUE|USCITA", g_k); strcpy(#g_c, #tu_v);
+  tu_voce(tu_l("INGRESSI|KIT|LUCI|CANALI|CUE|USCITA", "INPUTS|KIT|LIGHTS|CHANNELS|CUE|OUTPUT"), g_k); strcpy(#g_c, #tu_v);
   tu_pulsante(9010 + g_k, 12 + g_k * (g_tw + 8), 130, g_tw, 36, #g_c, g_pag == g_k ? 1 : 0) ? g_pag = g_k;
   g_k += 1;
 );
@@ -994,14 +995,14 @@ g_pag == 0 ? (
     g_x = 12 + g_r * (g_sw + 10); g_b = 40 + g_r * 10;
     g_on = slider(g_b) >= 0.5;
     tu_piastra(g_x, Y0, g_sw, tu_H - Y0 - 40);
-    sprintf(#g_t, "INGRESSO %d·%d", g_r * 2 + 1, g_r * 2 + 2);
+    sprintf(#g_t, tu_l("INGRESSO %d·%d", "INPUT %d·%d"), g_r * 2 + 1, g_r * 2 + 2);
     tu_scrivi(g_x + 14, Y0 + 4, g_sw - 40, 30, #g_t, 6, g_on ? TU_BONE : TU_DUST, 0);
     g_r == 0 ? (g_nh = d0.nhit; g_lv = d0.lastvel) : g_r == 1 ? (g_nh = d1.nhit; g_lv = d1.lastvel) :
     g_r == 2 ? (g_nh = d2.nhit; g_lv = d2.lastvel) : (g_nh = d3.nhit; g_lv = d3.lastvel);
     g_nh != A_GVISTI[g_r] ? (A_GVISTI[g_r] = g_nh; A_GL[g_r] = 1) : (A_GL[g_r] *= 0.82);
     tu_led(g_x + g_sw - 20, Y0 + 19, A_GL[g_r] > 0.25, TU_SIGNALHI);
-    tu_interruttore(g_b, g_b, g_x + 12, Y0 + 38, g_sw - 24, g_on ? "ATTIVO" : "SPENTO");
-    tu_scelta(g_b + 1, g_b + 1, g_nomi, g_x + 12, Y0 + 76, g_sw - 24, "STRUMENTO");
+    tu_interruttore(g_b, g_b, g_x + 12, Y0 + 38, g_sw - 24, g_on ? tu_l("ATTIVO", "ON") : tu_l("SPENTO", "OFF"));
+    tu_scelta(g_b + 1, g_b + 1, g_nomi, g_x + 12, Y0 + 76, g_sw - 24, tu_l("STRUMENTO", "INSTRUMENT"));
     // storia
     g_gx = g_x + 12; g_gy = Y0 + 130; g_gw = g_sw - 24; g_gh = 64;
     tu_pannello(g_gx, g_gy, g_gw, g_gh);
@@ -1017,23 +1018,23 @@ g_pag == 0 ? (
     g_r == 0 ? A_GPOS[0] = d0.hpos : g_r == 1 ? A_GPOS[1] = d1.hpos : g_r == 2 ? A_GPOS[2] = d2.hpos : A_GPOS[3] = d3.hpos;
     g_ty = g_gy + 4 + (g_gh - 8) * min(1, max(0, -slider(g_b + 3) / 72));
     tu_c(TU_BRASS); tu_riga(g_gx + 4, g_ty, g_gw - 8);
-    sprintf(#g_t, "%d COLPI · %d", g_nh, g_lv);
+    sprintf(#g_t, tu_l("%d COLPI · %d", "%d HITS · %d"), g_nh, g_lv);
     tu_scrivi(g_gx + 6, g_gy + 2, g_gw - 12, 16, #g_t, 2, TU_ASH, 2);
     // manopole
     g_c1 = g_x + 36; g_c2 = g_x + 100; g_c3 = g_x + 164;
-    tu_manopola(g_b + 2, g_b + 2, 3, 24, 0.5, 9, g_c1, Y0 + 262, "SALTO", "%.1f dB", 0);
-    tu_manopola(g_b + 3, g_b + 3, -70, -6, 1, -42, g_c2, Y0 + 262, "SOGLIA", "%d dB", 0);
-    tu_manopola(g_b + 4, g_b + 4, 15, 400, 1, 70, g_c3, Y0 + 262, "BLOCCO", "%d ms", 0);
-    tu_manopola(g_b + 9, g_b + 9, 0, 95, 1, 35, g_c1, Y0 + 352, "SELETTIVA", "%d %%", 0);
-    tu_etichetta(g_c3, Y0 + 316, "FILTRO");
-    tu_interruttore(g_b + 5, g_b + 5, g_c3 - 40, Y0 + 336, 80, slider(g_b + 5) >= 0.5 ? "MANUALE" : "AUTO");
+    tu_manopola(g_b + 2, g_b + 2, 3, 24, 0.5, 9, g_c1, Y0 + 262, tu_l("SALTO", "JUMP"), "%.1f dB", 0);
+    tu_manopola(g_b + 3, g_b + 3, -70, -6, 1, -42, g_c2, Y0 + 262, tu_l("SOGLIA", "THRESHOLD"), "%d dB", 0);
+    tu_manopola(g_b + 4, g_b + 4, 15, 400, 1, 70, g_c3, Y0 + 262, tu_l("BLOCCO", "HOLD"), "%d ms", 0);
+    tu_manopola(g_b + 9, g_b + 9, 0, 95, 1, 35, g_c1, Y0 + 352, tu_l("SELETTIVA", "SELECTIVE"), "%d %%", 0);
+    tu_etichetta(g_c3, Y0 + 316, tu_l("FILTRO", "FILTER"));
+    tu_interruttore(g_b + 5, g_b + 5, g_c3 - 40, Y0 + 336, 80, slider(g_b + 5) >= 0.5 ? tu_l("MANUALE", "MANUAL") : "AUTO");
     slider(g_b + 5) >= 0.5 ? (
-      tu_manopola(g_b + 6, g_b + 6, 20, 20000, 1, 150, g_c1 + 30, Y0 + 432, "BANDA DA", "%d Hz", 1);
-      tu_manopola(g_b + 7, g_b + 7, 20, 20000, 1, 8000, g_c3 - 30, Y0 + 432, "BANDA A", "%d Hz", 1);
+      tu_manopola(g_b + 6, g_b + 6, 20, 20000, 1, 150, g_c1 + 30, Y0 + 432, tu_l("BANDA DA", "BAND FROM"), "%d Hz", 1);
+      tu_manopola(g_b + 7, g_b + 7, 20, 20000, 1, 8000, g_c3 - 30, Y0 + 432, tu_l("BANDA A", "BAND TO"), "%d Hz", 1);
     ) : (
       g_src = max(0, min(7, slider(g_b + 1) | 0));
       tu_pannello(g_x + 12, Y0 + 410, g_sw - 24, 50);
-      tu_scrivi(g_x + 12, Y0 + 412, g_sw - 24, 20, "BANDA AUTOMATICA", 2, TU_DUST, 1);
+      tu_scrivi(g_x + 12, Y0 + 412, g_sw - 24, 20, tu_l("BANDA AUTOMATICA", "AUTOMATIC BAND"), 2, TU_DUST, 1);
       sprintf(#g_t, "%d – %d Hz", A_BLO[g_src], A_BHI[g_src]);
       tu_scrivi(g_x + 12, Y0 + 432, g_sw - 24, 24, #g_t, 3, TU_ASH, 1);
     );
@@ -1041,8 +1042,8 @@ g_pag == 0 ? (
     g_r == 0 ? g_lv = d0.lvl : g_r == 1 ? g_lv = d1.lvl : g_r == 2 ? g_lv = d2.lvl : g_lv = d3.lvl;
     // in fondo, come su un canale di mixer: misuratore a LED con la soglia e fader del guadagno
     g_my = Y0 + 476; g_mh = tu_H - 52 - g_my - 26;
-    tu_scrivi(g_x + 12, g_my, 80, 16, "LIVELLO", 2, TU_DUST, 0);
-    tu_scrivi(g_x + 100, g_my, 90, 16, "GUADAGNO", 2, TU_DUST, 1);
+    tu_scrivi(g_x + 12, g_my, 80, 16, tu_l("LIVELLO", "LEVEL"), 2, TU_DUST, 0);
+    tu_scrivi(g_x + 100, g_my, 90, 16, tu_l("GUADAGNO", "GAIN"), 2, TU_DUST, 1);
     tu_pannello(g_x + 30, g_my + 20, 30, g_mh);
     tu_misura_v(g_x + 36, g_my + 26, 18, g_mh - 12, g_on ? max(0, min(1, (g_lv + 72) / 72)) : 0, (slider(g_b + 3) + 72) / 72);
     tu_fader(g_b + 8, g_b + 8, -24, 24, 0.5, 0, g_x + 115, g_my + 18, 60, g_mh + 4, "");
@@ -1052,9 +1053,9 @@ g_pag == 0 ? (
   // note MIDI
   g_x = 12 + 4 * (g_sw + 10); g_w = tu_W - 12 - g_x;
   tu_piastra(g_x, Y0, g_w, tu_H - Y0 - 40);
-  tu_scrivi(g_x + 14, Y0 + 4, g_w - 28, 30, "NOTE MIDI", 7, slider90 >= 0.5 ? TU_BONE : TU_DUST, 0);
-  tu_interruttore(90, 90, g_x + 12, Y0 + 38, g_w - 24, slider90 >= 0.5 ? "ATTIVE" : "SPENTE");
-  tu_scelta(91, 91, "Tutti|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", g_x + 12, Y0 + 76, g_w - 24, "CANALE");
+  tu_scrivi(g_x + 14, Y0 + 4, g_w - 28, 30, tu_l("NOTE MIDI", "MIDI NOTES"), 7, slider90 >= 0.5 ? TU_BONE : TU_DUST, 0);
+  tu_interruttore(90, 90, g_x + 12, Y0 + 38, g_w - 24, slider90 >= 0.5 ? tu_l("ATTIVE", "ON") : tu_l("SPENTE", "OFF"));
+  tu_scelta(91, 91, tu_l("Tutti|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", "All|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16"), g_x + 12, Y0 + 76, g_w - 24, tu_l("CANALE", "CHANNEL"));
   g_s = 0;
   loop(8,
     g_py = Y0 + 134 + g_s * 34;
@@ -1066,16 +1067,16 @@ g_pag == 0 ? (
     tu_scrivi(g_x + 38, g_py, g_w - 60, 28, #g_t, 3, TU_BONE, 2);
     g_s += 1;
   );
-  tu_scrivi(16, tu_H - 32, tu_W - 32, 20, "Manda le tracce della batteria agli ingressi 1·2, 3·4, 5·6, 7·8 di questa traccia (mandate in REAPER). Le note MIDI di batteria che arrivano sono colpi anche loro.", 4, TU_DUST, 0);
+  tu_scrivi(16, tu_H - 32, tu_W - 32, 20, tu_l("Manda le tracce della batteria agli ingressi 1·2, 3·4, 5·6, 7·8 di questa traccia (mandate in REAPER). Le note MIDI di batteria che arrivano sono colpi anche loro.", "Send the drum tracks to inputs 1·2, 3·4, 5·6, 7·8 of this track (REAPER sends). Incoming drum MIDI notes are hits too."), 4, TU_DUST, 0);
 );
 
 // ---------------------------------------------------------------- KIT
 g_pag == 1 ? (
   g_learn = (slider82 | 0) - 1;
   tu_piastra(12, Y0, 300, tu_H - Y0 - 12);
-  tu_interruttore(80, 80, 24, Y0 + 14, 276, slider80 >= 0.5 ? "KIT ATTIVO" : "KIT SPENTO");
-  tu_scelta(81, 81, "1·2|3·4|5·6|7·8", 24, Y0 + 56, 276, "INGRESSO");
-  tu_sezione(24, Y0 + 116, 276, "IMPARA: TOCCA E SUONA");
+  tu_interruttore(80, 80, 24, Y0 + 14, 276, slider80 >= 0.5 ? tu_l("KIT ATTIVO", "KIT ON") : tu_l("KIT SPENTO", "KIT OFF"));
+  tu_scelta(81, 81, "1·2|3·4|5·6|7·8", 24, Y0 + 56, 276, tu_l("INGRESSO", "INPUT"));
+  tu_sezione(24, Y0 + 116, 276, tu_l("IMPARA: TOCCA E SUONA", "LEARN: TAP AND PLAY"));
   g_c = 0;
   loop(6,
     g_px = 24 + (g_c % 2) * 142; g_py = Y0 + 142 + floor(g_c / 2) * 78;
@@ -1084,44 +1085,44 @@ g_pag == 1 ? (
     g_lit = g_learn == g_c;
     tu_targa(g_px, g_py, 134, 70, 7, g_lit ? TU_RED : TU_PLATE, g_st == 1 ? 0x6A585C : 0x060405, g_st);
     tu_scrivi(g_px + 12, g_py + 4 + (g_st == 2), 120, 30, tu_maiuscolo(tu_voce(g_nomi, g_c)), 7, TU_BONE, 0);
-    sprintf(#g_t, "%d / 24 esempi", K_CNT[g_c]);
+    sprintf(#g_t, tu_l("%d / 24 esempi", "%d / 24 examples"), K_CNT[g_c]);
     tu_scrivi(g_px + 12, g_py + 32 + (g_st == 2), 120, 20, #g_t, 4, g_lit ? TU_BONE : TU_ASH, 0);
     tu_misura(g_px + 12, g_py + 56, 110, 5, K_CNT[g_c] / 24, g_lit ? TU_BONE : TU_BRASS);
     tu_led(g_px + 118, g_py + 16, K_LVL[g_c] > 0.1, TU_SIGNALHI);
     tu_clic && tu_dentro(g_px, g_py, 134, 70) ? (tu_attivo = 8000 + g_c; tu_metti(82, g_lit ? 0 : g_c + 1));
     g_c += 1;
   );
-  tu_pericolo(9020, 24, Y0 + 384, 134, 32, g_learn >= 0 ? "DIMENTICA QUESTO" : "DIMENTICA…") ? (
+  tu_pericolo(9020, 24, Y0 + 384, 134, 32, g_learn >= 0 ? tu_l("DIMENTICA QUESTO", "FORGET THIS") : tu_l("DIMENTICA…", "FORGET…")) ? (
     g_learn >= 0 ? (K_CNT[g_learn] = 0; K_NXT[g_learn] = 0; tu_modificato());
   );
-  tu_pericolo(9021, 166, Y0 + 384, 134, 32, "DIMENTICA TUTTO") ? (memset(K_CNT, 0, 6); memset(K_NXT, 0, 6); tu_modificato());
-  g_learn >= 0 ? sprintf(#g_t, "Suona %s: ogni colpo è un esempio.", tu_voce(g_nomi, g_learn)) : strcpy(#g_t, "Riconosce da solo. Tocca uno strumento per allenarlo.");
+  tu_pericolo(9021, 166, Y0 + 384, 134, 32, tu_l("DIMENTICA TUTTO", "FORGET ALL")) ? (memset(K_CNT, 0, 6); memset(K_NXT, 0, 6); tu_modificato());
+  g_learn >= 0 ? sprintf(#g_t, tu_l("Suona %s: ogni colpo è un esempio.", "Play %s: each hit is an example."), tu_voce(g_nomi, g_learn)) : strcpy(#g_t, tu_l("Riconosce da solo. Tocca uno strumento per allenarlo.", "Recognising on its own. Tap an instrument to train it."));
   tu_scrivi(24, Y0 + 428, 276, 40, #g_t, 4, TU_ASH, 0);
   // impronta e risultato
   tu_piastra(324, Y0, tu_W - 336, 300);
-  tu_sezione(338, Y0 + 12, tu_W - 364, "IMPRONTA DELL'ULTIMO COLPO");
+  tu_sezione(338, Y0 + 12, tu_W - 364, tu_l("IMPRONTA DELL'ULTIMO COLPO", "LAST HIT FINGERPRINT"));
   tu_pannello(338, Y0 + 40, tu_W - 364, 200);
   g_bw = (tu_W - 364 - 24) / 9; g_b = 0;
   loop(9,
     g_v = k_feat_ok ? (g_b < 8 ? 1 + K_FEAT[g_b] / 60 : 0.5 + K_FEAT[8] / 30) : 0;
     tu_c(g_b < 8 ? 0x6E5A5E : TU_BRASS);
     tu_rett(350 + g_b * g_bw, Y0 + 52 + 150 * (1 - max(0, min(1, g_v))), g_bw - 10, 150 * max(0, min(1, g_v)));
-    tu_scrivi(350 + g_b * g_bw - 4, Y0 + 208, g_bw, 20, tu_voce("60|120|250|500|1K|2.5K|6K|12K|CODA", g_b), 2, TU_DUST, 1);
+    tu_scrivi(350 + g_b * g_bw - 4, Y0 + 208, g_bw, 20, tu_voce(tu_l("60|120|250|500|1K|2.5K|6K|12K|CODA", "60|120|250|500|1K|2.5K|6K|12K|TAIL"), g_b), 2, TU_DUST, 1);
     g_b += 1;
   );
-  k_ultimo > 0 ? sprintf(#g_t, "%s · forza %d · distanza %.1f dB", tu_voce(g_nomi, k_ultimo - 1), k_lastvel, k_lastd) :
-  k_ultimo < 0 ? sprintf(#g_t, "Scartato: troppo lontano da ogni esempio (%.1f dB)", k_lastd) : strcpy(#g_t, "Ancora nessun colpo");
+  k_ultimo > 0 ? sprintf(#g_t, tu_l("%s · forza %d · distanza %.1f dB", "%s · velocity %d · distance %.1f dB"), tu_voce(g_nomi, k_ultimo - 1), k_lastvel, k_lastd) :
+  k_ultimo < 0 ? sprintf(#g_t, tu_l("Scartato: troppo lontano da ogni esempio (%.1f dB)", "Rejected: too far from every example (%.1f dB)"), k_lastd) : strcpy(#g_t, tu_l("Ancora nessun colpo", "No hits yet"));
   tu_scrivi(338, Y0 + 248, tu_W - 364, 36, #g_t, 6, k_ultimo != 0 ? TU_BONE : TU_DUST, 0);
   tu_piastra(324, Y0 + 312, tu_W - 336, tu_H - Y0 - 324);
-  tu_sezione(338, Y0 + 322, tu_W - 364, "RICONOSCIMENTO");
+  tu_sezione(338, Y0 + 322, tu_W - 364, tu_l("RICONOSCIMENTO", "RECOGNITION"));
   g_k = 0;
   loop(5,
     g_cx = 390 + g_k * 120;
-    g_k == 0 ? tu_manopola(83, 83, 3, 24, 0.5, 7, g_cx, Y0 + 386, "SALTO", "%.1f dB", 0) :
-    g_k == 1 ? tu_manopola(84, 84, -70, -6, 1, -45, g_cx, Y0 + 386, "SOGLIA", "%d dB", 0) :
-    g_k == 2 ? tu_manopola(85, 85, 15, 400, 1, 70, g_cx, Y0 + 386, "BLOCCO", "%d ms", 0) :
-    g_k == 3 ? tu_manopola(87, 87, 2, 40, 0.5, 15, g_cx, Y0 + 386, "DISTANZA MAX", "%.1f dB", 0) :
-    tu_manopola(86, 86, -24, 24, 0.5, 0, g_cx, Y0 + 386, "GUADAGNO", "%.1f dB", 0);
+    g_k == 0 ? tu_manopola(83, 83, 3, 24, 0.5, 7, g_cx, Y0 + 386, tu_l("SALTO", "JUMP"), "%.1f dB", 0) :
+    g_k == 1 ? tu_manopola(84, 84, -70, -6, 1, -45, g_cx, Y0 + 386, tu_l("SOGLIA", "THRESHOLD"), "%d dB", 0) :
+    g_k == 2 ? tu_manopola(85, 85, 15, 400, 1, 70, g_cx, Y0 + 386, tu_l("BLOCCO", "HOLD"), "%d ms", 0) :
+    g_k == 3 ? tu_manopola(87, 87, 2, 40, 0.5, 15, g_cx, Y0 + 386, tu_l("DISTANZA MAX", "MAX DISTANCE"), "%.1f dB", 0) :
+    tu_manopola(86, 86, -24, 24, 0.5, 0, g_cx, Y0 + 386, tu_l("GUADAGNO", "GAIN"), "%.1f dB", 0);
     g_k += 1;
   );
 );
@@ -1146,29 +1147,29 @@ g_pag == 2 ? (
   // aspetto
   g_AW = 560;
   tu_piastra(12, Y0, g_AW, 292);
-  sprintf(#g_t, "FARO %d", g_f + 1);
+  sprintf(#g_t, tu_l("FARO %d", "FIXTURE %d"), g_f + 1);
   tu_scrivi(28, Y0 + 10, 90, 30, #g_t, 6, TU_BONE, 0);
-  tu_interruttore(g_pb, g_pb, 28, Y0 + 44, 92, slider(g_pb) >= 0.5 ? "ACCESO" : "SPENTO");
-  tu_numero(g_pb + 1, g_pb + 1, 1, 4, 1, 1, 134, Y0 + 12, 70, "UNIVERSO", "%d");
-  tu_numero(g_pb + 2, g_pb + 2, 1, 512, 1, 1, 214, Y0 + 12, 80, "INDIRIZZO", "%d");
-  tu_scelta(g_pb + 3, g_pb + 3, g_tipi, 304, Y0 + 12, g_AW - 312, "TIPO");
+  tu_interruttore(g_pb, g_pb, 28, Y0 + 44, 92, slider(g_pb) >= 0.5 ? tu_l("ACCESO", "ON") : tu_l("SPENTO", "OFF"));
+  tu_numero(g_pb + 1, g_pb + 1, 1, 4, 1, 1, 134, Y0 + 12, 70, tu_l("UNIVERSO", "UNIVERSE"), "%d");
+  tu_numero(g_pb + 2, g_pb + 2, 1, 512, 1, 1, 214, Y0 + 12, 80, tu_l("INDIRIZZO", "ADDRESS"), "%d");
+  tu_scelta(g_pb + 3, g_pb + 3, g_tipi, 304, Y0 + 12, g_AW - 312, tu_l("TIPO", "TYPE"));
   g_typ == TLIB ? (
-    g_nq > 0 ? sprintf(#g_t, "%s · %d canali", strlen(200 + g_f) ? 200 + g_f : "dalla libreria", g_nq)
-             : sprintf(#g_t, "Nessuna scheda: nell'app, LUCI > LIBRERIA > al faro %d", g_f + 1);
+    g_nq > 0 ? sprintf(#g_t, tu_l("%s · %d canali", "%s · %d channels"), strlen(200 + g_f) ? 200 + g_f : tu_l("dalla libreria", "from the library"), g_nq)
+             : sprintf(#g_t, tu_l("Nessuna scheda: nell'app, LUCI > LIBRERIA > al faro %d", "No profile: in the app, LIGHTS > LIBRARY > to fixture %d"), g_f + 1);
     tu_scrivi(134, Y0 + 62, g_AW - 150, 20, #g_t, 4, g_nq > 0 ? TU_ASH : TU_FAULT, 0);
   );
-  sprintf(#g_t, "ASPETTO IN SCENA %d · %s", g_sc + 1, tu_maiuscolo(sc_nome(g_sc)));
+  sprintf(#g_t, tu_l("ASPETTO IN SCENA %d · %s", "LOOK IN SCENE %d · %s"), g_sc + 1, tu_maiuscolo(sc_nome(g_sc)));
   tu_sezione(28, Y0 + 86, g_AW - 44, #g_t);
   g_cx = 58; g_cy = Y0 + 160;
   g_hrgb ? (
-    tu_manopola(g_p + 1, g_p + 1, 0, 255, 1, 255, g_cx, g_cy, "ROSSO", "%d", 0); g_cx += 70;
-    tu_manopola(g_p + 2, g_p + 2, 0, 255, 1, 40, g_cx, g_cy, "VERDE", "%d", 0); g_cx += 70;
-    tu_manopola(g_p + 3, g_p + 3, 0, 255, 1, 20, g_cx, g_cy, "BLU", "%d", 0); g_cx += 70;
-  ) : (tu_scrivi(28, g_cy - 12, 300, 24, "Senza colori: l'intensità è il fader qui sotto.", 4, TU_ASH, 0));
-  g_hw ? (tu_manopola(g_p + 4, g_p + 4, 0, 255, 1, 0, g_cx, g_cy, "BIANCO", "%d", 0); g_cx += 70);
-  g_ha ? (tu_manopola(g_p + 5, g_p + 5, 0, 255, 1, 0, g_cx, g_cy, "AMBRA", "%d", 0); g_cx += 70);
+    tu_manopola(g_p + 1, g_p + 1, 0, 255, 1, 255, g_cx, g_cy, tu_l("ROSSO", "RED"), "%d", 0); g_cx += 70;
+    tu_manopola(g_p + 2, g_p + 2, 0, 255, 1, 40, g_cx, g_cy, tu_l("VERDE", "GREEN"), "%d", 0); g_cx += 70;
+    tu_manopola(g_p + 3, g_p + 3, 0, 255, 1, 20, g_cx, g_cy, tu_l("BLU", "BLUE"), "%d", 0); g_cx += 70;
+  ) : (tu_scrivi(28, g_cy - 12, 300, 24, tu_l("Senza colori: l'intensità è il fader qui sotto.", "No colours: the intensity is the fader below."), 4, TU_ASH, 0));
+  g_hw ? (tu_manopola(g_p + 4, g_p + 4, 0, 255, 1, 0, g_cx, g_cy, tu_l("BIANCO", "WHITE"), "%d", 0); g_cx += 70);
+  g_ha ? (tu_manopola(g_p + 5, g_p + 5, 0, 255, 1, 0, g_cx, g_cy, tu_l("AMBRA", "AMBER"), "%d", 0); g_cx += 70);
   g_hu ? (tu_manopola(g_p + 6, g_p + 6, 0, 255, 1, 0, g_cx, g_cy, "UV", "%d", 0); g_cx += 70);
-  g_hs ? (tu_manopola(g_p + 7, g_p + 7, 0, 255, 1, 0, g_cx, g_cy, "STROBO CH", "%d", 0); g_cx += 70);
+  g_hs ? (tu_manopola(g_p + 7, g_p + 7, 0, 255, 1, 0, g_cx, g_cy, tu_l("STROBO CH", "STROBE CH"), "%d", 0); g_cx += 70);
   // campione del colore: vetro incassato con il colore della scena
   tu_pannello(g_AW - 80, Y0 + 112, 64, 96);
   g_hrgb ? gfx_set(g_p[1] / 255, g_p[2] / 255, g_p[3] / 255, 1) : gfx_set(g_p[0] / 100, g_p[0] / 100, g_p[0] / 100, 1);
@@ -1176,31 +1177,31 @@ g_pag == 2 ? (
   tu_rgb(0xFFFFFF, 0.12); tu_rett(g_AW - 74, Y0 + 118, 52, 20);
   g_cy = Y0 + 262;
   (g_fx == 1 || g_fx == 4) && g_hrgb ? (
-    tu_sezione(28, Y0 + 212, g_AW - 44, g_fx == 1 ? "COLORE DEL LAMPO" : "COLORE DEL PASSO");
+    tu_sezione(28, Y0 + 212, g_AW - 44, g_fx == 1 ? tu_l("COLORE DEL LAMPO", "FLASH COLOUR") : tu_l("COLORE DEL PASSO", "STEP COLOUR"));
     g_cx = 58;
-    tu_manopola(g_p + 14, g_p + 14, 0, 255, 1, 255, g_cx, g_cy, "ROSSO 2", "%d", 0); g_cx += 70;
-    tu_manopola(g_p + 15, g_p + 15, 0, 255, 1, 255, g_cx, g_cy, "VERDE 2", "%d", 0); g_cx += 70;
-    tu_manopola(g_p + 16, g_p + 16, 0, 255, 1, 255, g_cx, g_cy, "BLU 2", "%d", 0); g_cx += 70;
+    tu_manopola(g_p + 14, g_p + 14, 0, 255, 1, 255, g_cx, g_cy, tu_l("ROSSO 2", "RED 2"), "%d", 0); g_cx += 70;
+    tu_manopola(g_p + 15, g_p + 15, 0, 255, 1, 255, g_cx, g_cy, tu_l("VERDE 2", "GREEN 2"), "%d", 0); g_cx += 70;
+    tu_manopola(g_p + 16, g_p + 16, 0, 255, 1, 255, g_cx, g_cy, tu_l("BLU 2", "BLUE 2"), "%d", 0); g_cx += 70;
     gfx_set(g_p[14] / 255, g_p[15] / 255, g_p[16] / 255, 1); tu_rett(g_cx, g_cy - 18, 36, 36);
     tu_c(0); tu_telaio(g_cx, g_cy - 18, 36, 36, 0);
-  ) : (g_hpan || g_htilt) ? tu_sezione(28, Y0 + 212, g_AW - 44, "POSIZIONE IN SCENA");
+  ) : (g_hpan || g_htilt) ? tu_sezione(28, Y0 + 212, g_AW - 44, tu_l("POSIZIONE IN SCENA", "POSITION IN SCENE"));
   // teste mobili: pan e tilt nella scena (sfumano come il colore; il buio non li tocca)
   g_hpan ? tu_manopola(g_p + 19, g_p + 19, 0, 255, 1, 128, g_AW - 190, g_cy, "PAN", "%d", 0);
   g_htilt ? tu_manopola(g_p + 20, g_p + 20, 0, 255, 1, 128, g_AW - 110, g_cy, "TILT", "%d", 0);
   // reazione
   g_RX = 12 + g_AW + 12; g_RW = tu_W - 12 - g_RX;
   tu_piastra(g_RX, Y0, g_RW, 292);
-  tu_sezione(g_RX + 16, Y0 + 14, g_RW - 32, "REAZIONE");
-  tu_scelta(g_p + 8, g_p + 8, g_reag, g_RX + 16, Y0 + 36, (g_RW - 44) / 2, "REAGISCE A");
-  tu_scelta(g_p + 9, g_p + 9, g_eff, g_RX + 28 + (g_RW - 44) / 2, Y0 + 36, (g_RW - 44) / 2, "EFFETTO");
-  tu_interruttore(g_p + 17, g_p + 17, g_RX + 16, Y0 + 92, g_RW - 32, "LA FORZA DEL COLPO CONTA");
+  tu_sezione(g_RX + 16, Y0 + 14, g_RW - 32, tu_l("REAZIONE", "REACTION"));
+  tu_scelta(g_p + 8, g_p + 8, g_reag, g_RX + 16, Y0 + 36, (g_RW - 44) / 2, tu_l("REAGISCE A", "REACTS TO"));
+  tu_scelta(g_p + 9, g_p + 9, g_eff, g_RX + 28 + (g_RW - 44) / 2, Y0 + 36, (g_RW - 44) / 2, tu_l("EFFETTO", "EFFECT"));
+  tu_interruttore(g_p + 17, g_p + 17, g_RX + 16, Y0 + 92, g_RW - 32, tu_l("LA FORZA DEL COLPO CONTA", "HIT VELOCITY COUNTS"));
   g_cx = g_RX + 50; g_cy = Y0 + 182;
-  tu_manopola(g_p + 10, g_p + 10, 0, 100, 1, 100, g_cx, g_cy, "QUANTITÀ", "%d %%", 0); g_cx += 76;
-  tu_manopola(g_p + 11, g_p + 11, 10, 4000, 1, 250, g_cx, g_cy, "DURATA", "%d ms", 1); g_cx += 76;
-  tu_manopola(g_p + 12, g_p + 12, 1, 16, 1, 1, g_cx, g_cy, "OGNI N", "%d", 0); g_cx += 76;
-  tu_manopola(g_p + 13, g_p + 13, 1, 127, 1, 1, g_cx, g_cy, "FORZA MIN", "%d", 0);
-  g_fx == 3 ? tu_manopola(g_p + 18, g_p + 18, 1, 30, 0.5, 12, g_RX + 50, Y0 + 256, "STROBO", "%.1f Hz", 0);
-  g_fx == 7 ? (sprintf(#g_t, "Rincorsa tra %d fari della scena", ch_n); tu_scrivi(g_RX + 16, Y0 + 250, g_RW - 32, 24, #g_t, 4, TU_ASH, 0));
+  tu_manopola(g_p + 10, g_p + 10, 0, 100, 1, 100, g_cx, g_cy, tu_l("QUANTITÀ", "AMOUNT"), "%d %%", 0); g_cx += 76;
+  tu_manopola(g_p + 11, g_p + 11, 10, 4000, 1, 250, g_cx, g_cy, tu_l("DURATA", "LENGTH"), "%d ms", 1); g_cx += 76;
+  tu_manopola(g_p + 12, g_p + 12, 1, 16, 1, 1, g_cx, g_cy, tu_l("OGNI N", "EVERY N"), "%d", 0); g_cx += 76;
+  tu_manopola(g_p + 13, g_p + 13, 1, 127, 1, 1, g_cx, g_cy, tu_l("FORZA MIN", "MIN VELOCITY"), "%d", 0);
+  g_fx == 3 ? tu_manopola(g_p + 18, g_p + 18, 1, 30, 0.5, 12, g_RX + 50, Y0 + 256, tu_l("STROBO", "STROBE"), "%.1f Hz", 0);
+  g_fx == 7 ? (sprintf(#g_t, tu_l("Rincorsa tra %d fari della scena", "Chase across %d fixtures in the scene"), ch_n); tu_scrivi(g_RX + 16, Y0 + 250, g_RW - 32, 24, #g_t, 4, TU_ASH, 0));
 
   // console dei fari: un banco
   g_CY = Y0 + 304; g_CH = tu_H - 12 - g_CY;
@@ -1213,7 +1214,7 @@ g_pag == 2 ? (
       g_f = g_banco * 8 + g_i;
       g_pb = 100 + g_f * 4; g_on = slider(g_pb) >= 0.5;
       g_s = A_FS + g_f * 16;
-      sprintf(#g_t, "FARO %d", g_f + 1);
+      sprintf(#g_t, tu_l("FARO %d", "FIXTURE %d"), g_f + 1);
       tu_scrivi(g_x, g_CY + 6, g_sw, 24, #g_t, 6, g_on ? TU_BONE : TU_DUST, 1);
       // lente: il colore che esce adesso
       g_lx = g_x + g_sw / 2; g_ly = g_CY + 50;
@@ -1225,12 +1226,12 @@ g_pag == 2 ? (
         gfx_set(g_s[8] / 255, g_s[9] / 255, g_s[10] / 255, 0.18 * g_s[11]); gfx_circle(tu_px(g_lx), tu_px(g_ly), tu_px(19), 0, 1);
       );
       tu_rgb(0xFFFFFF, 0.35); gfx_circle(tu_px(g_lx - 4), tu_px(g_ly - 5), tu_px(3), 1, 1);
-      g_on ? sprintf(#g_t, "U%d·%03d", slider(g_pb + 1), slider(g_pb + 2)) : strcpy(#g_t, "spento");
+      g_on ? sprintf(#g_t, "U%d·%03d", slider(g_pb + 1), slider(g_pb + 2)) : strcpy(#g_t, tu_l("spento", "off"));
       tu_scrivi(g_x, g_CY + 70, g_sw, 18, #g_t, 2, TU_ASH, 1);
       g_a = A_SCN + g_sc * SCS + g_f * FP;
       tu_fader(g_a, g_a, 0, 100, 1, 70, g_x + 10, g_CY + 92, g_sw - 20, g_CH - 176, "");
       sprintf(#g_t, "%d", g_a[0]); tu_scrivi(g_x, g_CY + g_CH - 82, g_sw, 22, #g_t, 3, TU_BONE, 1);
-      tu_pulsante(8200 + g_f, g_x + 8, g_CY + g_CH - 54, g_sw - 16, 36, "SCEGLI", g_fsel == g_f ? 1 : 0) ? g_fsel = g_f;
+      tu_pulsante(8200 + g_f, g_x + 8, g_CY + g_CH - 54, g_sw - 16, 36, tu_l("SCEGLI", "SELECT"), g_fsel == g_f ? 1 : 0) ? g_fsel = g_f;
     ) : (
       tu_scrivi(g_x, g_CY + 6, g_sw, 24, "MASTER", 6, TU_BONE, 1);
       // banco: due tasti, le cifre nel font del testo
@@ -1240,10 +1241,10 @@ g_pag == 2 ? (
         tu_scrivi(g_x + 8 + g_k * (g_bw + 4), g_CY + 36, g_bw, 28, g_k ? "9-16" : "1-8", 2, TU_BONE, 1);
         g_k += 1;
       );
-      tu_scrivi(g_x, g_CY + 70, g_sw, 18, slider2 >= 0.5 ? "BUIO" : "banco", 2, slider2 >= 0.5 ? TU_SIGNALHI : TU_ASH, 1);
+      tu_scrivi(g_x, g_CY + 70, g_sw, 18, slider2 >= 0.5 ? tu_l("BUIO", "BLACKOUT") : tu_l("banco", "bank"), 2, slider2 >= 0.5 ? TU_SIGNALHI : TU_ASH, 1);
       tu_fader(9105, 1, 0, 100, 1, 100, g_x + 10, g_CY + 92, g_sw - 20, g_CH - 176, "");
       sprintf(#g_t, "%d %%", slider1); tu_scrivi(g_x, g_CY + g_CH - 82, g_sw, 22, #g_t, 3, TU_BONE, 1);
-      tu_pulsante(9106, g_x + 8, g_CY + g_CH - 54, g_sw - 16, 36, "BUIO", slider2 >= 0.5 ? 1 : 0) ? tu_metti(2, slider2 >= 0.5 ? 0 : 1);
+      tu_pulsante(9106, g_x + 8, g_CY + g_CH - 54, g_sw - 16, 36, tu_l("BUIO", "BLACKOUT"), slider2 >= 0.5 ? 1 : 0) ? tu_metti(2, slider2 >= 0.5 ? 0 : 1);
     );
     g_i += 1;
   );
@@ -1252,13 +1253,13 @@ g_pag == 2 ? (
 // ---------------------------------------------------------------- CANALI
 g_pag == 3 ? (
   tu_piastra(12, Y0, tu_W - 24, 78);
-  tu_interruttore(170, 170, 24, Y0 + 30, 150, slider170 >= 0.5 ? "CANALI ATTIVI" : "CANALI SPENTI");
-  tu_numero(171, 171, 1, 4, 1, 1, 190, Y0 + 14, 90, "UNIVERSO", "%d");
-  tu_numero(172, 172, 1, 512, 1, 257, 292, Y0 + 14, 100, "PRIMO CANALE", "%d");
-  tu_numero(173, 173, 1, 16, 1, 8, 404, Y0 + 14, 90, "QUANTI", "%d");
-  tu_interruttore(174, 174, 512, Y0 + 30, 280, "IL BUIO TOTALE LI AZZERA");
+  tu_interruttore(170, 170, 24, Y0 + 30, 150, slider170 >= 0.5 ? tu_l("CANALI ATTIVI", "CHANNELS ON") : tu_l("CANALI SPENTI", "CHANNELS OFF"));
+  tu_numero(171, 171, 1, 4, 1, 1, 190, Y0 + 14, 90, tu_l("UNIVERSO", "UNIVERSE"), "%d");
+  tu_numero(172, 172, 1, 512, 1, 257, 292, Y0 + 14, 100, tu_l("PRIMO CANALE", "FIRST CHANNEL"), "%d");
+  tu_numero(173, 173, 1, 16, 1, 8, 404, Y0 + 14, 90, tu_l("QUANTI", "HOW MANY"), "%d");
+  tu_interruttore(174, 174, 512, Y0 + 30, 280, tu_l("IL BUIO TOTALE LI AZZERA", "BLACKOUT ZEROES THEM"));
   tu_piastra(12, Y0 + 90, tu_W - 24, tu_H - Y0 - 102);
-  sprintf(#g_t, "VALORI IN SCENA %d · %s", g_sc + 1, tu_maiuscolo(sc_nome(g_sc)));
+  sprintf(#g_t, tu_l("VALORI IN SCENA %d · %s", "VALUES IN SCENE %d · %s"), g_sc + 1, tu_maiuscolo(sc_nome(g_sc)));
   tu_sezione(26, Y0 + 100, tu_W - 52, #g_t);
   g_n = max(1, min(16, slider173 | 0));
   g_fw = (tu_W - 52) / 16; g_k = 0;
@@ -1274,7 +1275,7 @@ g_pag == 3 ? (
     );
     g_k += 1;
   );
-  tu_scrivi(26, tu_H - 50, tu_W - 52, 24, "Fumo, effetti, quello che non è un faro: un fader per canale DMX. Il master non li tocca.", 4, TU_DUST, 0);
+  tu_scrivi(26, tu_H - 50, tu_W - 52, 24, tu_l("Fumo, effetti, quello che non è un faro: un fader per canale DMX. Il master non li tocca.", "Smoke, effects, anything that is not a fixture: one fader per DMX channel. The master does not touch them."), 4, TU_DUST, 0);
 );
 
 // ---------------------------------------------------------------- CUE
@@ -1282,39 +1283,39 @@ g_pag == 3 ? (
 // di sfumatura (o quello generale) e può seguire da sola dopo un'attesa. Telecomando MIDI.
 g_pag == 4 ? (
   tu_piastra(12, Y0, 300, tu_H - Y0 - 12);
-  tu_sezione(26, Y0 + 12, 272, "IN SCENA");
+  tu_sezione(26, Y0 + 12, 272, tu_l("IN SCENA", "IN SCENE"));
   sprintf(#g_t, "%02d", g_sc + 1); tu_scrivi(26, Y0 + 30, 90, 64, #g_t, 5, TU_BONE, 0);
   tu_scrivi(112, Y0 + 44, 186, 40, sc_nome(g_sc), 6, TU_BONE, 0);
   g_tt = sc_tempo(); g_pp = g_tt <= 0 ? 1 : min(1, sc_t / g_tt);
   tu_misura(26, Y0 + 98, 272, 6, g_pp, g_pp < 1 ? TU_BRASS : TU_LINEHI);
   g_seg = A_SCN[g_sc * SCS + SX + 1];
-  g_seg > 0 && !sc_seguito && g_sc < NSC - 1 ? sprintf(#g_t, "segue tra %.1f s", max(0, g_seg - sc_t)) :
-  g_pp < 1 ? sprintf(#g_t, "sfuma in %.1f s", g_tt) : strcpy(#g_t, "ferma, aspetta il GO");
+  g_seg > 0 && !sc_seguito && g_sc < NSC - 1 ? sprintf(#g_t, tu_l("segue tra %.1f s", "follows in %.1f s"), max(0, g_seg - sc_t)) :
+  g_pp < 1 ? sprintf(#g_t, tu_l("sfuma in %.1f s", "fades in %.1f s"), g_tt) : strcpy(#g_t, tu_l("ferma, aspetta il GO", "holding, waiting for GO"));
   tu_scrivi(26, Y0 + 108, 272, 22, #g_t, 4, g_pp < 1 || g_seg > 0 ? TU_BRASS : TU_ASH, 0);
-  tu_sezione(26, Y0 + 140, 272, "PROSSIMA");
-  g_sc < NSC - 1 ? sprintf(#g_t, "%02d  %s", g_sc + 2, sc_nome(g_sc + 1)) : strcpy(#g_t, "fine della lista");
+  tu_sezione(26, Y0 + 140, 272, tu_l("PROSSIMA", "NEXT"));
+  g_sc < NSC - 1 ? sprintf(#g_t, "%02d  %s", g_sc + 2, sc_nome(g_sc + 1)) : strcpy(#g_t, tu_l("fine della lista", "end of the list"));
   tu_scrivi(26, Y0 + 160, 272, 30, #g_t, 6, TU_ASH, 0);
   tu_pulsante(9201, 26, Y0 + 200, 272, 92, "", 1) ? vai_gui(min(NSC, g_sc + 2));
   tu_scrivi(26, Y0 + 200, 272, 92, "GO", 8, TU_BONE, 1);
-  tu_pulsante(9202, 26, Y0 + 300, 272, 40, "INDIETRO", 0) ? vai_gui(max(1, g_sc));
+  tu_pulsante(9202, 26, Y0 + 300, 272, 40, tu_l("INDIETRO", "BACK"), 0) ? vai_gui(max(1, g_sc));
   // telecomando MIDI
-  tu_sezione(26, Y0 + 360, 272, "TELECOMANDO MIDI");
+  tu_sezione(26, Y0 + 360, 272, tu_l("TELECOMANDO MIDI", "MIDI REMOTE"));
   tu_led(286, Y0 + 368, time_precise() - rem_t < 0.3, TU_SIGNALHI);
-  tu_interruttore(92, 92, 26, Y0 + 382, 272, slider92 >= 0.5 ? "ATTIVO" : "SPENTO");
-  tu_scelta(93, 93, "Tutti|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", 26, Y0 + 420, 272, "CANALE");
+  tu_interruttore(92, 92, 26, Y0 + 382, 272, slider92 >= 0.5 ? tu_l("ATTIVO", "ON") : tu_l("SPENTO", "OFF"));
+  tu_scelta(93, 93, tu_l("Tutti|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", "All|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16"), 26, Y0 + 420, 272, tu_l("CANALE", "CHANNEL"));
   g_k = 0;
   loop(2,
     g_x = 26 + g_k * 140;
-    tu_scrivi(g_x, Y0 + 482, 132, 16, g_k ? "NOTA INDIETRO" : "NOTA GO", 2, TU_ASH, 0);
+    tu_scrivi(g_x, Y0 + 482, 132, 16, g_k ? tu_l("NOTA INDIETRO", "BACK NOTE") : tu_l("NOTA GO", "GO NOTE"), 2, TU_ASH, 0);
     tu_pulsante(9203 + g_k, g_x, Y0 + 500, 132, 32, "", g_impara == g_k + 1 ? 1 : 0) ? (g_impara = (g_impara == g_k + 1 ? 0 : g_k + 1));
-    g_impara == g_k + 1 ? strcpy(#g_t, "suona la nota") : sprintf(#g_t, "%s  (%d)", nota_nome(g_k ? slider95 : slider94), g_k ? slider95 : slider94);
+    g_impara == g_k + 1 ? strcpy(#g_t, tu_l("suona la nota", "play the note")) : sprintf(#g_t, "%s  (%d)", nota_nome(g_k ? slider95 : slider94), g_k ? slider95 : slider94);
     tu_scrivi(g_x, Y0 + 500, 132, 32, #g_t, 3, TU_BONE, 1);
     g_k += 1;
   );
-  tu_scrivi(26, Y0 + 540, 272, 20, "Tocca e suona la nota per impararla.", 4, TU_DUST, 0);
-  tu_scrivi(26, Y0 + 562, 272, 20, "Program Change 1-32 = scena 1-32.", 4, TU_DUST, 0);
-  tu_scrivi(26, Y0 + 584, 272, 20, "In riproduzione vince l'automazione.", 4, TU_DUST, 0);
-  tu_scrivi(26, Y0 + 606, 272, 20, "GO anche da un'azione di REAPER.", 4, TU_DUST, 0);
+  tu_scrivi(26, Y0 + 540, 272, 20, tu_l("Tocca e suona la nota per impararla.", "Tap and play the note to learn it."), 4, TU_DUST, 0);
+  tu_scrivi(26, Y0 + 562, 272, 20, tu_l("Program Change 1-32 = scena 1-32.", "Program Change 1-32 = scene 1-32."), 4, TU_DUST, 0);
+  tu_scrivi(26, Y0 + 584, 272, 20, tu_l("In riproduzione vince l'automazione.", "During playback automation wins."), 4, TU_DUST, 0);
+  tu_scrivi(26, Y0 + 606, 272, 20, tu_l("GO anche da un'azione di REAPER.", "GO also from a REAPER action."), 4, TU_DUST, 0);
   // lista
   g_LX = 324; g_LW = tu_W - 12 - g_LX;
   tu_piastra(g_LX, Y0, g_LW, tu_H - Y0 - 12);
@@ -1322,9 +1323,9 @@ g_pag == 4 ? (
   g_k = 0;
   loop(2,
     g_x = g_LX + 14 + g_k * (g_cw + 12);
-    tu_scrivi(g_x + 4, Y0 + 10, 160, 18, "SCENA", 2, TU_DUST, 0);
-    tu_scrivi(g_x + g_cw - 136, Y0 + 10, 64, 18, "TEMPO", 2, TU_DUST, 1);
-    tu_scrivi(g_x + g_cw - 68, Y0 + 10, 64, 18, "SEGUE", 2, TU_DUST, 1);
+    tu_scrivi(g_x + 4, Y0 + 10, 160, 18, tu_l("SCENA", "SCENE"), 2, TU_DUST, 0);
+    tu_scrivi(g_x + g_cw - 136, Y0 + 10, 64, 18, tu_l("TEMPO", "TIME"), 2, TU_DUST, 1);
+    tu_scrivi(g_x + g_cw - 68, Y0 + 10, 64, 18, tu_l("SEGUE", "FOLLOW"), 2, TU_DUST, 1);
     g_k += 1;
   );
   g_s = 0;
@@ -1347,39 +1348,39 @@ g_pag == 4 ? (
 // ---------------------------------------------------------------- USCITA
 g_pag == 5 ? (
   tu_piastra(12, Y0, 420, 220);
-  tu_sezione(26, Y0 + 12, 392, "LUCI");
+  tu_sezione(26, Y0 + 12, 392, tu_l("LUCI", "LIGHTS"));
   tu_fader(9101, 1, 0, 100, 1, 100, 30, Y0 + 36, 60, 170, "");
   sprintf(#g_t, "MASTER %d %%", slider1); tu_scrivi(100, Y0 + 40, 140, 24, #g_t, 3, TU_BONE, 0);
-  tu_manopola(3, 3, 10, 60, 1, 40, 150, Y0 + 130, "INVII", "%d al s", 0);
-  tu_interruttore(9102, 2, 230, Y0 + 40, 186, "BUIO TOTALE");
-  sprintf(#g_t, "%d canali DMX accesi", u_usati);
+  tu_manopola(3, 3, 10, 60, 1, 40, 150, Y0 + 130, tu_l("INVII", "SENDS"), tu_l("%d al s", "%d/s"), 0);
+  tu_interruttore(9102, 2, 230, Y0 + 40, 186, tu_l("BUIO TOTALE", "BLACKOUT"));
+  sprintf(#g_t, tu_l("%d canali DMX accesi", "%d DMX channels in use"), u_usati);
   tu_scrivi(230, Y0 + 110, 186, 24, #g_t, 4, TU_ASH, 0);
   tu_piastra(444, Y0, tu_W - 456, 220);
   g_play = play_state & 1;
   tu_led(468, Y0 + 30, g_play, TU_SIGNALHI);
-  tu_scrivi(482, Y0 + 14, 300, 32, g_play ? "IN RIPRODUZIONE" : "FERMO", 7, g_play ? TU_BONE : TU_DUST, 0);
+  tu_scrivi(482, Y0 + 14, 300, 32, g_play ? tu_l("IN RIPRODUZIONE", "PLAYING") : tu_l("FERMO", "STOPPED"), 7, g_play ? TU_BONE : TU_DUST, 0);
   g_ms = max(0, play_position);
   sprintf(#g_t, "%d:%02d.%d", floor(g_ms / 60), floor(g_ms) % 60, floor(g_ms * 10) % 10);
   tu_scrivi(462, Y0 + 50, 300, 70, #g_t, 5, TU_BONE, 0);
   tempo > 0 ? sprintf(#g_t, "%.1f BPM · %d/%d", tempo, ts_num, ts_denom) : strcpy(#g_t, "– BPM");
   tu_scrivi(462, Y0 + 124, 300, 24, #g_t, 3, TU_ASH, 0);
-  tu_scrivi(462, Y0 + 170, tu_W - 490, 24, "Il timecode resta Thak Timecode, su una sua traccia.", 4, TU_DUST, 0);
+  tu_scrivi(462, Y0 + 170, tu_W - 490, 24, tu_l("Il timecode resta Thak Timecode, su una sua traccia.", "Timecode stays with Thak Timecode, on its own track."), 4, TU_DUST, 0);
   // collegamento con l'app: lo controlla e lo ripara il ponte di Thak Library (ReaStream e armamento)
   g_BY = Y0 + 232; g_BH = tu_H - g_BY - 12;
   tu_piastra(12, g_BY, 420, g_BH);
-  tu_sezione(26, g_BY + 12, 392, "COLLEGAMENTO CON L'APP");
+  tu_sezione(26, g_BY + 12, 392, tu_l("COLLEGAMENTO CON L'APP", "LINK TO THE APP"));
   gmem[17] != ponte_c ? (ponte_c = gmem[17]; ponte_t = time_precise());
   g_pok = ponte_c > 0 && time_precise() - ponte_t < 3.5;
-  riga_stato(26, g_BY + 38, 392, "Thak Library", g_pok ? "il ponte in REAPER risponde" : "apri l'app: senza, non si controlla", g_pok);
-  riga_stato(26, g_BY + 92, 392, "ReaStream verso l'app", "dopo Thak Show, lo mette a posto il ponte", g_pok ? gmem[14] > 0 : -1);
-  riga_stato(26, g_BY + 146, 392, "Traccia armata", "così lavora anche a trasporto fermo", g_pok ? gmem[15] > 0 : -1);
-  riga_stato(26, g_BY + 200, 392, "L'app riceve", gmem[13] > 0 ? "colpi e DMX arrivano" : "niente pacchetti negli ultimi secondi", g_pok ? gmem[13] > 0 : -1);
-  tu_pulsante(9110, 26, g_BY + 266, 392, 40, gmem[16] > 0 ? "RIPARAZIONE CHIESTA" : "RIPARA", gmem[16] > 0 ? 2 : 0) ? gmem[16] = 1;
-  tu_scrivi(26, g_BY + 312, 392, 20, "Rimette ReaStream (invio, «thak», 127.0.0.1) e arma la traccia.", 4, TU_DUST, 0);
-  tu_scrivi(26, g_BY + 334, 392, 20, "Il ponte lo fa anche da solo, ogni secondo.", 4, TU_DUST, 0);
+  riga_stato(26, g_BY + 38, 392, "Thak Library", g_pok ? tu_l("il ponte in REAPER risponde", "the bridge in REAPER answers") : tu_l("apri l'app: senza, non si controlla", "open the app: without it, nothing to check"), g_pok);
+  riga_stato(26, g_BY + 92, 392, tu_l("ReaStream verso l'app", "ReaStream to the app"), tu_l("dopo Thak Show, lo mette a posto il ponte", "after Thak Show, the bridge sets it up"), g_pok ? gmem[14] > 0 : -1);
+  riga_stato(26, g_BY + 146, 392, tu_l("Traccia armata", "Armed track"), tu_l("così lavora anche a trasporto fermo", "so it works with the transport stopped too"), g_pok ? gmem[15] > 0 : -1);
+  riga_stato(26, g_BY + 200, 392, tu_l("L'app riceve", "The app receives"), gmem[13] > 0 ? tu_l("colpi e DMX arrivano", "hits and DMX are arriving") : tu_l("niente pacchetti negli ultimi secondi", "no packets in the last few seconds"), g_pok ? gmem[13] > 0 : -1);
+  tu_pulsante(9110, 26, g_BY + 266, 392, 40, gmem[16] > 0 ? tu_l("RIPARAZIONE CHIESTA", "REPAIR REQUESTED") : tu_l("RIPARA", "REPAIR"), gmem[16] > 0 ? 2 : 0) ? gmem[16] = 1;
+  tu_scrivi(26, g_BY + 312, 392, 20, tu_l("Rimette ReaStream (invio, «thak», 127.0.0.1) e arma la traccia.", "Restores ReaStream (send, «thak», 127.0.0.1) and arms the track."), 4, TU_DUST, 0);
+  tu_scrivi(26, g_BY + 334, 392, 20, tu_l("Il ponte lo fa anche da solo, ogni secondo.", "The bridge also does it on its own, every second."), 4, TU_DUST, 0);
   // colpi in arrivo
   tu_piastra(444, g_BY, tu_W - 456, g_BH);
-  tu_sezione(458, g_BY + 12, tu_W - 484, "COLPI IN ARRIVO");
+  tu_sezione(458, g_BY + 12, tu_W - 484, tu_l("COLPI IN ARRIVO", "INCOMING HITS"));
   g_s = 0;
   loop(8,
     g_py = g_BY + 40 + g_s * 46;

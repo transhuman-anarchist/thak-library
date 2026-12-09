@@ -8,6 +8,10 @@
 
 local ui = {}
 
+-- lingua dei testi (italiano se REAPER è in italiano, altrimenti inglese)
+local L = dofile((debug.getinfo(1, "S").source:match("^@?(.*[\\/])") or "") .. "thak_skin_lang.lua")
+ui.T = L.T
+
 -- ------------------------------------------------------------------ colori (THAK-LIBRARY_design.md §2)
 ui.C = {
   void = "#080506", hull = "#110A0B", plate = "#1B0F11", plateHi = "#24131A", line = "#301719", lineHi = "#5E2026",
@@ -377,10 +381,10 @@ function ui.prompt_draw()
   local res = ui.field_key(prompt.field, ui.key)
   ui.key = 0
   ui.field_draw(prompt.field, x + 24, y + 74, w - 48, 46, prompt.placeholder)
-  ui.text(prompt.hint or "Invio per confermare · Esc per annullare", x + 24, y + 130, 4, C.dust)
+  ui.text(prompt.hint or L.T("Invio per confermare · Esc per annullare", "Enter to confirm · Esc to cancel"), x + 24, y + 130, 4, C.dust)
   local bw = 120
-  local ok = ui.button("__prompt_ok", "Conferma", x + w - 24 - bw, y + h - 52, bw, "primary")
-  local no = ui.button("__prompt_no", "Annulla", x + w - 24 - bw * 2 - 10, y + h - 52, bw)
+  local ok = ui.button("__prompt_ok", L.T("Conferma", "Confirm"), x + w - 24 - bw, y + h - 52, bw, "primary")
+  local no = ui.button("__prompt_no", L.T("Annulla", "Cancel"), x + w - 24 - bw * 2 - 10, y + h - 52, bw)
   if ok then res = "ok" elseif no then res = "annulla" end
   -- clic fuori: non chiude (si perderebbe quello scritto); i clic sotto non arrivano
   if res == "ok" then

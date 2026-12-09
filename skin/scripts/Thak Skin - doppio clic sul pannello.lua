@@ -22,5 +22,6 @@ if tr then
   reaper.SetOnlyTrackSelected(tr)
   reaper.Main_OnCommand(40289, 0) -- deseleziona tutti gli item
   reaper.Main_OnCommand(40421, 0) -- seleziona tutti gli item della traccia
-  reaper.Undo_EndBlock("Seleziona gli item della traccia", -1)
+  local L = dofile(dir .. "thak_skin_lang.lua")
+  reaper.Undo_EndBlock(L.T("Seleziona gli item della traccia", "Select items on track"), -1)
 end

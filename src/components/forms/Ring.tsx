@@ -3,6 +3,7 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { formsApi, type Voce } from "../../lib/forms";
 import { Monogram } from "../icons";
+import { tr } from "../../lib/i18n";
 
 /**
  * Anello (design §6, "Anello: specifica"): disco di 8 settori attorno al cursore. Un tocco della
@@ -136,7 +137,7 @@ export function Ring() {
             {cur.nome}
           </>
         ) : (
-          <span className="dust">{items.some(Boolean) ? "Clic, Invio o 1–8 · Esc chiude" : "Anello vuoto: metti le voci dal menu delle carte"}</span>
+          <span className="dust">{items.some(Boolean) ? tr("Clic, Invio o 1–8 · Esc chiude") : tr("Anello vuoto: metti le voci dal menu delle carte")}</span>
         )}
       </div>
     </div>

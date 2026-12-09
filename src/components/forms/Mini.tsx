@@ -7,6 +7,7 @@ import { formsApi, type Voce } from "../../lib/forms";
 import { coverPluginId } from "../../lib/library";
 import { useStore } from "../../store";
 import { InstrumentIcon } from "../icons";
+import { tr } from "../../lib/i18n";
 
 /**
  * Mini (design §6): compare sotto il cursore con il campo di ricerca e gli ultimi 9 caricamenti
@@ -111,9 +112,9 @@ export function Mini() {
   return (
     <div className="mini" onKeyDown={onKey}>
       <div className="edge mini-search">
-        <input ref={input} className="field" autoFocus placeholder="Cerca e premi Invio · 1–9 per gli ultimi" value={q} onChange={(e) => { setQ(e.target.value); setCur(0); }} />
+        <input ref={input} className="field" autoFocus placeholder={tr("Cerca e premi Invio · 1–9 per gli ultimi")} value={q} onChange={(e) => { setQ(e.target.value); setCur(0); }} />
       </div>
-      <div className="title ash mini-head">{q.trim() ? "Risultati" : "Ultimi caricamenti"}</div>
+      <div className="title ash mini-head">{q.trim() ? tr("Risultati") : tr("Ultimi caricamenti")}</div>
       <div className="mini-list" role="listbox">
         {list.map((v, i) => (
           <button key={`${v.tipo}${v.id}`} role="option" aria-selected={i === cur} className={`mini-row${v.tipo === "preset" ? " preset" : ""}`} onMouseEnter={() => setCur(i)} onClick={() => pick(v)}>
@@ -121,11 +122,11 @@ export function Mini() {
             <span className="mini-thumb">{v.immagine ? <img src={convertFileSrc(v.immagine)} alt="" className={v.generica ? "generic" : ""} /> : null}</span>
             <span className="mini-name">{v.nome}</span>
             <span className="mono dust mini-sub">
-              {v.tipo === "preset" && <InstrumentIcon strumento={sub(v)} size={10} />} {sub(v).toUpperCase()}
+              {v.tipo === "preset" && <InstrumentIcon strumento={sub(v)} size={10} />} {(v.tipo === "preset" && sub(v) ? tr(sub(v)[0].toUpperCase() + sub(v).slice(1)) : sub(v)).toUpperCase()}
             </span>
           </button>
         ))}
-        {!list.length && <p className="dust mini-empty">{q.trim() ? "Nessun risultato" : "Ancora nessun caricamento"}</p>}
+        {!list.length && <p className="dust mini-empty">{q.trim() ? tr("Nessun risultato") : tr("Ancora nessun caricamento")}</p>}
       </div>
       {err && <div className="mono fault mini-err">{err}</div>}
     </div>

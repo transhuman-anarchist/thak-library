@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // Libreria dei fari (fase 4): fari generici di serie, fari propri dell'utente e schede importate
 // da Open Fixture Library (https://open-fixture-library.org, file .json). Un modo di un faro
 // diventa il tipo "Libero" di Thak Luce: fino a 16 canali, ognuno con una funzione o fisso.
@@ -108,12 +109,12 @@ export function layoutLibero(valori: number[], pQuanti: number, pFunz: number): 
 
 /** Primo problema di un faro (per l'editor), o null. */
 export function problema(f: FaroDef): string | null {
-  if (!f.modello.trim()) return "Manca il modello.";
-  if (f.modi.length === 0) return "Serve almeno un modo.";
+  if (!f.modello.trim()) return tr("Manca il modello.");
+  if (f.modi.length === 0) return tr("Serve almeno un modo.");
   for (const m of f.modi) {
-    if (!m.nome.trim()) return "Ogni modo ha bisogno di un nome.";
-    if (m.canali.length === 0) return `Il modo «${m.nome}» non ha canali.`;
-    if (m.canali.length > MAX_CANALI) return `Il modo «${m.nome}» ha ${m.canali.length} canali: Thak Luce ne gestisce fino a ${MAX_CANALI}.`;
+    if (!m.nome.trim()) return tr("Ogni modo ha bisogno di un nome.");
+    if (m.canali.length === 0) return tr("Il modo «{m}» non ha canali.", { m: m.nome });
+    if (m.canali.length > MAX_CANALI) return tr("Il modo «{m}» ha {n} canali: Thak Luce ne gestisce fino a {max}.", { m: m.nome, n: m.canali.length, max: MAX_CANALI });
   }
   return null;
 }
@@ -209,12 +210,12 @@ export function daOFL(testo: string, percorso = ""): FaroDef {
   try {
     j = JSON.parse(testo);
   } catch {
-    throw new Error("Il file non è JSON valido.");
+    throw new Error(tr("Il file non è JSON valido."));
   }
   const chans = j.availableChannels as Record<string, OflChannel> | undefined;
   const modes = j.modes as { name?: string; shortName?: string; channels?: unknown[] }[] | undefined;
   if (typeof j.name !== "string" || !chans || !Array.isArray(modes)) {
-    throw new Error("Non sembra una scheda di Open Fixture Library (mancano name, availableChannels o modes).");
+    throw new Error(tr("Non sembra una scheda di Open Fixture Library (mancano name, availableChannels o modes)."));
   }
   // canali "fine" (16 bit): restano a 0
   const fini = new Set<string>();
@@ -223,10 +224,10 @@ export function daOFL(testo: string, percorso = ""): FaroDef {
     const nome = String(m.name ?? m.shortName ?? `Modo ${i + 1}`);
     const lista = Array.isArray(m.channels) ? m.channels : [];
     if (lista.some((x) => x !== null && typeof x !== "string")) {
-      return { nome, canali: [], no: "usa canali a matrice (pixel): non ancora gestiti" };
+      return { nome, canali: [], no: tr("usa canali a matrice (pixel): non ancora gestiti") };
     }
     const canali = (lista as (string | null)[]).map((k) => (k === null ? c("(vuoto)", "fisso", 0) : canaleOfl(k, chans[k], fini.has(k))));
-    const no = canali.length > MAX_CANALI ? `${canali.length} canali: Thak Luce ne gestisce fino a ${MAX_CANALI}` : undefined;
+    const no = canali.length > MAX_CANALI ? tr("{n} canali: Thak Luce ne gestisce fino a {max}", { n: canali.length, max: MAX_CANALI }) : undefined;
     return no ? { nome, canali, no } : { nome, canali };
   });
   const parti = percorso.split(/[\\/]/).filter(Boolean);
